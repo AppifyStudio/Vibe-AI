@@ -1,329 +1,262 @@
 import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
 import '../../core/base/base_view.dart';
-import '../../core/constants/app_colors.dart';
+import '../../core/helpers/navigation_helper.dart';
 import 'paywall_viewmodel.dart';
 
 class PaywallView extends BaseView<PaywallViewModel> {
-  const PaywallView({super.key});
+  final bool showCloseButton;
+
+  const PaywallView({super.key, this.showCloseButton = true});
 
   @override
   State<PaywallView> createState() => _PaywallViewState();
 }
 
 class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView> {
+  late VideoPlayerController _videoController;
+  bool _isVideoInitialized = false;
+
+  @override
+  void onInit() {
+    _initVideo();
+  }
+
+  Future<void> _initVideo() async {
+    _videoController = VideoPlayerController.networkUrl(
+      Uri.parse('https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4'),
+    );
+
+    await _videoController.initialize();
+    _videoController.setLooping(true);
+    _videoController.setVolume(0);
+    _videoController.play();
+
+    setState(() {
+      _isVideoInitialized = true;
+    });
+  }
+
+  @override
+  void onDispose() {
+    _videoController.dispose();
+  }
+
   @override
   Widget buildView(BuildContext context, PaywallViewModel viewModel) {
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: AppColors.backgroundGradient,
-        ),
-        child: Column(
-          children: [
-            // Top close button
-            Padding(
-              padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top + 8),
-              child: Align(
-                alignment: Alignment.topRight,
-                child: IconButton(
-                  onPressed: viewModel.continueFree,
-                  icon: const Icon(
-                    Icons.close,
-                    color: AppColors.greyLight,
-                  ),
-                ),
+      backgroundColor: Colors.black,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Fullscreen video background
+          if (_isVideoInitialized)
+            FittedBox(
+              fit: BoxFit.cover,
+              child: SizedBox(
+                width: _videoController.value.size.width,
+                height: _videoController.value.size.height,
+                child: VideoPlayer(_videoController),
               ),
-            ),
-            // Scrollable content
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Column(
-                  children: [
-                    _buildHeader(),
-                    const SizedBox(height: 24),
-                    _buildFeatures(),
-                    const SizedBox(height: 24),
-                    _buildPlans(viewModel),
-                  ],
-                ),
-              ),
-            ),
-            // Bottom buttons
-            Container(
-              padding: const EdgeInsets.only(
-                left: 24,
-                right: 24,
-                top: 16,
-                bottom: 16,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(
-                    width: double.infinity,
-                    height: 56,
-                    child: ElevatedButton(
-                      onPressed: viewModel.subscribe,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
-                      child: const Text(
-                        'Subscribe Now',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      TextButton(
-                        onPressed: viewModel.restorePurchases,
-                        child: const Text(
-                          'Restore Purchases',
-                          style: TextStyle(
-                            color: AppColors.greyLight,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ),
-                      const Text(
-                        '|',
-                        style: TextStyle(color: AppColors.greyLight),
-                      ),
-                      TextButton(
-                        onPressed: viewModel.continueFree,
-                        child: const Text(
-                          'Continue Free',
-                          style: TextStyle(
-                            color: AppColors.greyLight,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+            )
+          else
+            Container(color: Colors.black),
 
-  Widget _buildHeader() {
-    return Column(
-      children: [
-        Container(
-          width: 80,
-          height: 80,
-          decoration: BoxDecoration(
-            gradient: AppColors.primaryGradient,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: const Icon(
-            Icons.workspace_premium_rounded,
-            size: 40,
-            color: Colors.white,
-          ),
-        ),
-        const SizedBox(height: 20),
-        const Text(
-          'Unlock Premium',
-          style: TextStyle(
-            fontSize: 28,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-          ),
-        ),
-        const SizedBox(height: 8),
-        const Text(
-          'Get unlimited access to all features',
-          style: TextStyle(
-            fontSize: 16,
-            color: AppColors.greyLight,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildFeatures() {
-    final features = [
-      'Unlimited video generations',
-      'Access to all templates',
-      'No watermarks',
-      'Priority processing',
-    ];
-
-    return Column(
-      children: features.map((feature) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Row(
-            children: [
-              Container(
-                width: 24,
-                height: 24,
-                decoration: const BoxDecoration(
-                  color: AppColors.primary,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.check,
-                  size: 16,
-                  color: Colors.white,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Text(
-                feature,
-                style: const TextStyle(
-                  fontSize: 16,
-                  color: Colors.white,
-                ),
-              ),
-            ],
-          ),
-        );
-      }).toList(),
-    );
-  }
-
-  Widget _buildPlans(PaywallViewModel viewModel) {
-    return Column(
-      children: List.generate(viewModel.plans.length, (index) {
-        final plan = viewModel.plans[index];
-        final isSelected = viewModel.selectedPlanIndex == index;
-
-        return GestureDetector(
-          onTap: () => viewModel.selectPlan(index),
-          child: Container(
-            margin: const EdgeInsets.only(bottom: 12),
-            padding: const EdgeInsets.all(16),
+          // Gradient overlay
+          Container(
             decoration: BoxDecoration(
-              color: isSelected ? AppColors.primary.withValues(alpha: 0.1) : AppColors.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: isSelected ? AppColors.primary : Colors.transparent,
-                width: 2,
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.transparent,
+                  Colors.black.withValues(alpha: 0.3),
+                  Colors.black.withValues(alpha: 0.9),
+                  Colors.black,
+                ],
+                stops: const [0.0, 0.4, 0.7, 1.0],
               ),
             ),
-            child: Row(
+          ),
+
+          // Content
+          SafeArea(
+            child: Column(
               children: [
-                Container(
-                  width: 24,
-                  height: 24,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: isSelected ? AppColors.primary : AppColors.grey,
-                      width: 2,
-                    ),
-                  ),
-                  child: isSelected
-                      ? Container(
-                          margin: const EdgeInsets.all(4),
-                          decoration: const BoxDecoration(
-                            color: AppColors.primary,
+                // Close button
+                if (widget.showCloseButton)
+                  Align(
+                    alignment: Alignment.topRight,
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: GestureDetector(
+                        onTap: () => NavigationHelper.pop(),
+                        child: Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.2),
                             shape: BoxShape.circle,
                           ),
-                        )
-                      : null,
-                ),
-                const SizedBox(width: 16),
-                Expanded(
+                          child: const Icon(
+                            Icons.close,
+                            color: Colors.white,
+                            size: 18,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                const Spacer(),
+
+                // Bottom content
+                Padding(
+                  padding: const EdgeInsets.all(24),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          Text(
-                            plan.title,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
+                      const Text(
+                        'Unlock Premium',
+                        style: TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Create unlimited AI videos',
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: Colors.white.withValues(alpha: 0.7),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+
+                      // Features
+                      _buildFeatureRow('Unlimited generations'),
+                      _buildFeatureRow('All templates'),
+                      _buildFeatureRow('No watermarks'),
+
+                      const SizedBox(height: 24),
+
+                      // Subscribe button
+                      GestureDetector(
+                        onTap: viewModel.subscribe,
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFF8B5CF6), Color(0xFFEC4899)],
+                            ),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: const Center(
+                            child: Text(
+                              'Start Free Trial',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 17,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
-                          if (plan.isPopular) ...[
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                gradient: AppColors.primaryGradient,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: const Text(
-                                'POPULAR',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      Text(
+                        '3 days free, then \$9.99/week',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.5),
+                          fontSize: 13,
+                        ),
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // Links
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          GestureDetector(
+                            onTap: viewModel.restorePurchases,
+                            child: Text(
+                              'Restore',
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.5),
+                                fontSize: 12,
                               ),
                             ),
-                          ],
+                          ),
+                          Text(
+                            '  •  ',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.3),
+                            ),
+                          ),
+                          GestureDetector(
+                            onTap: () {},
+                            child: Text(
+                              'Terms',
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.5),
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            '  •  ',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.3),
+                            ),
+                          ),
+                          GestureDetector(
+                            onTap: () {},
+                            child: Text(
+                              'Privacy',
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.5),
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
                         ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${plan.tokens} tokens',
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: AppColors.greyLight,
-                        ),
                       ),
                     ],
                   ),
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      plan.price,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-                    Text(
-                      plan.period,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.greyLight,
-                      ),
-                    ),
-                    if (plan.savings != null)
-                      Text(
-                        plan.savings!,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.success,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                  ],
                 ),
               ],
             ),
           ),
-        );
-      }),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFeatureRow(String text) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(
+            Icons.check_circle,
+            color: Color(0xFF10B981),
+            size: 18,
+          ),
+          const SizedBox(width: 8),
+          Text(
+            text,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 15,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

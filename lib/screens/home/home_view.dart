@@ -6,6 +6,7 @@ import '../../core/constants/mock_data.dart';
 import '../../core/helpers/navigation_helper.dart';
 import '../../core/models/category.dart';
 import '../../core/models/video_template.dart';
+import '../paywall/paywall_view.dart';
 import '../video_detail/video_detail_view.dart';
 import 'home_viewmodel.dart';
 
@@ -82,23 +83,25 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
   }
 
   Widget _buildTokenBadge(int tokenCount) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Colors.white.withValues(alpha: 0.15),
-            Colors.white.withValues(alpha: 0.08),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+    return GestureDetector(
+      onTap: () => NavigationHelper.push(const PaywallView()),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              Colors.white.withValues(alpha: 0.15),
+              Colors.white.withValues(alpha: 0.08),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.2),
+            width: 1,
+          ),
         ),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.2),
-          width: 1,
-        ),
-      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -117,6 +120,7 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
             ),
           ),
         ],
+      ),
       ),
     );
   }
