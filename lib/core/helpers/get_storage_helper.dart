@@ -1,0 +1,67 @@
+import 'package:get_storage/get_storage.dart';
+
+class GetStorageHelper {
+  static final GetStorageHelper _instance = GetStorageHelper._internal();
+  factory GetStorageHelper() => _instance;
+  GetStorageHelper._internal();
+
+  static const String _onboardCompletedKey = 'onboard_completed';
+  static const String _tokenCountKey = 'token_count';
+  static const String _favoritesKey = 'favorites';
+
+  final GetStorage _storage = GetStorage();
+
+  static Future<void> init() async {
+    await GetStorage.init();
+  }
+
+  // Onboard completed flag
+  bool get isOnboardCompleted => _storage.read<bool>(_onboardCompletedKey) ?? false;
+
+  set isOnboardCompleted(bool value) => _storage.write(_onboardCompletedKey, value);
+
+  // Token count
+  int get tokenCount => _storage.read<int>(_tokenCountKey) ?? 0;
+
+  set tokenCount(int value) => _storage.write(_tokenCountKey, value);
+
+  void addTokens(int amount) {
+    tokenCount = tokenCount + amount;
+  }
+
+  void subtractTokens(int amount) {
+    final newCount = tokenCount - amount;
+    tokenCount = newCount < 0 ? 0 : newCount;
+  }
+
+  // Favorites
+  List<String> get favorites {
+    final data = _storage.read<List<dynamic>>(_favoritesKey);
+    return data?.map((e) => e.toString()).toList() ?? [];
+  }
+
+  set favorites(List<String> value) => _storage.write(_favoritesKey, value);
+
+  void addToFavorites(String videoId) {
+    final currentFavorites = favorites;
+    if (!currentFavorites.contains(videoId)) {
+      currentFavorites.add(videoId);
+      favorites = currentFavorites;
+    }
+  }
+
+  void removeFromFavorites(String videoId) {
+    final currentFavorites = favorites;
+    currentFavorites.remove(videoId);
+    favorites = currentFavorites;
+  }
+
+  bool isFavorite(String videoId) {
+    return favorites.contains(videoId);
+  }
+
+  // Clear all data
+  void clearAll() {
+    _storage.erase();
+  }
+}
