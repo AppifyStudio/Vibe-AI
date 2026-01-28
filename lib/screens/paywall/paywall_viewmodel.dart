@@ -5,32 +5,27 @@ import '../main_tab/main_tab_view.dart';
 
 class PaywallViewModel extends BaseViewModel {
   final GetStorageHelper _storageHelper = GetStorageHelper();
-  int _selectedPlanIndex = 1;
+  int _selectedPlanIndex = 1; // Yearly selected by default
 
   int get selectedPlanIndex => _selectedPlanIndex;
+
+  // Weekly: 1350 tokens, Yearly: 10500 tokens
+  int get currentTokens => _selectedPlanIndex == 0 ? 1350 : 10500;
 
   final List<SubscriptionPlan> plans = [
     SubscriptionPlan(
       title: 'Weekly',
-      price: '\$4.99',
-      period: '/week',
-      tokens: 100,
-      isPopular: false,
-    ),
-    SubscriptionPlan(
-      title: 'Monthly',
-      price: '\$9.99',
-      period: '/month',
-      tokens: 500,
-      isPopular: true,
+      subtitle: 'Auto-renewable',
+      price: '₺249,99',
+      tokens: 1350,
+      isBestOffer: false,
     ),
     SubscriptionPlan(
       title: 'Yearly',
-      price: '\$49.99',
-      period: '/year',
-      tokens: 5000,
-      isPopular: false,
-      savings: 'Save 60%',
+      subtitle: '₺25.00 / week  •  Auto-renewable',
+      price: '₺1.299,99',
+      tokens: 10500,
+      isBestOffer: true,
     ),
   ];
 
@@ -40,40 +35,27 @@ class PaywallViewModel extends BaseViewModel {
   }
 
   void subscribe() {
-    // Mock subscription - in real app, handle IAP here
     final selectedPlan = plans[_selectedPlanIndex];
     _storageHelper.addTokens(selectedPlan.tokens);
-    _completeOnboarding();
-  }
-
-  void continueFree() {
-    _completeOnboarding();
   }
 
   void restorePurchases() {
     // Mock restore - in real app, handle restore here
   }
-
-  void _completeOnboarding() {
-    _storageHelper.isOnboardCompleted = true;
-    NavigationHelper.pushAndRemoveUntil(const MainTabView());
-  }
 }
 
 class SubscriptionPlan {
   final String title;
+  final String subtitle;
   final String price;
-  final String period;
   final int tokens;
-  final bool isPopular;
-  final String? savings;
+  final bool isBestOffer;
 
   SubscriptionPlan({
     required this.title,
+    required this.subtitle,
     required this.price,
-    required this.period,
     required this.tokens,
-    required this.isPopular,
-    this.savings,
+    required this.isBestOffer,
   });
 }
