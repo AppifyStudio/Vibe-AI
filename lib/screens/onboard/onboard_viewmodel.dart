@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import '../../core/base/base_viewmodel.dart';
+import '../../core/helpers/get_storage_helper.dart';
 import '../../core/helpers/navigation_helper.dart';
+import '../main_tab/main_tab_view.dart';
 import '../paywall/paywall_view.dart';
 
 class OnboardViewModel extends BaseViewModel {
@@ -96,7 +98,10 @@ class OnboardViewModel extends BaseViewModel {
     for (var controller in _videoControllers) {
       controller?.pause();
     }
-    NavigationHelper.pushReplacement(const PaywallView());
+    // Mark onboard as completed
+    GetStorageHelper().isOnboardCompleted = true;
+    // Go to paywall (will navigate to main tab when closed)
+    NavigationHelper.pushAndRemoveUntil(const PaywallView());
   }
 
   @override

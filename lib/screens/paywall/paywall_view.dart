@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/base/base_view.dart';
 import '../../core/helpers/navigation_helper.dart';
+import '../main_tab/main_tab_view.dart';
 import 'paywall_viewmodel.dart';
 
 class PaywallView extends BaseView<PaywallViewModel> {
@@ -58,7 +59,13 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView> {
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: GestureDetector(
-                        onTap: () => Navigator.of(context).pop(),
+                        onTap: () {
+                          if (Navigator.of(context).canPop()) {
+                            Navigator.of(context).pop();
+                          } else {
+                            NavigationHelper.pushAndRemoveUntil(const MainTabView());
+                          }
+                        },
                         child: Container(
                           width: 36,
                           height: 36,
@@ -136,7 +143,11 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView> {
                       GestureDetector(
                         onTap: () {
                           viewModel.subscribe();
-                          Navigator.of(context).pop();
+                          if (Navigator.of(context).canPop()) {
+                            Navigator.of(context).pop();
+                          } else {
+                            NavigationHelper.pushAndRemoveUntil(const MainTabView());
+                          }
                         },
                         child: Container(
                           width: double.infinity,
