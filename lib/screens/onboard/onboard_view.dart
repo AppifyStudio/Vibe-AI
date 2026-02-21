@@ -33,6 +33,33 @@ class _OnboardViewState extends BaseViewState<OnboardViewModel, OnboardView> {
               return _buildOnboardPage(item, index, viewModel);
             },
           ),
+          // Mute button - top right
+          Positioned(
+            top: MediaQuery.of(context).padding.top + 16,
+            right: 20,
+            child: GestureDetector(
+              onTap: viewModel.toggleMute,
+              child: Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.4),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.2),
+                    width: 1,
+                  ),
+                ),
+                child: Icon(
+                  viewModel.isMuted
+                      ? Icons.volume_off_rounded
+                      : Icons.volume_up_rounded,
+                  color: Colors.white,
+                  size: 22,
+                ),
+              ),
+            ),
+          ),
           // Bottom content overlay
           Positioned(
             left: 0,
@@ -212,7 +239,7 @@ class _OnboardViewState extends BaseViewState<OnboardViewModel, OnboardView> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                isLastPage ? 'Get Started' : 'Continue',
+                isLastPage ? 'Başla' : 'Devam Et',
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,

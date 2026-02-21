@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
 import '../../core/base/base_view.dart';
 import '../../core/helpers/navigation_helper.dart';
 import '../main_tab/main_tab_view.dart';
@@ -13,12 +14,35 @@ class PaywallView extends BaseView<PaywallViewModel> {
   State<PaywallView> createState() => _PaywallViewState();
 }
 
-class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView> {
-  @override
-  void onInit() {}
+class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
+    with SingleTickerProviderStateMixin {
+  late VideoPlayerController _videoController;
+  bool _isVideoInitialized = false;
+  late AnimationController _shimmerController;
 
   @override
-  void onDispose() {}
+  void onInit() {
+    _shimmerController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2000),
+    )..repeat();
+
+    _videoController = VideoPlayerController.asset('assets/videos/paywall_bg.mp4')
+      ..initialize().then((_) {
+        setState(() {
+          _isVideoInitialized = true;
+        });
+        _videoController.setLooping(true);
+        _videoController.setVolume(0);
+        _videoController.play();
+      });
+  }
+
+  @override
+  void onDispose() {
+    _shimmerController.dispose();
+    _videoController.dispose();
+  }
 
   @override
   Widget buildView(BuildContext context, PaywallViewModel viewModel) {
@@ -27,10 +51,22 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // Background
-          Container(color: Colors.black),
+          // Video Background
+          if (_isVideoInitialized)
+            SizedBox.expand(
+              child: FittedBox(
+                fit: BoxFit.cover,
+                child: SizedBox(
+                  width: _videoController.value.size.width,
+                  height: _videoController.value.size.height,
+                  child: VideoPlayer(_videoController),
+                ),
+              ),
+            )
+          else
+            Container(color: Colors.black),
 
-          // Gradient overlay
+          // Gradient overlay - starts later to show more video
           Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -38,11 +74,12 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView> {
                 end: Alignment.bottomCenter,
                 colors: [
                   Colors.transparent,
-                  Colors.black.withValues(alpha: 0.5),
-                  Colors.black.withValues(alpha: 0.95),
+                  Colors.transparent,
+                  Colors.black.withValues(alpha: 0.6),
+                  Colors.black.withValues(alpha: 0.9),
                   Colors.black,
                 ],
-                stops: const [0.0, 0.35, 0.6, 0.75],
+                stops: const [0.0, 0.5, 0.65, 0.78, 0.9],
               ),
             ),
           ),
@@ -97,7 +134,7 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView> {
                             TextSpan(
                               text: 'Get ',
                               style: TextStyle(
-                                fontSize: 32,
+                                fontSize: 26,
                                 fontWeight: FontWeight.w400,
                                 color: Colors.white,
                               ),
@@ -105,7 +142,7 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView> {
                             TextSpan(
                               text: 'Premium',
                               style: TextStyle(
-                                fontSize: 32,
+                                fontSize: 26,
                                 fontWeight: FontWeight.bold,
                                 color: Color(0xFFE879F9),
                               ),
@@ -113,33 +150,46 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 2),
                       const Text(
                         'Unlock All Features',
                         style: TextStyle(
-                          fontSize: 22,
+                          fontSize: 17,
                           fontWeight: FontWeight.w600,
                           color: Colors.white,
                         ),
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 12),
 
-                      // Features
-                      _buildFeatureRow('Unlock 100+ Premium Templates'),
-                      _buildFeatureRow('Latest Viral Video Trends'),
-                      _buildFeatureRow('Fast Video Processing'),
-                      _buildFeatureRow('${viewModel.currentTokens} Tokens Included'),
+                      // Features - 2x2 Grid
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _buildFeatureChip('100+ Templates'),
+                          const SizedBox(width: 8),
+                          _buildFeatureChip('Viral Trends'),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _buildFeatureChip('Fast Processing'),
+                          const SizedBox(width: 8),
+                          _buildFeatureChip('${viewModel.currentTokens} Tokens'),
+                        ],
+                      ),
 
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 14),
 
                       // Plans
                       _buildPlanCard(viewModel, 0),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 10),
                       _buildPlanCard(viewModel, 1),
 
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 14),
 
-                      // Continue button
+                      // Continue button with animated gradient
                       GestureDetector(
                         onTap: () {
                           viewModel.subscribe();
@@ -149,27 +199,55 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView> {
                             NavigationHelper.pushAndRemoveUntil(const MainTabView());
                           }
                         },
-                        child: Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(28),
-                          ),
-                          child: const Center(
-                            child: Text(
-                              'Continue',
-                              style: TextStyle(
-                                color: Colors.black,
-                                fontSize: 17,
-                                fontWeight: FontWeight.w600,
+                        child: AnimatedBuilder(
+                          animation: _shimmerController,
+                          builder: (context, child) {
+                            return Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(28),
+                                gradient: LinearGradient(
+                                  colors: const [
+                                    Color(0xFFEC4899),
+                                    Color(0xFF8B5CF6),
+                                    Color(0xFF06B6D4),
+                                    Color(0xFF8B5CF6),
+                                    Color(0xFFEC4899),
+                                  ],
+                                  stops: const [0.0, 0.25, 0.5, 0.75, 1.0],
+                                  begin: Alignment(-2.0 + 4.0 * _shimmerController.value, 0),
+                                  end: Alignment(-1.0 + 4.0 * _shimmerController.value, 0),
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Color.lerp(
+                                      const Color(0xFFEC4899),
+                                      const Color(0xFF8B5CF6),
+                                      _shimmerController.value,
+                                    )!.withValues(alpha: 0.4),
+                                    blurRadius: 20,
+                                    offset: const Offset(0, 6),
+                                  ),
+                                ],
                               ),
-                            ),
-                          ),
+                              child: const Center(
+                                child: Text(
+                                  'Continue',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.3,
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
                         ),
                       ),
 
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
 
                       // Links
                       Row(
@@ -219,7 +297,7 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 24),
                     ],
                   ),
                 ),
@@ -231,31 +309,31 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView> {
     );
   }
 
-  Widget _buildFeatureRow(String text) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
+  Widget _buildFeatureChip(String text) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.15),
+          width: 1,
+        ),
+      ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 18,
-            height: 18,
-            decoration: const BoxDecoration(
-              color: Color(0xFFE879F9),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.check,
-              color: Colors.white,
-              size: 12,
-            ),
+          const Icon(
+            Icons.check_circle,
+            color: Color(0xFFE879F9),
+            size: 14,
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 6),
           Text(
             text,
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 15,
+              fontSize: 12,
               fontWeight: FontWeight.w500,
             ),
           ),

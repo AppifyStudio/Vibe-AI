@@ -11,28 +11,36 @@ class OnboardViewModel extends BaseViewModel {
   int _currentPage = 0;
   final List<VideoPlayerController?> _videoControllers = [];
   bool _isInitialized = false;
+  bool _isMuted = false;
 
   int get currentPage => _currentPage;
   bool get isInitialized => _isInitialized;
+  bool get isMuted => _isMuted;
 
   final List<OnboardItem> onboardItems = [
     OnboardItem(
-      title: 'Create Amazing\nAI Videos',
-      description: 'Transform your ideas into stunning videos with just a few taps',
-      videoUrl: 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
+      title: 'Viral Bebek Dansları',
+      description: 'Milyonlarca izlenen sevimli videolar oluştur',
+      videoAsset: 'assets/videos/baby_dance.mp4',
+      gradientColors: [Color(0xFFFF6B9D), Color(0xFFFFA06B)],
+    ),
+    OnboardItem(
+      title: 'Anıları Canlandır',
+      description: 'Eski fotoğrafları gerçekçi videolara dönüştür',
+      videoAsset: 'assets/videos/old_photo_animate.mp4',
       gradientColors: [Color(0xFF667eea), Color(0xFF764ba2)],
     ),
     OnboardItem(
-      title: 'Trending\nTemplates',
-      description: 'Choose from hundreds of viral templates across different categories',
-      videoUrl: 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
-      gradientColors: [Color(0xFFf093fb), Color(0xFFf5576c)],
+      title: 'Minyatür Dünya',
+      description: 'Her şeyi LEGO gibi minik bir dünyaya çevir',
+      videoAsset: 'assets/videos/lego_miniature.mp4',
+      gradientColors: [Color(0xFF4facfe), Color(0xFF00f2fe)],
     ),
     OnboardItem(
-      title: 'Share Your\nCreations',
-      description: 'Export and share your videos on any social platform instantly',
-      videoUrl: 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
-      gradientColors: [Color(0xFF4facfe), Color(0xFF00f2fe)],
+      title: 'Ghibli Dünyası',
+      description: 'Kendini anime karakterine dönüştür',
+      videoAsset: 'assets/videos/ghibli_christmas.mp4',
+      gradientColors: [Color(0xFF43E97B), Color(0xFF38F9D7)],
     ),
   ];
 
@@ -45,8 +53,12 @@ class OnboardViewModel extends BaseViewModel {
 
   Future<void> init() async {
     for (var item in onboardItems) {
-      final controller = VideoPlayerController.networkUrl(Uri.parse(item.videoUrl));
-      _videoControllers.add(controller);
+      if (item.videoAsset != null) {
+        final controller = VideoPlayerController.asset(item.videoAsset!);
+        _videoControllers.add(controller);
+      } else {
+        _videoControllers.add(null);
+      }
     }
 
     // Initialize all videos
@@ -55,12 +67,12 @@ class OnboardViewModel extends BaseViewModel {
         if (controller != null) {
           await controller.initialize();
           controller.setLooping(true);
-          controller.setVolume(0);
+          controller.setVolume(1.0);
         }
       }),
     );
 
-    // Play first video
+    // Play first video if available
     _videoControllers[0]?.play();
     _isInitialized = true;
     notifyListeners();
@@ -79,6 +91,15 @@ class OnboardViewModel extends BaseViewModel {
       _videoControllers[page]?.play();
     }
 
+    notifyListeners();
+  }
+
+  void toggleMute() {
+    _isMuted = !_isMuted;
+    final volume = _isMuted ? 0.0 : 1.0;
+    for (var controller in _videoControllers) {
+      controller?.setVolume(volume);
+    }
     notifyListeners();
   }
 
@@ -117,13 +138,13 @@ class OnboardViewModel extends BaseViewModel {
 class OnboardItem {
   final String title;
   final String description;
-  final String videoUrl;
+  final String? videoAsset;
   final List<Color> gradientColors;
 
   OnboardItem({
     required this.title,
     required this.description,
-    required this.videoUrl,
+    this.videoAsset,
     required this.gradientColors,
   });
 }
