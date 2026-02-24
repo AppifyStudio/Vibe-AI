@@ -41,7 +41,7 @@ class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> 
     return const Padding(
       padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       child: Text(
-        'Settings',
+        'Ayarlar',
         style: TextStyle(
           fontSize: 22,
           fontWeight: FontWeight.bold,
@@ -89,7 +89,7 @@ class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> 
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Upgrade to Premium',
+                    'Premium\'a Yükselt',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 16,
@@ -98,7 +98,7 @@ class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> 
                   ),
                   SizedBox(height: 2),
                   Text(
-                    'Unlimited access to all features',
+                    'Tüm özelliklere sınırsız erişim',
                     style: TextStyle(
                       color: Colors.white70,
                       fontSize: 12,
@@ -127,7 +127,7 @@ class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> 
           const Padding(
             padding: EdgeInsets.only(bottom: 12),
             child: Text(
-              'General',
+              'Genel',
               style: TextStyle(
                 color: AppColors.greyLight,
                 fontSize: 14,
@@ -137,22 +137,22 @@ class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> 
           ),
           _buildSettingItem(
             icon: Icons.restore,
-            title: 'Restore Purchases',
+            title: 'Satın Alımları Geri Yükle',
             onTap: viewModel.restorePurchases,
           ),
           _buildSettingItem(
             icon: Icons.star_rate_rounded,
-            title: 'Rate App',
+            title: 'Uygulamayı Değerlendir',
             onTap: viewModel.rateApp,
           ),
           _buildSettingItem(
             icon: Icons.share_rounded,
-            title: 'Share App',
+            title: 'Uygulamayı Paylaş',
             onTap: viewModel.shareApp,
           ),
           _buildSettingItem(
             icon: Icons.help_outline_rounded,
-            title: 'Support',
+            title: 'Destek',
             onTap: viewModel.openSupport,
           ),
         ],
@@ -169,7 +169,7 @@ class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> 
           const Padding(
             padding: EdgeInsets.only(bottom: 12),
             child: Text(
-              'Legal',
+              'Yasal',
               style: TextStyle(
                 color: AppColors.greyLight,
                 fontSize: 14,
@@ -179,12 +179,12 @@ class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> 
           ),
           _buildSettingItem(
             icon: Icons.privacy_tip_outlined,
-            title: 'Privacy Policy',
+            title: 'Gizlilik Politikası',
             onTap: viewModel.openPrivacyPolicy,
           ),
           _buildSettingItem(
             icon: Icons.description_outlined,
-            title: 'Terms of Service',
+            title: 'Kullanım Koşulları',
             onTap: viewModel.openTermsOfService,
           ),
         ],

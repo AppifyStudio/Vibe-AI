@@ -51,7 +51,7 @@ class _MyFavoritesViewState
     return const Padding(
       padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       child: Text(
-        'Favorites',
+        'Favoriler',
         style: TextStyle(
           fontSize: 22,
           fontWeight: FontWeight.bold,
@@ -73,7 +73,7 @@ class _MyFavoritesViewState
           ),
           const SizedBox(height: 16),
           const Text(
-            'No favorites yet',
+            'Henüz favori yok',
             style: TextStyle(
               color: Colors.white,
               fontSize: 18,
@@ -82,7 +82,7 @@ class _MyFavoritesViewState
           ),
           const SizedBox(height: 8),
           Text(
-            'Tap the bookmark icon to save templates',
+            'Şablonları kaydetmek için yer imi ikonuna dokun',
             style: TextStyle(
               color: AppColors.grey.withValues(alpha: 0.7),
               fontSize: 14,

@@ -16,21 +16,21 @@ class HistoryViewModel extends BaseViewModel {
       _generatedVideos = [
         GeneratedVideo(
           id: '1',
-          title: 'Victory Dance Hit',
+          title: 'Zafer Dansı',
           thumbnailUrl: 'https://picsum.photos/seed/gen1/400/600',
           createdAt: DateTime.now().subtract(const Duration(hours: 2)),
           status: VideoStatus.completed,
         ),
         GeneratedVideo(
           id: '2',
-          title: 'Cloud Flying',
+          title: 'Bulutlarda Uçuş',
           thumbnailUrl: 'https://picsum.photos/seed/gen2/400/600',
           createdAt: DateTime.now().subtract(const Duration(days: 1)),
           status: VideoStatus.completed,
         ),
         GeneratedVideo(
           id: '3',
-          title: 'Snowglobe Magic',
+          title: 'Kar Küresi Sihiri',
           thumbnailUrl: 'https://picsum.photos/seed/gen3/400/600',
           createdAt: DateTime.now().subtract(const Duration(days: 2)),
           status: VideoStatus.processing,

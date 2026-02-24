@@ -33,6 +33,24 @@ class _OnboardViewState extends BaseViewState<OnboardViewModel, OnboardView> {
               return _buildOnboardPage(item, index, viewModel);
             },
           ),
+          // Gradient overlay (dışarıda - geçişte titreme olmaz)
+          IgnorePointer(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.transparent,
+                    Colors.black.withValues(alpha: 0.3),
+                    Colors.black.withValues(alpha: 0.8),
+                    Colors.black.withValues(alpha: 0.95),
+                  ],
+                  stops: const [0.0, 0.4, 0.7, 1.0],
+                ),
+              ),
+            ),
+          ),
           // Mute button - top right
           Positioned(
             top: MediaQuery.of(context).padding.top + 16,
@@ -100,36 +118,6 @@ class _OnboardViewState extends BaseViewState<OnboardViewModel, OnboardView> {
               ),
             ),
           ),
-        // Gradient overlay for better text readability
-        Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Colors.transparent,
-                Colors.black.withValues(alpha: 0.3),
-                Colors.black.withValues(alpha: 0.8),
-                Colors.black.withValues(alpha: 0.95),
-              ],
-              stops: const [0.0, 0.4, 0.7, 1.0],
-            ),
-          ),
-        ),
-        // Colored gradient overlay
-        Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-              colors: [
-                item.gradientColors[0].withValues(alpha: 0.3),
-                item.gradientColors[1].withValues(alpha: 0.1),
-                Colors.transparent,
-              ],
-            ),
-          ),
-        ),
       ],
     );
   }

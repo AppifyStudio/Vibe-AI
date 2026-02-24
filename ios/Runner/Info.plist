@@ -41,6 +41,12 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Fotoğraf çekmek için kamera erişimi gereklidir</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Fotoğraf seçmek için galeri erişimi gereklidir</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Videoları galerinize kaydetmek için izin gereklidir</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>

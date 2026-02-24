@@ -18,19 +18,27 @@ class HomeViewModel extends BaseViewModel {
     return _videoControllers[videoId];
   }
 
-  void init() {
-    _categories = MockData.getCategories();
-    notifyListeners();
+  bool _isInitialized = false;
 
-    // Load videos in background
-    _initializeVideosInBackground();
+  void init() {
+    if (_isInitialized) {
+      notifyListeners();
+      return;
+    }
+    _categories = MockData.getCategories();
+    _isInitialized = true;
+    notifyListeners();
+    _initializeVideos();
   }
 
-  Future<void> _initializeVideosInBackground() async {
-    for (var category in _categories) {
-      for (var template in category.templates) {
-        _initializeVideo(template);
-      }
+  Future<void> _initializeVideos() async {
+    final allTemplates = _categories.expand((c) => c.templates).toList();
+
+    // 4'erli grup halinde yükle
+    for (var i = 0; i < allTemplates.length; i += 4) {
+      final batch = allTemplates.skip(i).take(4);
+      await Future.wait(batch.map((t) => _initializeVideo(t)));
+      notifyListeners(); // Grup bitince tek rebuild
     }
   }
 
@@ -40,15 +48,12 @@ class HomeViewModel extends BaseViewModel {
         Uri.parse(template.videoUrl),
       );
       _videoControllers[template.id] = controller;
-
       await controller.initialize();
       controller.setLooping(true);
       controller.setVolume(0);
       controller.play();
-
-      notifyListeners();
     } catch (e) {
-      debugPrint('Error initializing video: $e');
+      debugPrint('Video init error: $e');
     }
   }
 

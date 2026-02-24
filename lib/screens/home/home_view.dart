@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
 import '../../core/base/base_view.dart';
 import '../../core/constants/app_colors.dart';
@@ -6,6 +7,8 @@ import '../../core/constants/mock_data.dart';
 import '../../core/helpers/navigation_helper.dart';
 import '../../core/models/category.dart';
 import '../../core/models/video_template.dart';
+import '../main_tab/main_tab_viewmodel.dart';
+import '../new_create_video/new_create_video_viewmodel.dart';
 import '../paywall/paywall_view.dart';
 import '../video_detail/video_detail_view.dart';
 import 'home_viewmodel.dart';
@@ -149,12 +152,14 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
               ),
               GestureDetector(
                 onTap: () {
-                  // Navigate to category detail
+                  // Kategori seçip "Yeni Video Oluştur" tabına geç
+                  context.read<NewCreateVideoViewModel>().selectCategory(category.id);
+                  context.read<MainTabViewModel>().setCurrentIndex(2);
                 },
                 child: Row(
                   children: [
                     Text(
-                      'See All',
+                      'Tümünü Gör',
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.5),
                         fontSize: 12,
@@ -193,7 +198,9 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
 
     return GestureDetector(
       onTap: () {
-        NavigationHelper.push(VideoDetailView(template: template));
+        NavigationHelper.push(VideoDetailView(template: template))?.then((_) {
+          viewModel.refreshTokenCount();
+        });
       },
       child: Container(
         width: cardWidth,
@@ -202,7 +209,7 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
           borderRadius: BorderRadius.circular(14),
           child: Stack(
             children: [
-              // Video/Thumbnail
+              // Video
               Container(
                 width: cardWidth,
                 height: cardHeight,

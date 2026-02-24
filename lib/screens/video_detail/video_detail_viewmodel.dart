@@ -1,7 +1,9 @@
 import 'package:video_player/video_player.dart';
 import '../../core/base/base_viewmodel.dart';
 import '../../core/helpers/get_storage_helper.dart';
+import '../../core/helpers/navigation_helper.dart';
 import '../../core/models/video_template.dart';
+import '../paywall/paywall_view.dart';
 
 class VideoDetailViewModel extends BaseViewModel {
   final VideoTemplate template;
@@ -10,6 +12,7 @@ class VideoDetailViewModel extends BaseViewModel {
   bool _isVideoInitialized = false;
   int _selectedAspectRatioIndex = 0;
   bool _isGenerating = false;
+  bool _isMuted = false;
 
   VideoDetailViewModel({required this.template});
 
@@ -17,6 +20,7 @@ class VideoDetailViewModel extends BaseViewModel {
   bool get isVideoInitialized => _isVideoInitialized;
   int get selectedAspectRatioIndex => _selectedAspectRatioIndex;
   bool get isGenerating => _isGenerating;
+  bool get isMuted => _isMuted;
   int get tokenCount => _storageHelper.tokenCount;
   bool get isFavorite => _storageHelper.isFavorite(template.id);
 
@@ -37,11 +41,12 @@ class VideoDetailViewModel extends BaseViewModel {
       );
       await _videoController!.initialize();
       _videoController!.setLooping(true);
+      _videoController!.setVolume(1.0);
       _videoController!.play();
       _isVideoInitialized = true;
       notifyListeners();
     } catch (e) {
-      setError('Failed to load video');
+      setError('Video yüklenemedi');
     }
   }
 
@@ -59,9 +64,11 @@ class VideoDetailViewModel extends BaseViewModel {
     notifyListeners();
   }
 
+  bool get hasEnoughTokens => _storageHelper.tokenCount >= template.tokenCost;
+
   Future<void> generateVideo() async {
-    if (_storageHelper.tokenCount < template.tokenCost) {
-      setError('Not enough tokens');
+    if (!hasEnoughTokens) {
+      NavigationHelper.push(const PaywallView());
       return;
     }
 
@@ -73,6 +80,12 @@ class VideoDetailViewModel extends BaseViewModel {
 
     _storageHelper.subtractTokens(template.tokenCost);
     _isGenerating = false;
+    notifyListeners();
+  }
+
+  void toggleMute() {
+    _isMuted = !_isMuted;
+    _videoController?.setVolume(_isMuted ? 0.0 : 1.0);
     notifyListeners();
   }
 

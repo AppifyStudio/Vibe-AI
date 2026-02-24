@@ -18,15 +18,17 @@ class NewCreateVideoViewModel extends BaseViewModel {
     }
   }
 
-  void init() {
-    loadCategories();
+  void init({String? initialCategoryId}) {
+    loadCategories(initialCategoryId: initialCategoryId);
   }
 
-  void loadCategories() {
+  void loadCategories({String? initialCategoryId}) {
     setLoading(true);
     Future.delayed(const Duration(milliseconds: 300), () {
       _categories = MockData.getCategories();
-      if (_categories.isNotEmpty) {
+      if (initialCategoryId != null && _categories.any((c) => c.id == initialCategoryId)) {
+        _selectedCategoryId = initialCategoryId;
+      } else if (_categories.isNotEmpty) {
         _selectedCategoryId = _categories.first.id;
       }
       setLoading(false);

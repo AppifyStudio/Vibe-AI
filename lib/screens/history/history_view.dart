@@ -47,7 +47,7 @@ class _HistoryViewState extends BaseViewState<HistoryViewModel, HistoryView> {
     return const Padding(
       padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       child: Text(
-        'History',
+        'Geçmiş',
         style: TextStyle(
           fontSize: 22,
           fontWeight: FontWeight.bold,
@@ -69,7 +69,7 @@ class _HistoryViewState extends BaseViewState<HistoryViewModel, HistoryView> {
           ),
           const SizedBox(height: 16),
           const Text(
-            'No videos yet',
+            'Henüz video yok',
             style: TextStyle(
               color: Colors.white,
               fontSize: 18,
@@ -78,7 +78,7 @@ class _HistoryViewState extends BaseViewState<HistoryViewModel, HistoryView> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Your created videos will appear here',
+            'Oluşturduğun videolar burada görünecek',
             style: TextStyle(
               color: AppColors.grey.withValues(alpha: 0.7),
               fontSize: 14,
@@ -185,15 +185,15 @@ class _HistoryViewState extends BaseViewState<HistoryViewModel, HistoryView> {
     switch (status) {
       case VideoStatus.completed:
         color = const Color(0xFF10B981);
-        text = 'Completed';
+        text = 'Tamamlandı';
         break;
       case VideoStatus.processing:
         color = const Color(0xFFF59E0B);
-        text = 'Processing';
+        text = 'İşleniyor';
         break;
       case VideoStatus.failed:
         color = const Color(0xFFEF4444);
-        text = 'Failed';
+        text = 'Başarısız';
         break;
     }
 
@@ -220,13 +220,13 @@ class _HistoryViewState extends BaseViewState<HistoryViewModel, HistoryView> {
 
     if (difference.inDays == 0) {
       if (difference.inHours == 0) {
-        return '${difference.inMinutes} min ago';
+        return '${difference.inMinutes} dk önce';
       }
-      return '${difference.inHours} hours ago';
+      return '${difference.inHours} saat önce';
     } else if (difference.inDays == 1) {
-      return 'Yesterday';
+      return 'Dün';
     } else {
-      return '${difference.inDays} days ago';
+      return '${difference.inDays} gün önce';
     }
   }
 }

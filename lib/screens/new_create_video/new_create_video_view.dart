@@ -53,7 +53,7 @@ class _NewCreateVideoViewState
     return const Padding(
       padding: EdgeInsets.all(20),
       child: Text(
-        'Create New Video',
+        'Yeni Video Oluştur',
         style: TextStyle(
           fontSize: 28,
           fontWeight: FontWeight.bold,
@@ -104,7 +104,7 @@ class _NewCreateVideoViewState
     if (selectedCategory == null) {
       return const Center(
         child: Text(
-          'Select a category',
+          'Bir kategori seç',
           style: TextStyle(color: AppColors.greyLight),
         ),
       );

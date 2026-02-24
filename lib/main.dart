@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'core/constants/app_colors.dart';
 import 'core/helpers/get_storage_helper.dart';
@@ -52,6 +53,16 @@ class VibeAIApp extends StatelessWidget {
         title: 'Vibe AI',
         debugShowCheckedModeBanner: false,
         navigatorKey: NavigationHelper.navigatorKey,
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: const [
+          Locale('tr', 'TR'),
+          Locale('en', 'US'),
+        ],
+        locale: const Locale('tr', 'TR'),
         theme: ThemeData(
           useMaterial3: true,
           brightness: Brightness.dark,

@@ -14,15 +14,15 @@ class PaywallViewModel extends BaseViewModel {
 
   final List<SubscriptionPlan> plans = [
     SubscriptionPlan(
-      title: 'Weekly',
-      subtitle: 'Auto-renewable',
+      title: 'Haftalık',
+      subtitle: 'Otomatik yenilenir',
       price: '₺249,99',
       tokens: 1350,
       isBestOffer: false,
     ),
     SubscriptionPlan(
-      title: 'Yearly',
-      subtitle: '₺25.00 / week  •  Auto-renewable',
+      title: 'Yıllık',
+      subtitle: '₺25,00 / hafta  •  Otomatik yenilenir',
       price: '₺1.299,99',
       tokens: 10500,
       isBestOffer: true,

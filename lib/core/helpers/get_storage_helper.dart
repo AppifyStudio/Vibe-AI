@@ -21,7 +21,7 @@ class GetStorageHelper {
   set isOnboardCompleted(bool value) => _storage.write(_onboardCompletedKey, value);
 
   // Token count
-  int get tokenCount => _storage.read<int>(_tokenCountKey) ?? 0;
+  int get tokenCount => _storage.read<int>(_tokenCountKey) ?? 15000;
 
   set tokenCount(int value) => _storage.write(_tokenCountKey, value);
 

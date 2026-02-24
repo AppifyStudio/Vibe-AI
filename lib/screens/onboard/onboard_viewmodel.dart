@@ -72,24 +72,23 @@ class OnboardViewModel extends BaseViewModel {
       }),
     );
 
-    // Play first video if available
+    // Play first video
     _videoControllers[0]?.play();
     _isInitialized = true;
     notifyListeners();
   }
 
   void setCurrentPage(int page) {
-    // Pause previous video
-    if (_currentPage < _videoControllers.length) {
-      _videoControllers[_currentPage]?.pause();
-    }
+    if (page == _currentPage) return;
+
+    // Pause previous
+    _videoControllers[_currentPage]?.pause();
 
     _currentPage = page;
 
-    // Play current video
-    if (page < _videoControllers.length) {
-      _videoControllers[page]?.play();
-    }
+    // Play new from start
+    _videoControllers[page]?.seekTo(Duration.zero);
+    _videoControllers[page]?.play();
 
     notifyListeners();
   }

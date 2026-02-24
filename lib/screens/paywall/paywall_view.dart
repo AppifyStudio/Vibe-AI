@@ -15,18 +15,27 @@ class PaywallView extends BaseView<PaywallViewModel> {
 }
 
 class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late VideoPlayerController _videoController;
   bool _isVideoInitialized = false;
-  late AnimationController _shimmerController;
+  late final AnimationController _shimmerController;
+  late final AnimationController _glowController;
+
+  @override
+  void initState() {
+    super.initState();
+    _shimmerController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 4000),
+    )..repeat();
+    _glowController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2000),
+    )..repeat(reverse: true);
+  }
 
   @override
   void onInit() {
-    _shimmerController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2000),
-    )..repeat();
-
     _videoController = VideoPlayerController.asset('assets/videos/paywall_bg.mp4')
       ..initialize().then((_) {
         setState(() {
@@ -35,13 +44,26 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
         _videoController.setLooping(true);
         _videoController.setVolume(0);
         _videoController.play();
+        _videoController.addListener(() {
+          if (_isVideoInitialized &&
+              !_videoController.value.isPlaying &&
+              !_videoController.value.isBuffering &&
+              _videoController.value.isInitialized) {
+            _videoController.play();
+          }
+        });
       });
   }
 
   @override
-  void onDispose() {
+  void dispose() {
+    _isVideoInitialized = false;
+    _shimmerController.stop();
+    _glowController.stop();
     _shimmerController.dispose();
+    _glowController.dispose();
     _videoController.dispose();
+    super.dispose();
   }
 
   @override
@@ -132,7 +154,7 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                         text: const TextSpan(
                           children: [
                             TextSpan(
-                              text: 'Get ',
+                              text: 'Sınırsız ',
                               style: TextStyle(
                                 fontSize: 26,
                                 fontWeight: FontWeight.w400,
@@ -152,7 +174,7 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                       ),
                       const SizedBox(height: 2),
                       const Text(
-                        'Unlock All Features',
+                        'Tüm Özelliklerin Kilidini Aç',
                         style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w600,
@@ -165,18 +187,18 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          _buildFeatureChip('100+ Templates'),
+                          _buildFeatureChip('100+ Şablon'),
                           const SizedBox(width: 8),
-                          _buildFeatureChip('Viral Trends'),
+                          _buildFeatureChip('Viral Trendler'),
                         ],
                       ),
                       const SizedBox(height: 6),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          _buildFeatureChip('Fast Processing'),
+                          _buildFeatureChip('Hızlı İşleme'),
                           const SizedBox(width: 8),
-                          _buildFeatureChip('${viewModel.currentTokens} Tokens'),
+                          _buildFeatureChip('${viewModel.currentTokens} Jeton'),
                         ],
                       ),
 
@@ -189,7 +211,7 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
 
                       const SizedBox(height: 14),
 
-                      // Continue button with animated gradient
+                      // Continue button with smooth animated gradient
                       GestureDetector(
                         onTap: () {
                           viewModel.subscribe();
@@ -200,8 +222,10 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                           }
                         },
                         child: AnimatedBuilder(
-                          animation: _shimmerController,
+                          animation: Listenable.merge([_shimmerController, _glowController]),
                           builder: (context, child) {
+                            final glowOpacity = 0.25 + (_glowController.value * 0.2);
+                            final glowBlur = 16.0 + (_glowController.value * 12.0);
                             return Container(
                               width: double.infinity,
                               padding: const EdgeInsets.symmetric(vertical: 12),
@@ -210,30 +234,24 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                                 gradient: LinearGradient(
                                   colors: const [
                                     Color(0xFFEC4899),
+                                    Color(0xFFA855F7),
                                     Color(0xFF8B5CF6),
-                                    Color(0xFF06B6D4),
-                                    Color(0xFF8B5CF6),
-                                    Color(0xFFEC4899),
                                   ],
-                                  stops: const [0.0, 0.25, 0.5, 0.75, 1.0],
-                                  begin: Alignment(-2.0 + 4.0 * _shimmerController.value, 0),
-                                  end: Alignment(-1.0 + 4.0 * _shimmerController.value, 0),
+                                  begin: Alignment(-1.5 + 3.0 * _shimmerController.value, -0.5),
+                                  end: Alignment(0.5 + 3.0 * _shimmerController.value, 0.5),
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Color.lerp(
-                                      const Color(0xFFEC4899),
-                                      const Color(0xFF8B5CF6),
-                                      _shimmerController.value,
-                                    )!.withValues(alpha: 0.4),
-                                    blurRadius: 20,
-                                    offset: const Offset(0, 6),
+                                    color: const Color(0xFFA855F7).withValues(alpha: glowOpacity),
+                                    blurRadius: glowBlur,
+                                    spreadRadius: 1,
+                                    offset: const Offset(0, 4),
                                   ),
                                 ],
                               ),
                               child: const Center(
                                 child: Text(
-                                  'Continue',
+                                  'Devam Et',
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 17,
@@ -256,7 +274,7 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                           GestureDetector(
                             onTap: () {},
                             child: Text(
-                              'Terms of Use',
+                              'Kullanım Koşulları',
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.5),
                                 fontSize: 12,
@@ -272,7 +290,7 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                           GestureDetector(
                             onTap: () {},
                             child: Text(
-                              'Privacy Policy',
+                              'Gizlilik Politikası',
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.5),
                                 fontSize: 12,
@@ -288,7 +306,7 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                           GestureDetector(
                             onTap: viewModel.restorePurchases,
                             child: Text(
-                              'Restore Purchase',
+                              'Satın Alımı Geri Yükle',
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.5),
                                 fontSize: 12,
@@ -456,7 +474,7 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                     Icon(Icons.star, color: Colors.white, size: 12),
                     SizedBox(width: 4),
                     Text(
-                      'Best Offer',
+                      'En İyi Teklif',
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 11,

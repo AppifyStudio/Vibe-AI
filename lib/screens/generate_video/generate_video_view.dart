@@ -1,0 +1,1295 @@
+import 'dart:math';
+import 'dart:ui';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:video_player/video_player.dart';
+import '../../core/constants/app_colors.dart';
+import '../../core/models/video_template.dart';
+import 'generate_video_viewmodel.dart';
+
+class GenerateVideoView extends StatefulWidget {
+  final VideoTemplate template;
+
+  const GenerateVideoView({super.key, required this.template});
+
+  @override
+  State<GenerateVideoView> createState() => _GenerateVideoViewState();
+}
+
+class _GenerateVideoViewState extends State<GenerateVideoView>
+    with TickerProviderStateMixin {
+  late GenerateVideoViewModel viewModel;
+  late AnimationController _shimmerController;
+  late AnimationController _pulseController;
+  late AnimationController _rotateController;
+  late AnimationController _successController;
+
+  @override
+  void initState() {
+    super.initState();
+    viewModel = GenerateVideoViewModel(template: widget.template);
+    _shimmerController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 4000),
+    )..repeat();
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    )..repeat(reverse: true);
+    _rotateController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 3000),
+    )..repeat();
+    _successController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
+  }
+
+  @override
+  void dispose() {
+    _shimmerController.dispose();
+    _pulseController.dispose();
+    _rotateController.dispose();
+    _successController.dispose();
+    viewModel.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider.value(
+      value: viewModel,
+      child: Consumer<GenerateVideoViewModel>(
+        builder: (context, vm, child) {
+          // Result ekranında success animasyonunu tetikle
+          if (vm.currentStep == GenerateStep.result) {
+            _successController.forward();
+          }
+
+          // Result step tam ekran olsun
+          if (vm.currentStep == GenerateStep.result) {
+            return Scaffold(
+              backgroundColor: Colors.black,
+              body: _buildResultStep(vm),
+            );
+          }
+
+          return Scaffold(
+            backgroundColor: const Color(0xFF0A0A0F),
+            body: SafeArea(
+              child: Column(
+                children: [
+                  _buildHeader(vm),
+                  Expanded(
+                    child: _buildCurrentStep(vm),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildHeader(GenerateVideoViewModel vm) {
+    String title;
+    switch (vm.currentStep) {
+      case GenerateStep.pickPhoto:
+        title = 'Fotoğraf Seç';
+        break;
+      case GenerateStep.configure:
+        title = vm.template.title;
+        break;
+      case GenerateStep.generating:
+        title = 'Oluşturuluyor';
+        break;
+      case GenerateStep.result:
+        title = 'Sonuç';
+        break;
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      child: Row(
+        children: [
+          if (vm.currentStep != GenerateStep.generating)
+            IconButton(
+              onPressed: vm.goBack,
+              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+            )
+          else
+            const SizedBox(width: 48),
+          Expanded(
+            child: Text(
+              title,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: 48),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCurrentStep(GenerateVideoViewModel vm) {
+    switch (vm.currentStep) {
+      case GenerateStep.pickPhoto:
+        return _buildPickPhotoStep(vm);
+      case GenerateStep.configure:
+        return _buildConfigureStep(vm);
+      case GenerateStep.generating:
+        return _buildGeneratingStep(vm);
+      case GenerateStep.result:
+        return _buildResultStep(vm);
+    }
+  }
+
+  // ─── STEP 1: Pick Photo ───
+
+  Widget _buildPickPhotoStep(GenerateVideoViewModel vm) {
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        children: [
+          // Template info
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.1),
+                width: 1,
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFFEC4899), Color(0xFF8B5CF6)],
+                    ),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(Icons.auto_awesome, color: Colors.white, size: 24),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        vm.template.title,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Şablon seçildi',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.5),
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: AppColors.tokenYellow.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.bolt_rounded, color: AppColors.tokenYellow, size: 14),
+                      const SizedBox(width: 2),
+                      Text(
+                        '${vm.template.tokenCost}',
+                        style: const TextStyle(
+                          color: AppColors.tokenYellow,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const Spacer(),
+
+          // Upload area
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 48),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.03),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.1),
+                width: 1.5,
+              ),
+            ),
+            child: Column(
+              children: [
+                Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF8B5CF6).withValues(alpha: 0.15),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.add_photo_alternate_rounded,
+                    color: Color(0xFF8B5CF6),
+                    size: 36,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                const Text(
+                  'Fotoğrafını Yükle',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'AI video oluşturmak için bir fotoğraf seç',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.5),
+                    fontSize: 14,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const Spacer(),
+
+          // Buttons
+          Row(
+            children: [
+              Expanded(
+                child: _buildPickButton(
+                  icon: Icons.photo_library_rounded,
+                  label: 'Galeri',
+                  onTap: vm.pickFromGallery,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildPickButton(
+                  icon: Icons.camera_alt_rounded,
+                  label: 'Kamera',
+                  onTap: vm.pickFromCamera,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPickButton({
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 56,
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.15),
+            width: 1,
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: Colors.white, size: 22),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ─── STEP 2: Configure ───
+
+  Widget _buildConfigureStep(GenerateVideoViewModel vm) {
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        children: [
+          // Selected photo preview
+          Expanded(
+            child: Stack(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Image.file(
+                      vm.selectedImage!,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+                // Change photo button
+                Positioned(
+                  top: 12,
+                  right: 12,
+                  child: GestureDetector(
+                    onTap: vm.changePhoto,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.6),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.swap_horiz_rounded, color: Colors.white, size: 18),
+                          SizedBox(width: 4),
+                          Text(
+                            'Değiştir',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                // Token badge
+                Positioned(
+                  bottom: 12,
+                  left: 12,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: AppColors.tokenYellow.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: AppColors.tokenYellow.withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.bolt_rounded, color: AppColors.tokenYellow, size: 14),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${vm.template.tokenCost}',
+                          style: const TextStyle(
+                            color: AppColors.tokenYellow,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          // Aspect ratio selector
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'En Boy Oranı',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: List.generate(
+                    vm.aspectRatios.length,
+                    (index) {
+                      final item = vm.aspectRatios[index];
+                      final isSelected = vm.selectedAspectRatioIndex == index;
+                      return GestureDetector(
+                        onTap: () => vm.selectAspectRatio(index),
+                        child: Container(
+                          width: 64,
+                          height: 52,
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? AppColors.primary.withValues(alpha: 0.2)
+                                : Colors.white.withValues(alpha: 0.05),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: isSelected
+                                  ? AppColors.primary
+                                  : Colors.white.withValues(alpha: 0.1),
+                              width: isSelected ? 2 : 1,
+                            ),
+                          ),
+                          child: Center(
+                            child: Text(
+                              item.icon,
+                              style: TextStyle(
+                                color: isSelected ? AppColors.primary : Colors.white70,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          // Generate button with smooth animated gradient
+          GestureDetector(
+            onTap: vm.startGeneration,
+            child: AnimatedBuilder(
+              animation: _shimmerController,
+              builder: (context, child) {
+                final glowPhase = ((_shimmerController.value * 2) % 1.0);
+                final glowOpacity = 0.25 + (glowPhase < 0.5 ? glowPhase : 1.0 - glowPhase) * 0.3;
+                final glowBlur = 16.0 + (glowPhase < 0.5 ? glowPhase : 1.0 - glowPhase) * 16.0;
+                return Container(
+                  width: double.infinity,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(28),
+                    gradient: LinearGradient(
+                      colors: const [
+                        Color(0xFFEC4899),
+                        Color(0xFFA855F7),
+                        Color(0xFF8B5CF6),
+                      ],
+                      begin: Alignment(-1.5 + 3.0 * _shimmerController.value, -0.5),
+                      end: Alignment(0.5 + 3.0 * _shimmerController.value, 0.5),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFFA855F7).withValues(alpha: glowOpacity),
+                        blurRadius: glowBlur,
+                        spreadRadius: 1,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.auto_awesome, color: Colors.white, size: 20),
+                      SizedBox(width: 8),
+                      Text(
+                        'Oluştur',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ─── STEP 3: Generating (Modern) ───
+
+  Widget _buildGeneratingStep(GenerateVideoViewModel vm) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Spacer(flex: 2),
+
+          // Animated gradient ring with pulse
+          AnimatedBuilder(
+            animation: Listenable.merge([_rotateController, _pulseController]),
+            builder: (context, child) {
+              final pulse = 1.0 + (_pulseController.value * 0.08);
+              return Transform.scale(
+                scale: pulse,
+                child: SizedBox(
+                  width: 160,
+                  height: 160,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      // Outer rotating gradient ring
+                      Transform.rotate(
+                        angle: _rotateController.value * 2 * pi,
+                        child: Container(
+                          width: 160,
+                          height: 160,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: SweepGradient(
+                              colors: [
+                                const Color(0xFFEC4899).withValues(alpha: 0.0),
+                                const Color(0xFFEC4899),
+                                const Color(0xFF8B5CF6),
+                                const Color(0xFF06B6D4),
+                                const Color(0xFF8B5CF6),
+                                const Color(0xFFEC4899).withValues(alpha: 0.0),
+                              ],
+                              stops: const [0.0, 0.15, 0.35, 0.5, 0.7, 1.0],
+                            ),
+                          ),
+                        ),
+                      ),
+                      // Inner dark circle (creates the ring effect)
+                      Container(
+                        width: 140,
+                        height: 140,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color(0xFF0A0A0F),
+                        ),
+                      ),
+                      // Inner gradient circle
+                      Container(
+                        width: 120,
+                        height: 120,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: RadialGradient(
+                            colors: [
+                              const Color(0xFF8B5CF6).withValues(alpha: 0.25),
+                              const Color(0xFFEC4899).withValues(alpha: 0.1),
+                              Colors.transparent,
+                            ],
+                          ),
+                        ),
+                        child: const Icon(
+                          Icons.auto_awesome,
+                          color: Color(0xFF8B5CF6),
+                          size: 48,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+
+          const SizedBox(height: 36),
+
+          // Title
+          const Text(
+            'AI Videon Oluşturuluyor',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.5,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Yapay zeka fotoğrafını analiz ediyor ve\n${vm.template.title} efektini uyguluyor',
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.5),
+              fontSize: 14,
+              height: 1.5,
+            ),
+            textAlign: TextAlign.center,
+          ),
+
+          const SizedBox(height: 36),
+
+          // Modern progress bar
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.04),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.06),
+                width: 1,
+              ),
+            ),
+            child: Column(
+              children: [
+                // Progress percentage
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      _getStepText(vm.generationProgress),
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.7),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    Text(
+                      '%${(vm.generationProgress * 100).toInt()}',
+                      style: const TextStyle(
+                        color: Color(0xFF8B5CF6),
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                // Gradient progress bar
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: Stack(
+                    children: [
+                      Container(
+                        height: 10,
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                      ),
+                      AnimatedBuilder(
+                        animation: _shimmerController,
+                        builder: (context, child) {
+                          return FractionallySizedBox(
+                            widthFactor: vm.generationProgress,
+                            child: Container(
+                              height: 10,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(6),
+                                gradient: LinearGradient(
+                                  colors: const [
+                                    Color(0xFFEC4899),
+                                    Color(0xFF8B5CF6),
+                                    Color(0xFF06B6D4),
+                                  ],
+                                  begin: Alignment(-1.0 + 2.0 * _shimmerController.value, 0),
+                                  end: Alignment(1.0 + 2.0 * _shimmerController.value, 0),
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: const Color(0xFF8B5CF6).withValues(alpha: 0.5),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          // Step indicators
+          _buildStepIndicators(vm.generationProgress),
+
+          const Spacer(flex: 3),
+
+          // Estimated time
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.04),
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.schedule_rounded, color: Colors.white.withValues(alpha: 0.4), size: 16),
+                const SizedBox(width: 6),
+                Text(
+                  _getEstimatedTime(vm.generationProgress),
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.4),
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 24),
+        ],
+      ),
+    );
+  }
+
+  String _getStepText(double progress) {
+    if (progress < 0.2) return 'Fotoğraf analiz ediliyor...';
+    if (progress < 0.45) return 'AI modeli uygulanıyor...';
+    if (progress < 0.7) return 'Video kareleri oluşturuluyor...';
+    if (progress < 0.9) return 'Video birleştiriliyor...';
+    return 'Son rötuşlar yapılıyor...';
+  }
+
+  String _getEstimatedTime(double progress) {
+    final remaining = ((1.0 - progress) * 6).ceil();
+    if (remaining <= 0) return 'Tamamlanıyor...';
+    return 'Tahmini $remaining saniye kaldı';
+  }
+
+  Widget _buildStepIndicators(double progress) {
+    final steps = [
+      _StepData('Analiz', Icons.search_rounded, progress >= 0.2),
+      _StepData('AI Model', Icons.psychology_rounded, progress >= 0.45),
+      _StepData('Render', Icons.movie_creation_rounded, progress >= 0.7),
+      _StepData('Bitir', Icons.check_circle_rounded, progress >= 0.95),
+    ];
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: steps.map((step) {
+        final isActive = step.isDone;
+        return Column(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: isActive
+                    ? const Color(0xFF8B5CF6).withValues(alpha: 0.2)
+                    : Colors.white.withValues(alpha: 0.05),
+                border: Border.all(
+                  color: isActive
+                      ? const Color(0xFF8B5CF6)
+                      : Colors.white.withValues(alpha: 0.1),
+                  width: 1.5,
+                ),
+              ),
+              child: Icon(
+                step.icon,
+                color: isActive ? const Color(0xFF8B5CF6) : Colors.white.withValues(alpha: 0.3),
+                size: 18,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              step.label,
+              style: TextStyle(
+                color: isActive ? Colors.white.withValues(alpha: 0.8) : Colors.white.withValues(alpha: 0.3),
+                fontSize: 11,
+                fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
+              ),
+            ),
+          ],
+        );
+      }).toList(),
+    );
+  }
+
+  // ─── STEP 4: Result (Full Screen with Video) ───
+
+  Widget _buildResultStep(GenerateVideoViewModel vm) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        // Full screen video background
+        _buildResultBackground(vm),
+
+        // Gradient overlay
+        Positioned.fill(
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.black.withValues(alpha: 0.3),
+                  Colors.transparent,
+                  Colors.transparent,
+                  Colors.black.withValues(alpha: 0.5),
+                  Colors.black.withValues(alpha: 0.9),
+                ],
+                stops: const [0.0, 0.15, 0.4, 0.65, 0.85],
+              ),
+            ),
+          ),
+        ),
+
+        // Top bar: back + mute
+        Positioned(
+          top: MediaQuery.of(context).padding.top + 12,
+          left: 16,
+          right: 16,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              // Back button
+              GestureDetector(
+                onTap: vm.goBack,
+                child: Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.4),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+                  ),
+                  child: const Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ),
+              ),
+              // Mute button
+              if (vm.isResultVideoInitialized)
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    debugPrint('Mute butonu tıklandı');
+                    vm.toggleResultMute();
+                  },
+                  child: Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.4),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+                    ),
+                    child: Icon(
+                      vm.isResultMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+                      color: Colors.white,
+                      size: 20,
+                    ),
+                  ),
+                )
+              else
+                const SizedBox(width: 44),
+            ],
+          ),
+        ),
+
+        // Bottom content
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: Padding(
+            padding: EdgeInsets.only(
+              left: 24,
+              right: 24,
+              bottom: MediaQuery.of(context).padding.bottom + 32,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Animated success badge - gradient ring
+                ScaleTransition(
+                  scale: CurvedAnimation(
+                    parent: _successController,
+                    curve: Curves.elasticOut,
+                  ),
+                  child: AnimatedBuilder(
+                    animation: _rotateController,
+                    builder: (context, child) {
+                      return Container(
+                        width: 60,
+                        height: 60,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF8B5CF6).withValues(alpha: 0.3),
+                              blurRadius: 20,
+                              spreadRadius: 2,
+                            ),
+                          ],
+                        ),
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            // Outer rotating gradient ring
+                            Transform.rotate(
+                              angle: _rotateController.value * 2 * pi,
+                              child: Container(
+                                width: 60,
+                                height: 60,
+                                decoration: const BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: SweepGradient(
+                                    colors: [
+                                      Color(0xFFEC4899),
+                                      Color(0xFFA855F7),
+                                      Color(0xFF8B5CF6),
+                                      Color(0xFF06B6D4),
+                                      Color(0xFFA855F7),
+                                      Color(0xFFEC4899),
+                                    ],
+                                    stops: [0.0, 0.2, 0.4, 0.6, 0.8, 1.0],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            // Inner circle with gradient
+                            Container(
+                              width: 50,
+                              height: 50,
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    Color(0xFFEC4899),
+                                    Color(0xFF8B5CF6),
+                                  ],
+                                ),
+                              ),
+                              child: const Icon(
+                                Icons.check_rounded,
+                                color: Colors.white,
+                                size: 28,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+
+                const SizedBox(height: 14),
+
+                // Title
+                const Text(
+                  'Videon Hazır!',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 26,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.5,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${vm.template.title} efekti başarıyla uygulandı',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.6),
+                    fontSize: 14,
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                // Action buttons row
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.1),
+                          width: 1,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          // Paylaş
+                          Builder(
+                            builder: (btnContext) {
+                              return _buildActionIcon(
+                                icon: Icons.ios_share_rounded,
+                                label: 'Paylaş',
+                                onTap: () async {
+                                  if (vm.cachedVideoFile == null) return;
+                                  final box = btnContext.findRenderObject() as RenderBox?;
+                                  await Share.shareXFiles(
+                                    [XFile(vm.cachedVideoFile!.path, mimeType: 'video/mp4')],
+                                    text: '${vm.template.title} - Vibe AI',
+                                    sharePositionOrigin: box != null
+                                        ? box.localToGlobal(Offset.zero) & box.size
+                                        : null,
+                                  );
+                                },
+                              );
+                            },
+                          ),
+                          // Divider
+                          Container(
+                            width: 1,
+                            height: 36,
+                            color: Colors.white.withValues(alpha: 0.1),
+                          ),
+                          // Favori
+                          _buildActionIcon(
+                            icon: vm.isFavorite
+                                ? Icons.favorite_rounded
+                                : Icons.favorite_border_rounded,
+                            label: 'Favori',
+                            iconColor: vm.isFavorite
+                                ? const Color(0xFFEF4444)
+                                : Colors.white,
+                            onTap: vm.toggleFavorite,
+                          ),
+                          // Divider
+                          Container(
+                            width: 1,
+                            height: 36,
+                            color: Colors.white.withValues(alpha: 0.1),
+                          ),
+                          // Kaydet
+                          _buildActionIcon(
+                            icon: vm.isSaving
+                                ? Icons.hourglass_top_rounded
+                                : Icons.download_rounded,
+                            label: vm.isSaving ? 'Kaydediliyor' : 'Kaydet',
+                            onTap: vm.isSaving
+                                ? () {}
+                                : () async {
+                                    final ctx = context;
+                                    final success = await vm.saveVideoToGallery();
+                                    if (!ctx.mounted) return;
+                                    _showSaveResultDialog(ctx, success);
+                                  },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _showSaveResultDialog(BuildContext context, bool success) {
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (ctx) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          child: Container(
+            padding: const EdgeInsets.all(28),
+            decoration: BoxDecoration(
+              color: const Color(0xFF1A1A2E),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.1),
+                width: 1,
+              ),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      colors: success
+                          ? [const Color(0xFF10B981), const Color(0xFF059669)]
+                          : [const Color(0xFFEF4444), const Color(0xFFDC2626)],
+                    ),
+                  ),
+                  child: Icon(
+                    success ? Icons.check_rounded : Icons.close_rounded,
+                    color: Colors.white,
+                    size: 30,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  success ? 'Kaydedildi!' : 'Kaydedilemedi',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  success
+                      ? 'Video galeriye başarıyla kaydedildi'
+                      : 'Bir hata oluştu, tekrar deneyin',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.6),
+                    fontSize: 14,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 20),
+                GestureDetector(
+                  onTap: () => Navigator.of(ctx).pop(),
+                  child: Container(
+                    width: double.infinity,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFFEC4899), Color(0xFF8B5CF6)],
+                      ),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Center(
+                      child: Text(
+                        'Tamam',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildActionIcon({
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+    Color iconColor = Colors.white,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.08),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.12),
+                width: 1,
+              ),
+            ),
+            child: Icon(icon, color: iconColor, size: 22),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            label,
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.7),
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildResultBackground(GenerateVideoViewModel vm) {
+    if (vm.isResultVideoInitialized && vm.resultVideoController != null) {
+      return SizedBox.expand(
+        child: FittedBox(
+          fit: BoxFit.cover,
+          child: SizedBox(
+            width: vm.resultVideoController!.value.size.width,
+            height: vm.resultVideoController!.value.size.height,
+            child: VideoPlayer(vm.resultVideoController!),
+          ),
+        ),
+      );
+    }
+
+    // Fallback: seçilen fotoğraf
+    if (vm.selectedImage != null) {
+      return SizedBox.expand(
+        child: Image.file(
+          vm.selectedImage!,
+          fit: BoxFit.cover,
+        ),
+      );
+    }
+
+    return Container(color: Colors.black);
+  }
+}
+
+class _StepData {
+  final String label;
+  final IconData icon;
+  final bool isDone;
+
+  _StepData(this.label, this.icon, this.isDone);
+}
