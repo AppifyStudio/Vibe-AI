@@ -1189,22 +1189,54 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 20),
+                if (success) ...[
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.of(ctx).pop();
+                      viewModel.saveService.openPhotosApp();
+                    },
+                    child: Container(
+                      width: double.infinity,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF10B981), Color(0xFF059669)],
+                        ),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Center(
+                        child: Text(
+                          'Fotoğraflar\'ı Aç',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
                 GestureDetector(
                   onTap: () => Navigator.of(ctx).pop(),
                   child: Container(
                     width: double.infinity,
                     height: 48,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFFEC4899), Color(0xFF8B5CF6)],
-                      ),
+                      gradient: success
+                          ? null
+                          : const LinearGradient(
+                              colors: [Color(0xFFEC4899), Color(0xFF8B5CF6)],
+                            ),
+                      color: success ? Colors.white.withValues(alpha: 0.1) : null,
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: const Center(
+                    child: Center(
                       child: Text(
                         'Tamam',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: success ? Colors.white70 : Colors.white,
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),

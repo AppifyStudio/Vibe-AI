@@ -1,12 +1,15 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:gal/gal.dart';
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class VideoSaveService extends ChangeNotifier {
   static final VideoSaveService _instance = VideoSaveService._internal();
   factory VideoSaveService() => _instance;
   VideoSaveService._internal();
+
+  static const _channel = MethodChannel('com.vibeai.gallery');
 
   bool _isDownloading = false;
   bool _isSaving = false;
@@ -18,9 +21,9 @@ class VideoSaveService extends ChangeNotifier {
   bool get isVideoReady => _cachedVideoFile != null;
   File? get cachedVideoFile => _cachedVideoFile;
 
-  /// Video URL'den arka planda indir
   Future<void> startDownload(String videoUrl) async {
-    if (_currentVideoUrl == videoUrl && (_isDownloading || _cachedVideoFile != null)) {
+    if (_currentVideoUrl == videoUrl &&
+        (_isDownloading || _cachedVideoFile != null)) {
       return;
     }
 
@@ -35,7 +38,6 @@ class VideoSaveService extends ChangeNotifier {
       final response = await request.close();
 
       if (response.statusCode != 200) {
-        debugPrint('VideoSaveService: HTTP ${response.statusCode}');
         _isDownloading = false;
         notifyListeners();
         return;
@@ -51,7 +53,7 @@ class VideoSaveService extends ChangeNotifier {
       _cachedVideoFile = file;
       _isDownloading = false;
       notifyListeners();
-      debugPrint('VideoSaveService: İndirme tamamlandı (${bytes.length} bytes, path=${file.path})');
+      debugPrint('VideoSaveService: İndirme OK ${bytes.length} bytes');
     } catch (e) {
       debugPrint('VideoSaveService: İndirme hatası: $e');
       _isDownloading = false;
@@ -59,73 +61,72 @@ class VideoSaveService extends ChangeNotifier {
     }
   }
 
-  /// İndirilen videoyu galeriye kaydet (Gal paketi ile)
   Future<bool> saveToGallery() async {
     if (_isSaving) return false;
-
     _isSaving = true;
     notifyListeners();
 
     try {
-      // 1) Galeri yazma izni kontrol et ve iste
-      final hasAccess = await Gal.hasAccess();
-      debugPrint('VideoSaveService: Galeri erişimi=$hasAccess');
+      // 1) Tam galeri izni iste (readWrite - hem okuma hem yazma)
+      final status = await Permission.photos.request();
+      debugPrint('VideoSaveService: photos izin=$status');
 
-      if (!hasAccess) {
-        await Gal.requestAccess();
-        final granted = await Gal.hasAccess();
-        debugPrint('VideoSaveService: İzin istendi, sonuç=$granted');
-        if (!granted) {
-          debugPrint('VideoSaveService: Galeri izni reddedildi');
-          _isSaving = false;
-          notifyListeners();
-          return false;
-        }
+      if (!status.isGranted && !status.isLimited) {
+        if (status.isPermanentlyDenied) openAppSettings();
+        _isSaving = false;
+        notifyListeners();
+        return false;
       }
 
-      // 2) Henüz indirilmediyse indir
+      // 2) Dosya hazırla
       if (_cachedVideoFile == null && _currentVideoUrl != null) {
         await startDownload(_currentVideoUrl!);
       }
-
-      if (_cachedVideoFile == null) {
-        debugPrint('VideoSaveService: Video dosyası bulunamadı');
+      if (_cachedVideoFile == null || !await _cachedVideoFile!.exists()) {
+        debugPrint('VideoSaveService: Dosya yok');
         _isSaving = false;
         notifyListeners();
         return false;
       }
 
-      // 3) Dosyanın var olduğunu kontrol et
-      final exists = await _cachedVideoFile!.exists();
-      final size = exists ? await _cachedVideoFile!.length() : 0;
-      debugPrint('VideoSaveService: Dosya var=$exists, boyut=$size bytes');
+      // 3) Native kaydet + doğrula
+      debugPrint('VideoSaveService: Kaydediliyor: ${_cachedVideoFile!.path}');
+      final result = await _channel.invokeMethod<Map>(
+        'saveVideoToGallery',
+        {'path': _cachedVideoFile!.path},
+      );
 
-      if (!exists || size == 0) {
-        debugPrint('VideoSaveService: Dosya yok veya boş!');
-        _isSaving = false;
-        notifyListeners();
-        return false;
-      }
+      debugPrint('VideoSaveService: Native sonuç=$result');
 
-      // 4) Gal ile galeriye kaydet
-      debugPrint('VideoSaveService: Galeriye kaydediliyor: ${_cachedVideoFile!.path}');
-      await Gal.putVideo(_cachedVideoFile!.path);
-      debugPrint('VideoSaveService: Video başarıyla galeriye kaydedildi!');
+      final saved = result?['saved'] == true;
+      final apiSuccess = result?['apiSuccess'] == true;
+      final verified = result?['verified'] == true;
+      final beforeCount = result?['beforeCount'] ?? 0;
+      final afterCount = result?['afterCount'] ?? 0;
+      final error = result?['error'] ?? '';
+
+      debugPrint('VideoSaveService: API=$apiSuccess, Doğrulama=$verified, Önce=$beforeCount, Sonra=$afterCount, Hata=$error');
 
       _isSaving = false;
       notifyListeners();
-      return true;
-    } on GalException catch (e) {
-      debugPrint('VideoSaveService: Gal hatası: ${e.type}');
+      return saved;
+    } on PlatformException catch (e) {
+      debugPrint('VideoSaveService: PlatformException ${e.code}: ${e.message}');
       _isSaving = false;
       notifyListeners();
       return false;
     } catch (e) {
-      debugPrint('VideoSaveService: Kaydetme hatası: $e');
+      debugPrint('VideoSaveService: Hata: $e');
       _isSaving = false;
       notifyListeners();
       return false;
     }
+  }
+
+  Future<void> openPhotosApp() async {
+    try {
+      await _channel.invokeMethod('openPhotosApp');
+    } catch (_) {}
   }
 
   void reset() {
