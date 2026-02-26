@@ -8,6 +8,7 @@ class GetStorageHelper {
   static const String _onboardCompletedKey = 'onboard_completed';
   static const String _tokenCountKey = 'token_count';
   static const String _favoritesKey = 'favorites';
+  static const String _isPremiumKey = 'is_premium';
 
   final GetStorage _storage = GetStorage();
 
@@ -19,6 +20,11 @@ class GetStorageHelper {
   bool get isOnboardCompleted => _storage.read<bool>(_onboardCompletedKey) ?? false;
 
   set isOnboardCompleted(bool value) => _storage.write(_onboardCompletedKey, value);
+
+  // Premium status (RC entegrasyonunda gerçek değer gelecek)
+  bool get isPremium => _storage.read<bool>(_isPremiumKey) ?? false;
+
+  set isPremium(bool value) => _storage.write(_isPremiumKey, value);
 
   // Token count
   int get tokenCount => _storage.read<int>(_tokenCountKey) ?? 15000;

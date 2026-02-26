@@ -1,16 +1,18 @@
 import 'dart:io';
 import 'dart:math';
-import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:video_player/video_player.dart';
 import '../../core/base/base_viewmodel.dart';
 import '../../core/constants/mock_data.dart';
+import '../../core/constants/token_prices.dart';
 import '../../core/helpers/get_storage_helper.dart';
 import '../../core/helpers/navigation_helper.dart';
 import '../../core/models/video_template.dart';
 import '../../core/services/video_save_service.dart';
+import 'package:flutter/material.dart';
 import '../paywall/paywall_view.dart';
+import '../token_shop/token_shop_view.dart';
 
 enum GenerateStep { pickPhoto, configure, generating, result }
 
@@ -26,6 +28,14 @@ class GenerateVideoViewModel extends BaseViewModel {
   double _generationProgress = 0.0;
   bool _isGenerated = false;
 
+  // Video seçenekleri
+  int _expandedSection = -1; // -1 = hiçbiri açık değil
+  int _selectedQualityIndex = 0;
+  int _selectedDurationIndex = 0;
+
+  final List<String> qualities = ['540p', '720p', '1080p'];
+  final List<String> durations = ['5s', '8s', '10s'];
+
   // Result video player (sadece ekranda gösterim için)
   VideoPlayerController? _resultVideoController;
   bool _isResultVideoInitialized = false;
@@ -39,7 +49,24 @@ class GenerateVideoViewModel extends BaseViewModel {
   double get generationProgress => _generationProgress;
   bool get isGenerated => _isGenerated;
   int get tokenCount => _storageHelper.tokenCount;
-  bool get hasEnoughTokens => _storageHelper.tokenCount >= template.tokenCost;
+
+  // Video seçenek getter'ları
+  int get expandedSection => _expandedSection;
+  int get selectedQualityIndex => _selectedQualityIndex;
+  int get selectedDurationIndex => _selectedDurationIndex;
+  String get selectedQuality => qualities[_selectedQualityIndex];
+  String get selectedDuration => durations[_selectedDurationIndex];
+
+  // 1080p 10s desteklenmiyor
+  bool get isValidCombination =>
+      !(selectedQuality == '1080p' && selectedDuration == '10s');
+
+  // Dinamik token hesaplama
+  int get totalTokenCost {
+    return TokenPrices.getBaseToken(selectedDuration, selectedQuality);
+  }
+
+  bool get hasEnoughTokens => _storageHelper.tokenCount >= totalTokenCost;
 
   VideoPlayerController? get resultVideoController => _resultVideoController;
   bool get isResultVideoInitialized => _isResultVideoInitialized;
@@ -98,6 +125,33 @@ class GenerateVideoViewModel extends BaseViewModel {
     notifyListeners();
   }
 
+  void toggleSection(int section) {
+    _expandedSection = _expandedSection == section ? -1 : section;
+    notifyListeners();
+  }
+
+  void selectQuality(int index) {
+    _selectedQualityIndex = index;
+    // 1080p + 10s desteklenmiyor, 8s'e düş
+    if (qualities[index] == '1080p' && selectedDuration == '10s') {
+      _selectedDurationIndex = 1; // 8s
+    }
+    notifyListeners();
+  }
+
+  void selectDuration(int index) {
+    // 1080p + 10s desteklenmiyor, kaliteyi 720p'ye düş
+    if (durations[index] == '10s' && selectedQuality == '1080p') {
+      _selectedQualityIndex = 1; // 720p
+    }
+    _selectedDurationIndex = index;
+    notifyListeners();
+  }
+
+  void _showTokenShop(BuildContext context) {
+    TokenShopView.show(context);
+  }
+
   void changePhoto() {
     _currentStep = GenerateStep.pickPhoto;
     _selectedImage = null;
@@ -106,9 +160,13 @@ class GenerateVideoViewModel extends BaseViewModel {
 
   // ─── Generation ───
 
-  Future<void> startGeneration() async {
+  Future<void> startGeneration({BuildContext? context}) async {
     if (!hasEnoughTokens) {
-      NavigationHelper.push(const PaywallView());
+      if (_storageHelper.isPremium && context != null) {
+        _showTokenShop(context);
+      } else {
+        NavigationHelper.push(const PaywallView());
+      }
       return;
     }
 
@@ -119,7 +177,7 @@ class GenerateVideoViewModel extends BaseViewModel {
     // Eski cache'i temizle (yeni video oluşturuluyor)
     _saveService.reset();
 
-    _storageHelper.subtractTokens(template.tokenCost);
+    _storageHelper.subtractTokens(totalTokenCost);
 
     for (int i = 0; i <= 100; i++) {
       await Future.delayed(const Duration(milliseconds: 60));

@@ -20,6 +20,7 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
   bool _isVideoInitialized = false;
   late final AnimationController _shimmerController;
   late final AnimationController _glowController;
+  bool _isMuted = false;
 
   @override
   void initState() {
@@ -42,7 +43,7 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
           _isVideoInitialized = true;
         });
         _videoController.setLooping(true);
-        _videoController.setVolume(0);
+        _videoController.setVolume(1);
         _videoController.play();
         _videoController.addListener(() {
           if (_isVideoInitialized &&
@@ -111,19 +112,17 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
             bottom: false,
             child: Column(
               children: [
-                // Close button
-                if (widget.showCloseButton)
-                  Align(
-                    alignment: Alignment.topRight,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: GestureDetector(
+                // Top bar: mute + close
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      // Mute/unmute button
+                      GestureDetector(
                         onTap: () {
-                          if (Navigator.of(context).canPop()) {
-                            Navigator.of(context).pop();
-                          } else {
-                            NavigationHelper.pushAndRemoveUntil(const MainTabView());
-                          }
+                          setState(() => _isMuted = !_isMuted);
+                          _videoController.setVolume(_isMuted ? 0 : 1);
                         },
                         child: Container(
                           width: 36,
@@ -132,15 +131,44 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                             color: Colors.white.withValues(alpha: 0.15),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
-                            Icons.close,
+                          child: Icon(
+                            _isMuted
+                                ? Icons.volume_off_rounded
+                                : Icons.volume_up_rounded,
                             color: Colors.white70,
                             size: 20,
                           ),
                         ),
                       ),
-                    ),
+                      // Close button
+                      if (widget.showCloseButton)
+                        GestureDetector(
+                          onTap: () {
+                            if (Navigator.of(context).canPop()) {
+                              Navigator.of(context).pop();
+                            } else {
+                              NavigationHelper.pushAndRemoveUntil(const MainTabView());
+                            }
+                          },
+                          child: Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.15),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.close,
+                              color: Colors.white70,
+                              size: 20,
+                            ),
+                          ),
+                        )
+                      else
+                        const SizedBox(width: 36),
+                    ],
                   ),
+                ),
 
                 const Spacer(),
 

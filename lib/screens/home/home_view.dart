@@ -10,6 +10,7 @@ import '../../core/models/video_template.dart';
 import '../main_tab/main_tab_viewmodel.dart';
 import '../new_create_video/new_create_video_viewmodel.dart';
 import '../paywall/paywall_view.dart';
+import '../token_shop/token_shop_view.dart';
 import '../video_detail/video_detail_view.dart';
 import 'home_viewmodel.dart';
 
@@ -70,14 +71,42 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Text(
-            'VIBE',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-              letterSpacing: 2,
-            ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ShaderMask(
+                shaderCallback: (bounds) => const LinearGradient(
+                  colors: [Color(0xFF8B5CF6), Color(0xFFEC4899)],
+                ).createShader(bounds),
+                child: const Text(
+                  'Vibe',
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                    letterSpacing: 1,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF8B5CF6), Color(0xFFEC4899)],
+                  ),
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                child: const Text(
+                  'AI',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ],
           ),
           _buildTokenBadge(viewModel.tokenCount),
         ],
@@ -87,7 +116,13 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
 
   Widget _buildTokenBadge(int tokenCount) {
     return GestureDetector(
-      onTap: () => NavigationHelper.push(const PaywallView()),
+      onTap: () {
+        if (viewModel.isPremium) {
+          TokenShopView.show(context);
+        } else {
+          NavigationHelper.push(const PaywallView());
+        }
+      },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(

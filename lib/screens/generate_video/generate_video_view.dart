@@ -220,7 +220,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                       const Icon(Icons.bolt_rounded, color: AppColors.tokenYellow, size: 14),
                       const SizedBox(width: 2),
                       Text(
-                        '${vm.template.tokenCost}',
+                        '${vm.totalTokenCost}',
                         style: const TextStyle(
                           color: AppColors.tokenYellow,
                           fontSize: 13,
@@ -355,13 +355,16 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
       child: Column(
         children: [
           // Selected photo preview
-          Expanded(
+          SizedBox(
+            height: 200,
             child: Stack(
+              clipBehavior: Clip.none,
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(20),
                   child: SizedBox(
                     width: double.infinity,
+                    height: 200,
                     child: Image.file(
                       vm.selectedImage!,
                       fit: BoxFit.cover,
@@ -375,7 +378,8 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                   child: GestureDetector(
                     onTap: vm.changePhoto,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.6),
                         borderRadius: BorderRadius.circular(20),
@@ -383,7 +387,8 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                       child: const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.swap_horiz_rounded, color: Colors.white, size: 18),
+                          Icon(Icons.swap_horiz_rounded,
+                              color: Colors.white, size: 18),
                           SizedBox(width: 4),
                           Text(
                             'Değiştir',
@@ -398,14 +403,15 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                     ),
                   ),
                 ),
-                // Token badge
+                // Dynamic token badge
                 Positioned(
-                  bottom: 12,
+                  bottom: -14,
                   left: 12,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
-                      color: AppColors.tokenYellow.withValues(alpha: 0.15),
+                      color: const Color(0xFF0A0A0F),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: AppColors.tokenYellow.withValues(alpha: 0.3),
@@ -414,10 +420,11 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.bolt_rounded, color: AppColors.tokenYellow, size: 14),
+                        const Icon(Icons.bolt_rounded,
+                            color: AppColors.tokenYellow, size: 14),
                         const SizedBox(width: 4),
                         Text(
-                          '${vm.template.tokenCost}',
+                          '${vm.totalTokenCost} token',
                           style: const TextStyle(
                             color: AppColors.tokenYellow,
                             fontSize: 12,
@@ -432,81 +439,99 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
             ),
           ),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: 14),
 
-          // Aspect ratio selector
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'En Boy Oranı',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: List.generate(
-                    vm.aspectRatios.length,
-                    (index) {
-                      final item = vm.aspectRatios[index];
-                      final isSelected = vm.selectedAspectRatioIndex == index;
-                      return GestureDetector(
-                        onTap: () => vm.selectAspectRatio(index),
-                        child: Container(
-                          width: 64,
-                          height: 52,
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? AppColors.primary.withValues(alpha: 0.2)
-                                : Colors.white.withValues(alpha: 0.05),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: isSelected
-                                  ? AppColors.primary
-                                  : Colors.white.withValues(alpha: 0.1),
-                              width: isSelected ? 2 : 1,
-                            ),
-                          ),
-                          child: Center(
-                            child: Text(
-                              item.icon,
-                              style: TextStyle(
-                                color: isSelected ? AppColors.primary : Colors.white70,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
+          // Accordion options
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  // 0: Quality
+                  _buildAccordion(
+                    vm: vm,
+                    index: 0,
+                    icon: Icons.high_quality_rounded,
+                    title: 'Kalite',
+                    value: vm.selectedQuality,
+                    child: Row(
+                      children: List.generate(
+                        vm.qualities.length,
+                        (i) => _buildChip(
+                          label: vm.qualities[i],
+                          isSelected: vm.selectedQualityIndex == i,
+                          onTap: () => vm.selectQuality(i),
+                          isLast: i == vm.qualities.length - 1,
                         ),
-                      );
-                    },
+                      ),
+                    ),
                   ),
-                ),
-              ],
+
+                  const SizedBox(height: 8),
+
+                  // 1: Duration
+                  _buildAccordion(
+                    vm: vm,
+                    index: 1,
+                    icon: Icons.timer_rounded,
+                    title: 'Süre',
+                    value: '${vm.selectedDuration.replaceAll('s', '')} Saniye',
+                    child: Row(
+                      children: List.generate(
+                        vm.durations.length,
+                        (i) => _buildChip(
+                          label: '${vm.durations[i].replaceAll('s', '')} Saniye',
+                          isSelected: vm.selectedDurationIndex == i,
+                          onTap: () => vm.selectDuration(i),
+                          isLast: i == vm.durations.length - 1,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  // 2: Aspect Ratio
+                  _buildAccordion(
+                    vm: vm,
+                    index: 2,
+                    icon: Icons.aspect_ratio_rounded,
+                    title: 'En Boy Oranı',
+                    value: vm.aspectRatios[vm.selectedAspectRatioIndex].name,
+                    child: Row(
+                      children: List.generate(
+                        vm.aspectRatios.length,
+                        (i) => _buildChip(
+                          label: vm.aspectRatios[i].icon,
+                          isSelected: vm.selectedAspectRatioIndex == i,
+                          onTap: () => vm.selectAspectRatio(i),
+                          isLast: i == vm.aspectRatios.length - 1,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 12),
+
+                  // Token summary
+                  _buildTokenSummary(vm),
+
+                  const SizedBox(height: 14),
+                ],
+              ),
             ),
           ),
 
-          const SizedBox(height: 20),
-
-          // Generate button with smooth animated gradient
+          // Generate button
           GestureDetector(
-            onTap: vm.startGeneration,
+            onTap: () => vm.startGeneration(context: context),
             child: AnimatedBuilder(
               animation: _shimmerController,
               builder: (context, child) {
                 final glowPhase = ((_shimmerController.value * 2) % 1.0);
-                final glowOpacity = 0.25 + (glowPhase < 0.5 ? glowPhase : 1.0 - glowPhase) * 0.3;
-                final glowBlur = 16.0 + (glowPhase < 0.5 ? glowPhase : 1.0 - glowPhase) * 16.0;
+                final glowOpacity = 0.25 +
+                    (glowPhase < 0.5 ? glowPhase : 1.0 - glowPhase) * 0.3;
+                final glowBlur = 16.0 +
+                    (glowPhase < 0.5 ? glowPhase : 1.0 - glowPhase) * 16.0;
                 return Container(
                   width: double.infinity,
                   height: 56,
@@ -518,12 +543,15 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                         Color(0xFFA855F7),
                         Color(0xFF8B5CF6),
                       ],
-                      begin: Alignment(-1.5 + 3.0 * _shimmerController.value, -0.5),
-                      end: Alignment(0.5 + 3.0 * _shimmerController.value, 0.5),
+                      begin: Alignment(
+                          -1.5 + 3.0 * _shimmerController.value, -0.5),
+                      end: Alignment(
+                          0.5 + 3.0 * _shimmerController.value, 0.5),
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFFA855F7).withValues(alpha: glowOpacity),
+                        color: const Color(0xFFA855F7)
+                            .withValues(alpha: glowOpacity),
                         blurRadius: glowBlur,
                         spreadRadius: 1,
                         offset: const Offset(0, 4),
@@ -533,7 +561,8 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                   child: const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.auto_awesome, color: Colors.white, size: 20),
+                      Icon(Icons.auto_awesome,
+                          color: Colors.white, size: 20),
                       SizedBox(width: 8),
                       Text(
                         'Oluştur',
@@ -547,6 +576,188 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                   ),
                 );
               },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ─── Accordion Section ───
+
+  Widget _buildAccordion({
+    required GenerateVideoViewModel vm,
+    required int index,
+    required IconData icon,
+    required String title,
+    required String value,
+    required Widget child,
+    Color? valueColor,
+  }) {
+    final isExpanded = vm.expandedSection == index;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeInOut,
+      decoration: BoxDecoration(
+        color: isExpanded
+            ? Colors.white.withValues(alpha: 0.07)
+            : Colors.white.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isExpanded
+              ? AppColors.primary.withValues(alpha: 0.3)
+              : Colors.white.withValues(alpha: 0.06),
+        ),
+      ),
+      child: Column(
+        children: [
+          // Header (her zaman görünür)
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => vm.toggleSection(index),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(
+                children: [
+                  Icon(icon,
+                      color: isExpanded ? AppColors.primary : Colors.white54,
+                      size: 20),
+                  const SizedBox(width: 10),
+                  Text(
+                    title,
+                    style: TextStyle(
+                      color: isExpanded ? Colors.white : Colors.white70,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const Spacer(),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: (valueColor ?? Colors.white)
+                          .withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      value,
+                      style: TextStyle(
+                        color: valueColor ?? Colors.white60,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  AnimatedRotation(
+                    turns: isExpanded ? 0.5 : 0,
+                    duration: const Duration(milliseconds: 250),
+                    child: Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      color: isExpanded ? AppColors.primary : Colors.white38,
+                      size: 22,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          // Content (açılır)
+          AnimatedCrossFade(
+            duration: const Duration(milliseconds: 250),
+            crossFadeState: isExpanded
+                ? CrossFadeState.showSecond
+                : CrossFadeState.showFirst,
+            firstChild: const SizedBox.shrink(),
+            secondChild: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+              child: child,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ─── Chip builder ───
+
+  Widget _buildChip({
+    required String label,
+    required bool isSelected,
+    required VoidCallback onTap,
+    required bool isLast,
+  }) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          margin: EdgeInsets.only(right: isLast ? 0 : 8),
+          height: 42,
+          decoration: BoxDecoration(
+            color: isSelected
+                ? AppColors.primary.withValues(alpha: 0.2)
+                : Colors.white.withValues(alpha: 0.05),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isSelected
+                  ? AppColors.primary
+                  : Colors.white.withValues(alpha: 0.1),
+              width: isSelected ? 2 : 1,
+            ),
+          ),
+          child: Center(
+            child: Text(
+              label,
+              style: TextStyle(
+                color: isSelected ? AppColors.primary : Colors.white70,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ─── Token Summary ───
+
+  Widget _buildTokenSummary(GenerateVideoViewModel vm) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.tokenYellow.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppColors.tokenYellow.withValues(alpha: 0.15),
+        ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.bolt_rounded,
+                  color: AppColors.tokenYellow, size: 16),
+              const SizedBox(width: 4),
+              Text(
+                '${vm.selectedQuality} / ${vm.selectedDuration}',
+                style: const TextStyle(
+                  color: AppColors.tokenYellow,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+          Text(
+            '${vm.totalTokenCost} token',
+            style: const TextStyle(
+              color: AppColors.tokenYellow,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],

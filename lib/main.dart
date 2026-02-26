@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'core/constants/app_colors.dart';
+import 'core/constants/token_prices.dart';
 import 'core/helpers/get_storage_helper.dart';
 import 'core/helpers/navigation_helper.dart';
 import 'screens/splash/splash_view.dart';
@@ -19,6 +20,7 @@ import 'screens/settings/settings_viewmodel.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await GetStorageHelper.init();
+  TokenPrices.fetchFromServer(); // Arka planda çek, beklemeden devam et
 
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(

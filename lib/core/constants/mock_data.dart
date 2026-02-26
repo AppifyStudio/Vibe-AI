@@ -13,7 +13,7 @@ class MockData {
             title: 'Çığlık Maskesi',
             thumbnailUrl: 'https://picsum.photos/seed/scream/400/600',
             videoUrl: 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
-            tokenCost: 150,
+            tokenCost: 250,
             categoryId: 'trending',
           ),
           VideoTemplate(
@@ -21,7 +21,7 @@ class MockData {
             title: 'Bulutlarda Uçuş',
             thumbnailUrl: 'https://picsum.photos/seed/cloud/400/600',
             videoUrl: 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
-            tokenCost: 150,
+            tokenCost: 250,
             categoryId: 'trending',
           ),
           VideoTemplate(
@@ -29,7 +29,7 @@ class MockData {
             title: 'Viral Dans Trendi',
             thumbnailUrl: 'https://picsum.photos/seed/viral/400/600',
             videoUrl: 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
-            tokenCost: 150,
+            tokenCost: 250,
             categoryId: 'trending',
           ),
           VideoTemplate(
@@ -37,7 +37,7 @@ class MockData {
             title: 'Sihirli An',
             thumbnailUrl: 'https://picsum.photos/seed/magic/400/600',
             videoUrl: 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
-            tokenCost: 150,
+            tokenCost: 250,
             categoryId: 'trending',
           ),
         ],
@@ -51,7 +51,7 @@ class MockData {
             title: 'Zafer Dansı',
             thumbnailUrl: 'https://picsum.photos/seed/victory/400/600',
             videoUrl: 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
-            tokenCost: 150,
+            tokenCost: 250,
             categoryId: 'dance',
           ),
           VideoTemplate(
@@ -59,7 +59,7 @@ class MockData {
             title: 'Groovy Sallanış',
             thumbnailUrl: 'https://picsum.photos/seed/groovy/400/600',
             videoUrl: 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
-            tokenCost: 150,
+            tokenCost: 250,
             categoryId: 'dance',
           ),
           VideoTemplate(
@@ -67,7 +67,7 @@ class MockData {
             title: 'Vroom Vroom Adım',
             thumbnailUrl: 'https://picsum.photos/seed/vroom/400/600',
             videoUrl: 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
-            tokenCost: 150,
+            tokenCost: 250,
             categoryId: 'dance',
           ),
           VideoTemplate(
@@ -75,7 +75,7 @@ class MockData {
             title: 'Hip Hop Havası',
             thumbnailUrl: 'https://picsum.photos/seed/hiphop/400/600',
             videoUrl: 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
-            tokenCost: 150,
+            tokenCost: 250,
             categoryId: 'dance',
           ),
         ],
@@ -89,7 +89,7 @@ class MockData {
             title: 'Kardan Adam',
             thumbnailUrl: 'https://picsum.photos/seed/snowman/400/600',
             videoUrl: 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
-            tokenCost: 150,
+            tokenCost: 250,
             categoryId: 'winter',
           ),
           VideoTemplate(
@@ -97,7 +97,7 @@ class MockData {
             title: 'Kar Küresi',
             thumbnailUrl: 'https://picsum.photos/seed/snowglobe/400/600',
             videoUrl: 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
-            tokenCost: 150,
+            tokenCost: 250,
             categoryId: 'winter',
           ),
           VideoTemplate(
@@ -105,7 +105,7 @@ class MockData {
             title: 'Pamuk Kardan Adam',
             thumbnailUrl: 'https://picsum.photos/seed/fluffy/400/600',
             videoUrl: 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
-            tokenCost: 150,
+            tokenCost: 250,
             categoryId: 'winter',
           ),
           VideoTemplate(
@@ -113,7 +113,7 @@ class MockData {
             title: 'Kış Masalı',
             thumbnailUrl: 'https://picsum.photos/seed/wonder/400/600',
             videoUrl: 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
-            tokenCost: 150,
+            tokenCost: 250,
             categoryId: 'winter',
           ),
         ],
@@ -127,7 +127,7 @@ class MockData {
             title: 'Parti Zamanı',
             thumbnailUrl: 'https://picsum.photos/seed/party/400/600',
             videoUrl: 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
-            tokenCost: 150,
+            tokenCost: 250,
             categoryId: 'celebrations',
           ),
           VideoTemplate(
@@ -135,7 +135,7 @@ class MockData {
             title: 'Doğum Günü Patlaması',
             thumbnailUrl: 'https://picsum.photos/seed/birthday/400/600',
             videoUrl: 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
-            tokenCost: 150,
+            tokenCost: 250,
             categoryId: 'celebrations',
           ),
           VideoTemplate(
@@ -143,7 +143,7 @@ class MockData {
             title: 'Yeni Yıl Havası',
             thumbnailUrl: 'https://picsum.photos/seed/newyear/400/600',
             videoUrl: 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
-            tokenCost: 150,
+            tokenCost: 250,
             categoryId: 'celebrations',
           ),
           VideoTemplate(
@@ -151,7 +151,7 @@ class MockData {
             title: 'Konfeti Yağmuru',
             thumbnailUrl: 'https://picsum.photos/seed/confetti/400/600',
             videoUrl: 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
-            tokenCost: 150,
+            tokenCost: 250,
             categoryId: 'celebrations',
           ),
         ],

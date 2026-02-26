@@ -13,6 +13,7 @@ class HomeViewModel extends BaseViewModel {
 
   List<models.Category> get categories => _categories;
   int get tokenCount => _storageHelper.tokenCount;
+  bool get isPremium => _storageHelper.isPremium;
 
   VideoPlayerController? getVideoController(String videoId) {
     return _videoControllers[videoId];
