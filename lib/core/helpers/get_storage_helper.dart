@@ -1,3 +1,6 @@
+import 'dart:io';
+import 'package:device_info_plus/device_info_plus.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get_storage/get_storage.dart';
 
 class GetStorageHelper {
@@ -9,11 +12,38 @@ class GetStorageHelper {
   static const String _tokenCountKey = 'token_count';
   static const String _favoritesKey = 'favorites';
   static const String _isPremiumKey = 'is_premium';
+  static const String _userIdKey = 'user_id';
 
   final GetStorage _storage = GetStorage();
 
   static Future<void> init() async {
     await GetStorage.init();
+  }
+
+  // User ID (RevenueCat entegrasyonunda gerçek ID ile değiştirilecek)
+  String? get userId => _storage.read<String>(_userIdKey);
+
+  set userId(String? value) => _storage.write(_userIdKey, value);
+
+  Future<void> ensureUserId() async {
+    if (userId != null && userId!.isNotEmpty) return;
+
+    try {
+      final deviceInfo = DeviceInfoPlugin();
+      if (Platform.isIOS) {
+        final iosInfo = await deviceInfo.iosInfo;
+        userId = iosInfo.identifierForVendor ?? 'ios_unknown';
+      } else if (Platform.isAndroid) {
+        final androidInfo = await deviceInfo.androidInfo;
+        userId = androidInfo.id;
+      } else {
+        userId = 'device_${DateTime.now().millisecondsSinceEpoch}';
+      }
+      debugPrint('User ID set: $userId');
+    } catch (e) {
+      userId = 'device_${DateTime.now().millisecondsSinceEpoch}';
+      debugPrint('Device ID error, fallback used: $e');
+    }
   }
 
   // Onboard completed flag

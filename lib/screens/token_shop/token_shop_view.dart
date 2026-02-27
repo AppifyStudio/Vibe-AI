@@ -30,6 +30,7 @@ class _TokenShopViewState extends State<TokenShopView>
   @override
   void initState() {
     super.initState();
+    _vm.loadProducts(); // RC ürünlerini yükle
     _shimmerController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 4000),
@@ -265,13 +266,22 @@ class _TokenShopViewState extends State<TokenShopView>
 
                           // Buy button
                           GestureDetector(
-                            onTap: () {
-                              _vm.purchasePackage(
-                                  _vm.packages[_selectedPackageIndex]);
-                              if (Navigator.of(context).canPop()) {
-                                Navigator.of(context).pop();
-                              }
-                            },
+                            onTap: _vm.isPurchasing
+                                ? null
+                                : () async {
+                                    final success = await _vm.purchasePackage(
+                                        _vm.packages[_selectedPackageIndex]);
+                                    if (!context.mounted) return;
+                                    if (success) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                            content: Text('Token\'lar hesabınıza eklendi!')),
+                                      );
+                                      if (Navigator.of(context).canPop()) {
+                                        Navigator.of(context).pop();
+                                      }
+                                    }
+                                  },
                             child: AnimatedBuilder(
                               animation: Listenable.merge(
                                   [_shimmerController, _glowController]),

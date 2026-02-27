@@ -1,10 +1,11 @@
 import '../../core/base/base_viewmodel.dart';
-import '../../core/constants/mock_data.dart';
 import '../../core/helpers/get_storage_helper.dart';
 import '../../core/models/video_template.dart';
+import '../../core/services/api_service.dart';
 
 class MyFavoritesViewModel extends BaseViewModel {
   final GetStorageHelper _storageHelper = GetStorageHelper();
+  final ApiService _api = ApiService();
   List<VideoTemplate> _favoriteTemplates = [];
 
   List<VideoTemplate> get favoriteTemplates => _favoriteTemplates;
@@ -13,19 +14,21 @@ class MyFavoritesViewModel extends BaseViewModel {
     loadFavorites();
   }
 
-  void loadFavorites() {
+  Future<void> loadFavorites() async {
     setLoading(true);
     final favoriteIds = _storageHelper.favorites;
-    final allCategories = MockData.getCategories();
 
-    _favoriteTemplates = [];
-    for (final category in allCategories) {
-      for (final template in category.templates) {
-        if (favoriteIds.contains(template.id)) {
-          _favoriteTemplates.add(template);
-        }
-      }
+    final result = await _api.getTemplates();
+    if (result.isSuccess && result.data != null) {
+      final allTemplates = (result.data!['templates'] as List? ?? [])
+          .map((e) => VideoTemplate.fromJson(e as Map<String, dynamic>))
+          .toList();
+
+      _favoriteTemplates = allTemplates
+          .where((t) => favoriteIds.contains(t.id))
+          .toList();
     }
+
     setLoading(false);
   }
 

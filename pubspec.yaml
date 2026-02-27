@@ -53,6 +53,16 @@ dependencies:
   share_plus: ^10.1.4
   path_provider: ^2.1.5
 
+  # HTTP Client
+  dio: ^5.4.0
+
+  # Visibility Detection
+  visibility_detector: ^0.4.0+2
+
+  # Device Info (cihaz UUID)
+  device_info_plus: ^11.0.0
+  purchases_flutter: ^9.12.3
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

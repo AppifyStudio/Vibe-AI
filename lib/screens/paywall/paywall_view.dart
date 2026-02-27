@@ -37,6 +37,7 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
 
   @override
   void onInit() {
+    viewModel.loadOfferings();
     _videoController = VideoPlayerController.asset('assets/videos/paywall_bg.mp4')
       ..initialize().then((_) {
         setState(() {
@@ -241,14 +242,18 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
 
                       // Continue button with smooth animated gradient
                       GestureDetector(
-                        onTap: () {
-                          viewModel.subscribe();
-                          if (Navigator.of(context).canPop()) {
-                            Navigator.of(context).pop();
-                          } else {
-                            NavigationHelper.pushAndRemoveUntil(const MainTabView());
-                          }
-                        },
+                        onTap: viewModel.isPurchasing
+                            ? null
+                            : () async {
+                                await viewModel.subscribe();
+                                if (!context.mounted) return;
+                                if (Navigator.of(context).canPop()) {
+                                  Navigator.of(context).pop();
+                                } else {
+                                  NavigationHelper.pushAndRemoveUntil(
+                                      const MainTabView());
+                                }
+                              },
                         child: AnimatedBuilder(
                           animation: Listenable.merge([_shimmerController, _glowController]),
                           builder: (context, child) {
@@ -332,7 +337,13 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                             ),
                           ),
                           GestureDetector(
-                            onTap: viewModel.restorePurchases,
+                            onTap: () async {
+                              final msg = await viewModel.restorePurchases();
+                              if (!context.mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text(msg)),
+                              );
+                            },
                             child: Text(
                               'Satın Alımı Geri Yükle',
                               style: TextStyle(
@@ -389,8 +400,10 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
   }
 
   Widget _buildPlanCard(PaywallViewModel viewModel, int index) {
-    final plan = viewModel.plans[index];
+    final plan = viewModel.fallbackPlans[index];
     final isSelected = viewModel.selectedPlanIndex == index;
+    // RC'den gerçek fiyat varsa onu kullan
+    final displayPrice = viewModel.getPackagePrice(index);
 
     return GestureDetector(
       onTap: () => viewModel.selectPlan(index),
@@ -472,7 +485,7 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                 ),
                 // Price
                 Text(
-                  plan.price,
+                  displayPrice,
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 17,

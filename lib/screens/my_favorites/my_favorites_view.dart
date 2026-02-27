@@ -123,7 +123,10 @@ class _MyFavoritesViewState
 
     return GestureDetector(
       onTap: () async {
-        await NavigationHelper.push(VideoDetailView(template: template));
+        await NavigationHelper.push(VideoDetailView(
+          templates: viewModel.favoriteTemplates,
+          initialIndex: index,
+        ));
         viewModel.refresh();
       },
       child: Container(

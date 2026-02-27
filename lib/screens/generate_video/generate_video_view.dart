@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 import 'dart:ui';
 import 'package:flutter/material.dart';
@@ -9,9 +10,29 @@ import '../../core/models/video_template.dart';
 import 'generate_video_viewmodel.dart';
 
 class GenerateVideoView extends StatefulWidget {
-  final VideoTemplate template;
+  final VideoTemplate? template;
+  final File? initialImage;
+  final String? initialPrompt;
+  final int? initialQualityIndex;
+  final int? initialDurationIndex;
 
-  const GenerateVideoView({super.key, required this.template});
+  const GenerateVideoView({super.key, required VideoTemplate this.template})
+      : initialImage = null,
+        initialPrompt = null,
+        initialQualityIndex = null,
+        initialDurationIndex = null,
+        initialAspectRatioIndex = null;
+
+  final int? initialAspectRatioIndex;
+
+  const GenerateVideoView.freeMode({
+    super.key,
+    this.initialImage,
+    this.initialPrompt,
+    this.initialQualityIndex,
+    this.initialDurationIndex,
+    this.initialAspectRatioIndex,
+  }) : template = null;
 
   @override
   State<GenerateVideoView> createState() => _GenerateVideoViewState();
@@ -28,7 +49,20 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
   @override
   void initState() {
     super.initState();
-    viewModel = GenerateVideoViewModel(template: widget.template);
+    viewModel = GenerateVideoViewModel(
+      template: widget.template,
+      initialImage: widget.initialImage,
+      initialPrompt: widget.initialPrompt,
+      initialQualityIndex: widget.initialQualityIndex,
+      initialDurationIndex: widget.initialDurationIndex,
+      initialAspectRatioIndex: widget.initialAspectRatioIndex,
+    );
+    // Free modda generation'ı otomatik başlat
+    if (viewModel.isFreeMode) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) viewModel.startGeneration(context: context);
+      });
+    }
     _shimmerController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 4000),
@@ -63,6 +97,29 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
       value: viewModel,
       child: Consumer<GenerateVideoViewModel>(
         builder: (context, vm, child) {
+          // Hata durumunda SnackBar göster
+          if (vm.errorMessage != null) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(vm.errorMessage!),
+                    backgroundColor: const Color(0xFFEF4444),
+                    behavior: SnackBarBehavior.floating,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
+                    action: SnackBarAction(
+                      label: 'Tamam',
+                      textColor: Colors.white,
+                      onPressed: () {},
+                    ),
+                  ),
+                );
+                vm.clearError();
+              }
+            });
+          }
+
           // Result ekranında success animasyonunu tetikle
           if (vm.currentStep == GenerateStep.result) {
             _successController.forward();
@@ -101,7 +158,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
         title = 'Fotoğraf Seç';
         break;
       case GenerateStep.configure:
-        title = vm.template.title;
+        title = vm.template?.title ?? 'Video Ayarları';
         break;
       case GenerateStep.generating:
         title = 'Oluşturuluyor';
@@ -160,79 +217,80 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
       padding: const EdgeInsets.all(24),
       child: Column(
         children: [
-          // Template info
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.1),
-                width: 1,
+          // Template info (sadece template modunda göster)
+          if (vm.template != null)
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.05),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.1),
+                  width: 1,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFFEC4899), Color(0xFF8B5CF6)],
+                      ),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(Icons.auto_awesome, color: Colors.white, size: 24),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          vm.template!.title,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Şablon seçildi',
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.5),
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: AppColors.tokenYellow.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.bolt_rounded, color: AppColors.tokenYellow, size: 14),
+                        const SizedBox(width: 2),
+                        Text(
+                          '${vm.totalTokenCost}',
+                          style: const TextStyle(
+                            color: AppColors.tokenYellow,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
-            child: Row(
-              children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFEC4899), Color(0xFF8B5CF6)],
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(Icons.auto_awesome, color: Colors.white, size: 24),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        vm.template.title,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Şablon seçildi',
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.5),
-                          fontSize: 13,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: AppColors.tokenYellow.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.bolt_rounded, color: AppColors.tokenYellow, size: 14),
-                      const SizedBox(width: 2),
-                      Text(
-                        '${vm.totalTokenCost}',
-                        style: const TextStyle(
-                          color: AppColors.tokenYellow,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
 
           const Spacer(),
 
@@ -860,7 +918,9 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
           ),
           const SizedBox(height: 10),
           Text(
-            'Yapay zeka fotoğrafını analiz ediyor ve\n${vm.template.title} efektini uyguluyor',
+            vm.template != null
+                ? 'Yapay zeka fotoğrafını analiz ediyor ve\n${vm.template!.title} efektini uyguluyor'
+                : 'Yapay zeka fotoğrafını analiz ediyor ve\nvideo oluşturuyor',
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.5),
               fontSize: 14,
@@ -1002,9 +1062,11 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
   }
 
   String _getEstimatedTime(double progress) {
-    final remaining = ((1.0 - progress) * 6).ceil();
-    if (remaining <= 0) return 'Tamamlanıyor...';
-    return 'Tahmini $remaining saniye kaldı';
+    if (progress >= 0.95) return 'Tamamlanıyor...';
+    if (progress < 0.1) return 'Tahmini 2-5 dakika';
+    if (progress < 0.5) return 'Tahmini 1-3 dakika kaldı';
+    if (progress < 0.8) return 'Tahmini 1 dakikadan az';
+    return 'Neredeyse bitti...';
   }
 
   Widget _buildStepIndicators(double progress) {
@@ -1244,7 +1306,9 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '${vm.template.title} efekti başarıyla uygulandı',
+                  vm.template != null
+                      ? '${vm.template!.title} efekti başarıyla uygulandı'
+                      : 'Video başarıyla oluşturuldu',
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.6),
                     fontSize: 14,
@@ -1282,7 +1346,9 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                                   final box = btnContext.findRenderObject() as RenderBox?;
                                   await Share.shareXFiles(
                                     [XFile(vm.cachedVideoFile!.path, mimeType: 'video/mp4')],
-                                    text: '${vm.template.title} - Vibe AI',
+                                    text: vm.template != null
+                                        ? '${vm.template!.title} - Vibe AI'
+                                        : 'Vibe AI',
                                     sharePositionOrigin: box != null
                                         ? box.localToGlobal(Offset.zero) & box.size
                                         : null,

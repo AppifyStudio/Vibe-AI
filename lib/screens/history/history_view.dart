@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import '../../core/base/base_view.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/models/generated_video.dart';
 import 'history_viewmodel.dart';
 
 class HistoryView extends BaseView<HistoryViewModel> {
@@ -33,9 +33,11 @@ class _HistoryViewState extends BaseViewState<HistoryViewModel, HistoryView> {
                         color: AppColors.primary,
                       ),
                     )
-                  : viewModel.generatedVideos.isEmpty
-                      ? _buildEmptyState()
-                      : _buildVideoList(viewModel),
+                  : viewModel.errorMessage != null
+                      ? _buildErrorState(viewModel)
+                      : viewModel.generatedVideos.isEmpty
+                          ? _buildEmptyState()
+                          : _buildVideoList(viewModel),
             ),
           ],
         ),
@@ -53,6 +55,51 @@ class _HistoryViewState extends BaseViewState<HistoryViewModel, HistoryView> {
           fontWeight: FontWeight.bold,
           color: Colors.white,
         ),
+      ),
+    );
+  }
+
+  Widget _buildErrorState(HistoryViewModel viewModel) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.cloud_off_rounded,
+            size: 48,
+            color: Colors.white.withValues(alpha: 0.3),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            viewModel.errorMessage!,
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.5),
+              fontSize: 14,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 16),
+          GestureDetector(
+            onTap: viewModel.refresh,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFFEC4899), Color(0xFF8B5CF6)],
+                ),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: const Text(
+                'Tekrar Dene',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -90,17 +137,21 @@ class _HistoryViewState extends BaseViewState<HistoryViewModel, HistoryView> {
   }
 
   Widget _buildVideoList(HistoryViewModel viewModel) {
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      itemCount: viewModel.generatedVideos.length,
-      itemBuilder: (context, index) {
-        final video = viewModel.generatedVideos[index];
-        return _buildVideoItem(video, viewModel, index);
-      },
+    return RefreshIndicator(
+      onRefresh: viewModel.refresh,
+      color: AppColors.primary,
+      child: ListView.builder(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        itemCount: viewModel.generatedVideos.length,
+        itemBuilder: (context, index) {
+          final video = viewModel.generatedVideos[index];
+          return _buildVideoItem(video, viewModel);
+        },
+      ),
     );
   }
 
-  Widget _buildVideoItem(GeneratedVideo video, HistoryViewModel viewModel, int index) {
+  Widget _buildVideoItem(GeneratedVideo video, HistoryViewModel viewModel) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
@@ -113,27 +164,16 @@ class _HistoryViewState extends BaseViewState<HistoryViewModel, HistoryView> {
           // Thumbnail
           ClipRRect(
             borderRadius: BorderRadius.circular(10),
-            child: CachedNetworkImage(
-              imageUrl: video.thumbnailUrl,
+            child: Container(
               width: 80,
               height: 100,
-              fit: BoxFit.cover,
-              placeholder: (context, url) => Container(
-                width: 80,
-                height: 100,
-                color: AppColors.surface,
-                child: const Center(
-                  child: CircularProgressIndicator(
-                    color: AppColors.primary,
-                    strokeWidth: 2,
-                  ),
+              color: AppColors.surface,
+              child: const Center(
+                child: Icon(
+                  Icons.play_circle_outline_rounded,
+                  color: AppColors.primary,
+                  size: 32,
                 ),
-              ),
-              errorWidget: (context, url, error) => Container(
-                width: 80,
-                height: 100,
-                color: AppColors.surface,
-                child: const Icon(Icons.error, color: AppColors.grey, size: 20),
               ),
             ),
           ),
@@ -160,56 +200,39 @@ class _HistoryViewState extends BaseViewState<HistoryViewModel, HistoryView> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                _buildStatusBadge(video.status),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: const Text(
+                    'Tamamlandı',
+                    style: TextStyle(
+                      color: Color(0xFF10B981),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
-          // Delete button
+          // Favorite button
           GestureDetector(
-            onTap: () => viewModel.deleteVideo(video.id),
+            onTap: () => viewModel.toggleFavorite(video.id),
             child: Icon(
-              Icons.delete_outline,
-              color: Colors.white.withValues(alpha: 0.4),
-              size: 20,
+              video.isFavorite
+                  ? Icons.favorite_rounded
+                  : Icons.favorite_border_rounded,
+              color: video.isFavorite
+                  ? const Color(0xFFEF4444)
+                  : Colors.white.withValues(alpha: 0.4),
+              size: 22,
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildStatusBadge(VideoStatus status) {
-    Color color;
-    String text;
-
-    switch (status) {
-      case VideoStatus.completed:
-        color = const Color(0xFF10B981);
-        text = 'Tamamlandı';
-        break;
-      case VideoStatus.processing:
-        color = const Color(0xFFF59E0B);
-        text = 'İşleniyor';
-        break;
-      case VideoStatus.failed:
-        color = const Color(0xFFEF4444);
-        text = 'Başarısız';
-        break;
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          color: color,
-          fontSize: 11,
-          fontWeight: FontWeight.w500,
-        ),
       ),
     );
   }

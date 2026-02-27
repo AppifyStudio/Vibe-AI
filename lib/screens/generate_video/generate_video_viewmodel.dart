@@ -1,14 +1,15 @@
+import 'dart:async';
 import 'dart:io';
-import 'dart:math';
+import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:video_player/video_player.dart';
 import '../../core/base/base_viewmodel.dart';
-import '../../core/constants/mock_data.dart';
 import '../../core/constants/token_prices.dart';
 import '../../core/helpers/get_storage_helper.dart';
 import '../../core/helpers/navigation_helper.dart';
 import '../../core/models/video_template.dart';
+import '../../core/services/api_service.dart';
 import '../../core/services/video_save_service.dart';
 import 'package:flutter/material.dart';
 import '../paywall/paywall_view.dart';
@@ -17,10 +18,18 @@ import '../token_shop/token_shop_view.dart';
 enum GenerateStep { pickPhoto, configure, generating, result }
 
 class GenerateVideoViewModel extends BaseViewModel {
-  final VideoTemplate template;
+  final VideoTemplate? template;
   final GetStorageHelper _storageHelper = GetStorageHelper();
   final ImagePicker _imagePicker = ImagePicker();
   final VideoSaveService _saveService = VideoSaveService();
+  final ApiService _api = ApiService();
+
+  // Free mode params (template olmadan direkt oluşturma)
+  final File? initialImage;
+  final String? initialPrompt;
+  final int? initialQualityIndex;
+  final int? initialDurationIndex;
+  final int? initialAspectRatioIndex;
 
   GenerateStep _currentStep = GenerateStep.pickPhoto;
   File? _selectedImage;
@@ -36,12 +45,39 @@ class GenerateVideoViewModel extends BaseViewModel {
   final List<String> qualities = ['540p', '720p', '1080p'];
   final List<String> durations = ['5s', '8s', '10s'];
 
-  // Result video player (sadece ekranda gösterim için)
+  // Result video player
   VideoPlayerController? _resultVideoController;
   bool _isResultVideoInitialized = false;
   bool _isResultMuted = false;
 
-  GenerateVideoViewModel({required this.template});
+  // API video üretim sonucu
+  String? _generatedVideoUrl;
+  // ignore: unused_field
+  String? _generatedVideoId; // Favori toggle ve geçmiş için kullanılacak
+  CancelToken? _cancelToken;
+  Timer? _progressTimer;
+
+  String _prompt = '';
+  String get prompt => _prompt;
+
+  bool get isFreeMode => template == null;
+
+  GenerateVideoViewModel({
+    this.template,
+    this.initialImage,
+    this.initialPrompt,
+    this.initialQualityIndex,
+    this.initialDurationIndex,
+    this.initialAspectRatioIndex,
+  }) {
+    if (isFreeMode) {
+      _selectedImage = initialImage;
+      _prompt = initialPrompt ?? '';
+      _selectedQualityIndex = initialQualityIndex ?? 0;
+      _selectedDurationIndex = initialDurationIndex ?? 0;
+      _selectedAspectRatioIndex = initialAspectRatioIndex ?? 0;
+    }
+  }
 
   GenerateStep get currentStep => _currentStep;
   File? get selectedImage => _selectedImage;
@@ -174,36 +210,86 @@ class GenerateVideoViewModel extends BaseViewModel {
     _generationProgress = 0.0;
     notifyListeners();
 
-    // Eski cache'i temizle (yeni video oluşturuluyor)
+    // Eski cache'i temizle
     _saveService.reset();
 
+    // Token düş (optimistik)
     _storageHelper.subtractTokens(totalTokenCost);
 
-    for (int i = 0; i <= 100; i++) {
-      await Future.delayed(const Duration(milliseconds: 60));
-      _generationProgress = i / 100;
+    // Sahte progress başlat (API cevabı gelene kadar)
+    _cancelToken = CancelToken();
+    _startProgressEstimation();
+
+    // Gerçek API çağrısı
+    final durationValue = int.tryParse(selectedDuration.replaceAll('s', '')) ?? 5;
+    final selectedRatio = aspectRatios[_selectedAspectRatioIndex].name;
+    final result = await _api.generateVideo(
+      imageFile: _selectedImage,
+      templateId: template?.templateId ?? 'free',
+      templateName: template?.name,
+      prompt: _prompt.isNotEmpty ? _prompt : null,
+      quality: selectedQuality,
+      duration: durationValue,
+      aspectRatio: selectedRatio,
+      cancelToken: _cancelToken,
+    );
+
+    // Progress timer'ı durdur
+    _progressTimer?.cancel();
+
+    if (result.isSuccess && result.data != null) {
+      final videoData = result.data!['video'] as Map<String, dynamic>?;
+      if (videoData != null) {
+        _generatedVideoUrl = videoData['url']?.toString();
+        _generatedVideoId = videoData['id']?.toString();
+      }
+
+      _generationProgress = 1.0;
+      _isGenerated = true;
+      _currentStep = GenerateStep.result;
+      notifyListeners();
+      _initResultVideo();
+    } else {
+      // Token iade et
+      _storageHelper.addTokens(totalTokenCost);
+      setError(result.error ?? 'Video oluşturulamadı');
+      _currentStep = GenerateStep.configure;
       notifyListeners();
     }
+  }
 
-    _isGenerated = true;
-    _currentStep = GenerateStep.result;
-    notifyListeners();
-
-    _initResultVideo();
+  /// API cevabı gelene kadar simüle progress (0-90%)
+  void _startProgressEstimation() {
+    int tick = 0;
+    _progressTimer = Timer.periodic(const Duration(milliseconds: 300), (timer) {
+      if (_currentStep != GenerateStep.generating) {
+        timer.cancel();
+        return;
+      }
+      tick++;
+      if (tick <= 100) {
+        // 0-50% ilk 30 saniye
+        _generationProgress = tick / 200.0;
+      } else if (tick <= 300) {
+        // 50-80% sonraki 60 saniye
+        _generationProgress = 0.5 + (tick - 100) / 666.0;
+      } else if (tick <= 600) {
+        // 80-92% sonraki 90 saniye
+        _generationProgress = 0.8 + (tick - 300) / 2500.0;
+      }
+      // 92%'den sonra bekleme (API cevabını bekle)
+      notifyListeners();
+    });
   }
 
   // ─── Result Video ───
 
   Future<void> _initResultVideo() async {
-    try {
-      final allTemplates = MockData.getCategories()
-          .expand((c) => c.templates)
-          .toList();
-      final randomTemplate = allTemplates[Random().nextInt(allTemplates.length)];
+    if (_generatedVideoUrl == null || _generatedVideoUrl!.isEmpty) return;
 
-      // Video player'ı başlat (ekranda gösterim için)
+    try {
       _resultVideoController = VideoPlayerController.networkUrl(
-        Uri.parse(randomTemplate.videoUrl),
+        Uri.parse(_generatedVideoUrl!),
       );
       await _resultVideoController!.initialize();
       _resultVideoController!.setLooping(true);
@@ -214,8 +300,7 @@ class GenerateVideoViewModel extends BaseViewModel {
       notifyListeners();
 
       // Arka planda videoyu servise indir (paylaş/kaydet için)
-      // Bu servis ekran kapansa bile çalışmaya devam eder
-      _saveService.startDownload(randomTemplate.videoUrl);
+      _saveService.startDownload(_generatedVideoUrl!);
     } catch (e) {
       debugPrint('Video init hatası: $e');
     }
@@ -228,7 +313,8 @@ class GenerateVideoViewModel extends BaseViewModel {
     }
     _isResultMuted = !_isResultMuted;
     _resultVideoController!.setVolume(_isResultMuted ? 0.0 : 1.0);
-    debugPrint('toggleResultMute: muted=$_isResultMuted, volume=${_isResultMuted ? 0.0 : 1.0}');
+    debugPrint(
+        'toggleResultMute: muted=$_isResultMuted, volume=${_isResultMuted ? 0.0 : 1.0}');
     notifyListeners();
   }
 
@@ -255,13 +341,15 @@ class GenerateVideoViewModel extends BaseViewModel {
 
   // ─── Favorite ───
 
-  bool get isFavorite => _storageHelper.isFavorite(template.id);
+  bool get isFavorite =>
+      template != null ? _storageHelper.isFavorite(template!.id) : false;
 
   void toggleFavorite() {
-    if (_storageHelper.isFavorite(template.id)) {
-      _storageHelper.removeFromFavorites(template.id);
+    if (template == null) return;
+    if (_storageHelper.isFavorite(template!.id)) {
+      _storageHelper.removeFromFavorites(template!.id);
     } else {
-      _storageHelper.addToFavorites(template.id);
+      _storageHelper.addToFavorites(template!.id);
     }
     notifyListeners();
   }
@@ -282,7 +370,6 @@ class GenerateVideoViewModel extends BaseViewModel {
         break;
       case GenerateStep.result:
         // Sadece video player'ı dispose et
-        // İndirme/kaydetme serviste devam eder
         _disposeVideoPlayer();
         NavigationHelper.popUntil((route) => route.isFirst);
         break;
@@ -297,6 +384,8 @@ class GenerateVideoViewModel extends BaseViewModel {
 
   @override
   void dispose() {
+    _progressTimer?.cancel();
+    _cancelToken?.cancel();
     _disposeVideoPlayer();
     super.dispose();
   }

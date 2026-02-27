@@ -89,7 +89,7 @@ class _SplashViewState extends BaseViewState<SplashViewModel, SplashView>
                         const SizedBox(height: 12),
                         // Subtitle
                         Text(
-                          'Photo & Video Generator',
+                          'Photo to Video Maker',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w400,

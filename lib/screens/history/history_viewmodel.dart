@@ -1,6 +1,9 @@
 import '../../core/base/base_viewmodel.dart';
+import '../../core/models/generated_video.dart';
+import '../../core/services/api_service.dart';
 
 class HistoryViewModel extends BaseViewModel {
+  final ApiService _api = ApiService();
   List<GeneratedVideo> _generatedVideos = [];
 
   List<GeneratedVideo> get generatedVideos => _generatedVideos;
@@ -9,61 +12,42 @@ class HistoryViewModel extends BaseViewModel {
     loadHistory();
   }
 
-  void loadHistory() {
+  Future<void> loadHistory() async {
     setLoading(true);
-    // Mock data - in real app, load from storage or API
-    Future.delayed(const Duration(milliseconds: 500), () {
-      _generatedVideos = [
-        GeneratedVideo(
-          id: '1',
-          title: 'Zafer Dansı',
-          thumbnailUrl: 'https://picsum.photos/seed/gen1/400/600',
-          createdAt: DateTime.now().subtract(const Duration(hours: 2)),
-          status: VideoStatus.completed,
-        ),
-        GeneratedVideo(
-          id: '2',
-          title: 'Bulutlarda Uçuş',
-          thumbnailUrl: 'https://picsum.photos/seed/gen2/400/600',
-          createdAt: DateTime.now().subtract(const Duration(days: 1)),
-          status: VideoStatus.completed,
-        ),
-        GeneratedVideo(
-          id: '3',
-          title: 'Kar Küresi Sihiri',
-          thumbnailUrl: 'https://picsum.photos/seed/gen3/400/600',
-          createdAt: DateTime.now().subtract(const Duration(days: 2)),
-          status: VideoStatus.processing,
-        ),
-      ];
-      setLoading(false);
-    });
+    clearError();
+
+    final result = await _api.getMyVideos();
+    if (result.isSuccess && result.data != null) {
+      final videoList = (result.data!['videos'] as List? ?? [])
+          .map((e) => GeneratedVideo.fromJson(e as Map<String, dynamic>))
+          .toList();
+      _generatedVideos = videoList;
+    } else {
+      // Hata varsa ama video yoksa boş göster (henüz üretilmemiş olabilir)
+      if (result.error?.contains('User ID') == true) {
+        _generatedVideos = [];
+      } else {
+        setError(result.error);
+      }
+    }
+
+    setLoading(false);
   }
 
-  void deleteVideo(String id) {
-    _generatedVideos.removeWhere((video) => video.id == id);
+  Future<void> toggleFavorite(String videoId) async {
+    // Optimistik UI güncelleme
+    final index = _generatedVideos.indexWhere((v) => v.id == videoId);
+    if (index == -1) return;
+
     notifyListeners();
+
+    // API çağrısı
+    await _api.toggleFavorite(videoId);
+    // Listeyi yenile
+    await loadHistory();
   }
-}
 
-class GeneratedVideo {
-  final String id;
-  final String title;
-  final String thumbnailUrl;
-  final DateTime createdAt;
-  final VideoStatus status;
-
-  GeneratedVideo({
-    required this.id,
-    required this.title,
-    required this.thumbnailUrl,
-    required this.createdAt,
-    required this.status,
-  });
-}
-
-enum VideoStatus {
-  processing,
-  completed,
-  failed,
+  Future<void> refresh() async {
+    await loadHistory();
+  }
 }

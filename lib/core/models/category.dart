@@ -11,6 +11,19 @@ class Category {
     required this.templates,
   });
 
+  /// API'den gelen düz template listesini kategorilere gruplar
+  static List<Category> fromTemplateList(List<VideoTemplate> templates) {
+    final Map<String, List<VideoTemplate>> grouped = {};
+    for (final t in templates) {
+      grouped.putIfAbsent(t.category, () => []).add(t);
+    }
+    return grouped.entries.map((e) => Category(
+      id: e.key.toLowerCase(),
+      name: e.key,
+      templates: e.value..sort((a, b) => b.score.compareTo(a.score)),
+    )).toList();
+  }
+
   factory Category.fromJson(Map<String, dynamic> json) {
     return Category(
       id: json['id'] as String,
