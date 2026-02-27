@@ -1,0 +1,139 @@
+============================================================
+  VIBE AI - TOKEN FİYATLANDIRMA SİSTEMİ (Backend Dökümanı)
+============================================================
+
+Son Güncelleme: 24.02.2026
+API Sağlayıcı: PixVerse (platform.pixverse.ai)
+Markup Oranı: 5.56× (250 app token = 45 API kredisi)
+
+============================================================
+  1. ABONELİK PLANLARI
+============================================================
+
+Haftalık Plan:
+  - Fiyat: 250 TL/hafta
+  - Token: 1,350 token/hafta
+  - Aylık eşdeğer: 1,000 TL → 5,400 token
+
+Yıllık Plan:
+  - Fiyat: 1,300 TL/yıl
+  - Token: 10,500 token/yıl
+  - Aylık eşdeğer: 108 TL → 875 token
+
+============================================================
+  2. VİDEO ÜRETME TOKEN TABLOSU
+============================================================
+
+Model      | Süre | Çözünürlük | API Kredisi | App Token
+-----------|------|------------|-------------|----------
+V5         | 5s   | 360p       | 45          | 250
+V5         | 8s   | 360p       | 90          | 500
+V5         | 5s   | 540p       | 45          | 250
+V5         | 8s   | 540p       | 90          | 500
+V5         | 5s   | 720p       | 60          | 335
+V5         | 8s   | 720p       | 120         | 665
+V5         | 5s   | 1080p      | 120         | 665
+V5         | 8s   | 1080p      | 240         | 1335
+V4.5/V4    | 5s   | 360p Std   | 45          | 250
+V4.5/V4    | 5s   | 360p Smth  | 90          | 500
+
+============================================================
+  3. EFEKT TOKEN TABLOSU (video üstüne ek maliyet)
+============================================================
+
+Efekt                  | API Kredisi   | App Token     | 5s Video Ek Maliyet
+-----------------------|---------------|---------------|--------------------
+Lipsync (harici ses)   | 4/saniye      | 22/saniye     | +110 token
+Lipsync (TTS)          | 4/15 byte     | 22/15 byte    | metin uzunluğuna göre
+Ses Efekti             | 2/saniye      | 11/saniye     | +55 token
+Restyle                | 10/saniye     | 55/saniye     | +275 token
+Face Swap (360/540p)   | 9/saniye      | 50/saniye     | +250 token
+Face Swap (720p)       | 12/saniye     | 66/saniye     | +330 token
+Swap Mask              | 2/istek       | 11/istek      | +11 token (tek sefer)
+
+============================================================
+  4. KOMBİNE ÖRNEKLER (toplam token maliyeti)
+============================================================
+
+Senaryo                              | Hesaplama       | Toplam Token
+-------------------------------------|-----------------|-------------
+Standart (V5, 5s, 360p)             | 250             | 250
+Standart + ses efekti (5s)           | 250 + 55        | 305
+Standart + lipsync (5s)              | 250 + 110       | 360
+8 saniye video (360p)                | 500             | 500
+8s + ses efekti                      | 500 + 88        | 588
+8s + lipsync                         | 500 + 176       | 676
+HD 720p 5s                           | 335             | 335
+HD 720p 5s + lipsync                 | 335 + 110       | 445
+HD 720p 8s                           | 665             | 665
+HD 720p 8s + ses efekti              | 665 + 88        | 753
+Full HD 1080p 5s                     | 665             | 665
+Full HD 1080p 5s + lipsync           | 665 + 110       | 775
+Full HD 1080p 8s                     | 1335            | 1335
+Restyle 5s                           | 250 + 275       | 525
+Face Swap 720p 5s                    | 335 + 330       | 665
+
+============================================================
+  5. TOKEN HESAPLAMA FORMÜLÜ
+============================================================
+
+Toplam Token = Video Base Token + (Efekt Token × Süre)
+
+Örnekler:
+  - V5 720p 8s + lipsync:
+    665 + (22 × 8) = 665 + 176 = 841 token
+
+  - V5 1080p 5s + ses efekti + restyle:
+    665 + (11 × 5) + (55 × 5) = 665 + 55 + 275 = 995 token
+
+  - V5 360p 5s + face swap (360p):
+    250 + (50 × 5) = 250 + 250 = 500 token
+
+============================================================
+  6. BACKEND UYGULAMA KURALLARI
+============================================================
+
+1. Kullanıcının token bakiyesi, toplam token maliyetinden
+   DÜŞÜKSE video üretme isteği REDDEDİLMELİ.
+
+2. Token düşme sırası:
+   a) Kullanıcı video parametrelerini seçer
+   b) Toplam token hesaplanır ve kullanıcıya gösterilir
+   c) Kullanıcı onaylar
+   d) Token bakiyeden ANINDA düşülür
+   e) API'ye istek gönderilir
+   f) Hata durumunda token İADE edilir
+
+3. Efektler ayrı ayrı eklenir, birden fazla efekt
+   seçilebilir. Her efektin token maliyeti toplanır.
+
+4. Kullanılmayan tokenlar:
+   - Haftalık: hafta sonunda SIFIRLANIR (biriktirilemez)
+   - Yıllık: yıl sonuna kadar geçerli
+
+============================================================
+  7. KÂR ANALİZİ
+============================================================
+
+API Maliyet Bilgisi:
+  - PixVerse Starter: $10/ay = 2,250 API kredisi
+  - 1 API kredisi = $0.00444 = ~0.16 TL
+
+Haftalık Plan (worst case, %100 kullanım):
+  - Gelir: 1,000 TL/ay
+  - App Store %30: -300 TL
+  - Net gelir: 700 TL/ay
+  - Max API maliyet: 155 TL/ay
+  - Min kâr marjı: %78
+
+Yıllık Plan (worst case, %100 kullanım):
+  - Gelir: 1,300 TL/yıl → 108 TL/ay
+  - App Store %30: -32.5 TL/ay
+  - Net gelir: 75.8 TL/ay
+  - Max API maliyet: 25 TL/ay
+  - Min kâr marjı: %67
+
+NOT: Gerçekte kullanıcıların %50-60'ı tüm tokenlerini
+kullanır. Gerçekçi kâr marjı: %85-90 (haftalık), %80+ (yıllık)
+
+============================================================
