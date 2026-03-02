@@ -20,26 +20,93 @@ class ApiService {
       baseUrl: baseUrl,
       connectTimeout: const Duration(seconds: 15),
       receiveTimeout: const Duration(seconds: 30),
-      headers: {
-        'X-App-Key': _appKey,
-      },
     ));
 
     _dio.interceptors.add(InterceptorsWrapper(
-      onRequest: (options, handler) {
-        final userId = _storage.userId;
-        if (userId != null && userId.isNotEmpty) {
-          options.headers['X-User-Id'] = userId;
+      onRequest: (options, handler) async {
+        // JWT varsa Bearer token kullan, yoksa eski yönteme fallback
+        await _ensureJwtToken();
+        final jwt = _storage.jwtToken;
+        if (jwt != null && _storage.isJwtValid) {
+          options.headers['Authorization'] = 'Bearer $jwt';
+        } else {
+          options.headers['X-App-Key'] = _appKey;
+          final userId = _storage.userId;
+          if (userId != null && userId.isNotEmpty) {
+            options.headers['X-User-Id'] = userId;
+          }
         }
-        debugPrint('API: ${options.method} ${options.path} [User-Id: $userId]');
+        debugPrint('API: ${options.method} ${options.path}');
         handler.next(options);
       },
-      onError: (error, handler) {
+      onError: (error, handler) async {
         debugPrint(
             'API Error: ${error.response?.statusCode} ${error.message}');
+        debugPrint('API Error Body: ${error.response?.data}');
+
+        // 401 + TOKEN_EXPIRED → token yenile ve isteği tekrarla
+        if (error.response?.statusCode == 401) {
+          final data = error.response?.data;
+          final code = data is Map ? data['code'] : null;
+          if (code == 'TOKEN_EXPIRED' && !_isRefreshing) {
+            _storage.jwtToken = null;
+            _storage.jwtExpiresAt = null;
+            await _ensureJwtToken();
+            if (_storage.isJwtValid) {
+              final opts = error.requestOptions;
+              opts.headers['Authorization'] = 'Bearer ${_storage.jwtToken}';
+              try {
+                final response = await _dio.fetch(opts);
+                return handler.resolve(response);
+              } catch (e) {
+                return handler.next(error);
+              }
+            }
+          }
+        }
+
+        // 429 → Rate limit
+        if (error.response?.statusCode == 429) {
+          error.response?.data = {
+            'error': 'Çok fazla istek gönderdiniz, lütfen biraz bekleyin'
+          };
+        }
+
         handler.next(error);
       },
     ));
+  }
+
+  bool _isRefreshing = false;
+
+  Future<void> _ensureJwtToken() async {
+    if (_storage.isJwtValid || _isRefreshing) return;
+    _isRefreshing = true;
+    try {
+      final userId = _storage.userId;
+      if (userId == null || userId.isEmpty) return;
+
+      final response = await Dio(BaseOptions(
+        baseUrl: baseUrl,
+        connectTimeout: const Duration(seconds: 10),
+        receiveTimeout: const Duration(seconds: 10),
+      )).post(
+        '/api/auth/token',
+        data: {'user_id': userId},
+        options: Options(headers: {'X-App-Key': _appKey}),
+      );
+
+      final data = response.data as Map<String, dynamic>;
+      _storage.jwtToken = data['token'] as String;
+      final expiresIn = data['expires_in'] as int;
+      _storage.jwtExpiresAt =
+          (DateTime.now().millisecondsSinceEpoch ~/ 1000) + expiresIn;
+      debugPrint('API: JWT token alındı');
+    } catch (e) {
+      debugPrint('API: JWT token alınamadı, fallback auth: $e');
+    } finally {
+      _isRefreshing = false;
+    }
   }
 
   // GET /api/templates
@@ -144,6 +211,11 @@ class ApiService {
           return 'İnternet bağlantısı yok';
         case DioExceptionType.cancel:
           return 'İstek iptal edildi';
+        case DioExceptionType.badResponse:
+          if (error.response?.statusCode == 429) {
+            return 'Çok fazla istek gönderdiniz, lütfen biraz bekleyin';
+          }
+          return 'Bir hata oluştu';
         default:
           return 'Bir hata oluştu';
       }

@@ -13,6 +13,8 @@ class GetStorageHelper {
   static const String _favoritesKey = 'favorites';
   static const String _isPremiumKey = 'is_premium';
   static const String _userIdKey = 'user_id';
+  static const String _jwtTokenKey = 'jwt_token';
+  static const String _jwtExpiresAtKey = 'jwt_expires_at';
 
   final GetStorage _storage = GetStorage();
 
@@ -46,6 +48,24 @@ class GetStorageHelper {
     }
   }
 
+  // JWT Token
+  String? get jwtToken => _storage.read<String>(_jwtTokenKey);
+
+  set jwtToken(String? value) => _storage.write(_jwtTokenKey, value);
+
+  int? get jwtExpiresAt => _storage.read<int>(_jwtExpiresAtKey);
+
+  set jwtExpiresAt(int? value) => _storage.write(_jwtExpiresAtKey, value);
+
+  bool get isJwtValid {
+    final token = jwtToken;
+    final expiresAt = jwtExpiresAt;
+    if (token == null || expiresAt == null) return false;
+    // 1 gün önceden yenile
+    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    return now < (expiresAt - 86400);
+  }
+
   // Onboard completed flag
   bool get isOnboardCompleted => _storage.read<bool>(_onboardCompletedKey) ?? false;
 
@@ -57,7 +77,7 @@ class GetStorageHelper {
   set isPremium(bool value) => _storage.write(_isPremiumKey, value);
 
   // Token count
-  int get tokenCount => _storage.read<int>(_tokenCountKey) ?? 15000;
+  int get tokenCount => _storage.read<int>(_tokenCountKey) ?? 0;
 
   set tokenCount(int value) => _storage.write(_tokenCountKey, value);
 

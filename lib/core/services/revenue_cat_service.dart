@@ -9,7 +9,7 @@ class RevenueCatService {
 
   // ─── RevenueCat API Keys ───
   // App Store Connect'ten oluşturulan RevenueCat API key'i buraya yaz
-  static const String _appleApiKey = 'appl_XXXXXXXXXXXXXXXXXXXXXXXXX';
+  static const String _appleApiKey = 'appl_vFkHUxJlIeValjLIsBeZgHEupmN';
 
   // RevenueCat Entitlement ID (Dashboard'dan)
   static const String _premiumEntitlementId = 'premium';
