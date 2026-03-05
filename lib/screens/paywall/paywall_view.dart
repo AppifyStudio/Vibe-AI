@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
 import '../../core/base/base_view.dart';
 import '../../core/helpers/navigation_helper.dart';
@@ -323,7 +324,10 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           GestureDetector(
-                            onTap: () {},
+                            onTap: () => launchUrl(
+                              Uri.parse('https://appifystudio.net/terms/vibe-ai-terms.html'),
+                              mode: LaunchMode.inAppBrowserView,
+                            ),
                             child: Text(
                               AppLocalizations.of(context).paywallTermsOfUse,
                               style: TextStyle(
@@ -339,7 +343,10 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                             ),
                           ),
                           GestureDetector(
-                            onTap: () {},
+                            onTap: () => launchUrl(
+                              Uri.parse('https://appifystudio.net/privacy/vibe-ai-privacy.html'),
+                              mode: LaunchMode.inAppBrowserView,
+                            ),
                             child: Text(
                               AppLocalizations.of(context).paywallPrivacyPolicy,
                               style: TextStyle(

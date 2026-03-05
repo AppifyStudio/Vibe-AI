@@ -1,3 +1,4 @@
+import 'package:url_launcher/url_launcher.dart';
 import '../../core/base/base_viewmodel.dart';
 import '../../core/helpers/get_storage_helper.dart';
 import '../../core/helpers/navigation_helper.dart';
@@ -5,6 +6,9 @@ import '../../core/services/revenue_cat_service.dart';
 import '../paywall/paywall_view.dart';
 
 class SettingsViewModel extends BaseViewModel {
+  static const _privacyUrl = 'https://appifystudio.net/privacy/vibe-ai-privacy.html';
+  static const _termsUrl = 'https://appifystudio.net/terms/vibe-ai-terms.html';
+
   final GetStorageHelper _storageHelper = GetStorageHelper();
   final RevenueCatService _rc = RevenueCatService();
 
@@ -15,16 +19,24 @@ class SettingsViewModel extends BaseViewModel {
     NavigationHelper.push(const PaywallView());
   }
 
-  void openPrivacyPolicy() {
-    // Open privacy policy URL
+  Future<void> openPrivacyPolicy() async {
+    await launchUrl(
+      Uri.parse(_privacyUrl),
+      mode: LaunchMode.inAppBrowserView,
+    );
   }
 
-  void openTermsOfService() {
-    // Open terms of service URL
+  Future<void> openTermsOfService() async {
+    await launchUrl(
+      Uri.parse(_termsUrl),
+      mode: LaunchMode.inAppBrowserView,
+    );
   }
 
-  void openSupport() {
-    // Open support email or page
+  Future<void> openSupport() async {
+    await launchUrl(
+      Uri.parse('mailto:support@appifyteam.com'),
+    );
   }
 
   void rateApp() {
