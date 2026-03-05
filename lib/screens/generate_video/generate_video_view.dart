@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:video_player/video_player.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/helpers/navigation_helper.dart';
 import '../../core/models/video_template.dart';
 import 'generate_video_viewmodel.dart';
 
@@ -1044,6 +1045,41 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                   ),
                 ),
               ],
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          // Ana sayfaya dön butonu
+          GestureDetector(
+            onTap: () {
+              NavigationHelper.popUntil((route) => route.isFirst);
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.1),
+                  width: 1,
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.home_rounded, color: Colors.white.withValues(alpha: 0.6), size: 18),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Go to Home',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.6),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
 
