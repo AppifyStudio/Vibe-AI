@@ -6,12 +6,14 @@ import '../../core/base/base_viewmodel.dart';
 import '../../core/constants/token_prices.dart';
 import '../../core/helpers/get_storage_helper.dart';
 import '../../core/helpers/navigation_helper.dart';
+import '../../core/services/revenue_cat_service.dart';
 import '../generate_video/generate_video_view.dart';
 import '../paywall/paywall_view.dart';
 import '../token_shop/token_shop_view.dart';
 
 class NewCreateVideoViewModel extends BaseViewModel {
   final GetStorageHelper _storageHelper = GetStorageHelper();
+  final RevenueCatService _rc = RevenueCatService();
   final ImagePicker _imagePicker = ImagePicker();
 
   // 0: Image to Video, 1: Text to Video
@@ -44,7 +46,7 @@ class NewCreateVideoViewModel extends BaseViewModel {
   String get selectedQuality => qualities[_selectedQualityIndex];
   String get selectedDuration => durations[_selectedDurationIndex];
   String get selectedAspectRatio => aspectRatios[_selectedAspectRatioIndex]['name']!;
-  int get tokenCount => _storageHelper.tokenCount;
+  int get tokenCount => _rc.cachedTokenBalance;
 
   // 1080p 10s desteklenmiyor
   bool get isValidCombination =>
@@ -54,7 +56,7 @@ class NewCreateVideoViewModel extends BaseViewModel {
     return TokenPrices.getBaseToken(selectedDuration, selectedQuality);
   }
 
-  bool get hasEnoughTokens => _storageHelper.tokenCount >= totalTokenCost;
+  bool get hasEnoughTokens => _rc.cachedTokenBalance >= totalTokenCost;
 
   bool get canGenerate {
     if (_selectedMode == 0) {

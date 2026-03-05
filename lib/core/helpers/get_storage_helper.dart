@@ -9,7 +9,6 @@ class GetStorageHelper {
   GetStorageHelper._internal();
 
   static const String _onboardCompletedKey = 'onboard_completed';
-  static const String _tokenCountKey = 'token_count';
   static const String _favoritesKey = 'favorites';
   static const String _isPremiumKey = 'is_premium';
   static const String _userIdKey = 'user_id';
@@ -75,20 +74,6 @@ class GetStorageHelper {
   bool get isPremium => _storage.read<bool>(_isPremiumKey) ?? false;
 
   set isPremium(bool value) => _storage.write(_isPremiumKey, value);
-
-  // Token count
-  int get tokenCount => _storage.read<int>(_tokenCountKey) ?? 0;
-
-  set tokenCount(int value) => _storage.write(_tokenCountKey, value);
-
-  void addTokens(int amount) {
-    tokenCount = tokenCount + amount;
-  }
-
-  void subtractTokens(int amount) {
-    final newCount = tokenCount - amount;
-    tokenCount = newCount < 0 ? 0 : newCount;
-  }
 
   // Favorites
   List<String> get favorites {

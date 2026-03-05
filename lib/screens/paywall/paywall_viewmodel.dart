@@ -22,15 +22,15 @@ class PaywallViewModel extends BaseViewModel {
   // Fallback plan bilgileri (RC yüklenemezse)
   final List<SubscriptionPlan> fallbackPlans = [
     SubscriptionPlan(
-      title: 'Haftalık',
-      subtitle: 'Otomatik yenilenir',
+      title: 'Weekly',
+      subtitle: 'Auto-renewable',
       price: '₺249,99',
       tokens: 1350,
       isBestOffer: false,
     ),
     SubscriptionPlan(
-      title: 'Yıllık',
-      subtitle: '₺25,00 / hafta  •  Otomatik yenilenir',
+      title: 'Yearly',
+      subtitle: 'Save 90%  •  Auto-renewable',
       price: '₺1.299,99',
       tokens: 10500,
       isBestOffer: true,
@@ -43,8 +43,23 @@ class PaywallViewModel extends BaseViewModel {
     try {
       final offerings = await _rc.getOfferings();
       if (offerings?.current != null) {
-        _packages = offerings!.current!.availablePackages;
-        debugPrint('PaywallVM: ${_packages.length} paket yüklendi');
+        final allPackages = offerings!.current!.availablePackages;
+        // UI sırasına göre eşleştir: [0] = weekly, [1] = yearly
+        Package? weeklyPkg;
+        Package? yearlyPkg;
+        for (final pkg in allPackages) {
+          final id = pkg.storeProduct.identifier.toLowerCase();
+          if (id.contains('weekly') || pkg.packageType == PackageType.weekly) {
+            weeklyPkg = pkg;
+          } else if (id.contains('yearly') || id.contains('annual') || pkg.packageType == PackageType.annual) {
+            yearlyPkg = pkg;
+          }
+        }
+        _packages = [
+          if (weeklyPkg != null) weeklyPkg,
+          if (yearlyPkg != null) yearlyPkg,
+        ];
+        debugPrint('PaywallVM: ${_packages.length} paket yüklendi (weekly=${weeklyPkg != null}, yearly=${yearlyPkg != null})');
       }
     } catch (e) {
       debugPrint('PaywallVM: Offerings yüklenemedi: $e');
@@ -68,9 +83,6 @@ class PaywallViewModel extends BaseViewModel {
         final result =
             await _rc.purchasePackage(_packages[_selectedPlanIndex]);
         if (result.success && result.isPremium) {
-          // Premium token'ları ekle
-          final selectedPlan = fallbackPlans[_selectedPlanIndex];
-          _storageHelper.addTokens(selectedPlan.tokens);
           _storageHelper.isPremium = true;
           _isPurchasing = false;
           notifyListeners();
@@ -79,10 +91,11 @@ class PaywallViewModel extends BaseViewModel {
           debugPrint('PaywallVM: Satın alma başarısız: ${result.error}');
         }
       } else {
-        // Fallback: RC yoksa mock
-        debugPrint('PaywallVM: RC paket yok, fallback kullanılıyor');
-        final selectedPlan = fallbackPlans[_selectedPlanIndex];
-        _storageHelper.addTokens(selectedPlan.tokens);
+        // RC paket yüklenemedi — satın alma yapılamaz
+        debugPrint('PaywallVM: RC paket yok, satın alma yapılamıyor');
+        _isPurchasing = false;
+        notifyListeners();
+        return false;
       }
     } catch (e) {
       debugPrint('PaywallVM: subscribe error: $e');
@@ -102,12 +115,12 @@ class PaywallViewModel extends BaseViewModel {
       _isPurchasing = false;
       notifyListeners();
       return result.message ?? (result.success
-          ? 'Geri yükleme tamamlandı'
-          : 'Aktif abonelik bulunamadı');
+          ? 'Restore completed'
+          : 'No active subscription found');
     } catch (e) {
       _isPurchasing = false;
       notifyListeners();
-      return 'Geri yükleme hatası';
+      return 'Restore failed';
     }
   }
 

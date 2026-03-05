@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import '../../core/base/base_view.dart';
@@ -183,7 +184,7 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                         text: const TextSpan(
                           children: [
                             TextSpan(
-                              text: 'Sınırsız ',
+                              text: 'Unlimited ',
                               style: TextStyle(
                                 fontSize: 26,
                                 fontWeight: FontWeight.w400,
@@ -203,7 +204,7 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                       ),
                       const SizedBox(height: 2),
                       const Text(
-                        'Tüm Özelliklerin Kilidini Aç',
+                        'Unlock All Features',
                         style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w600,
@@ -216,18 +217,18 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          _buildFeatureChip('100+ Şablon'),
+                          _buildFeatureChip('100+ Templates'),
                           const SizedBox(width: 8),
-                          _buildFeatureChip('Viral Trendler'),
+                          _buildFeatureChip('Viral Trends'),
                         ],
                       ),
                       const SizedBox(height: 6),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          _buildFeatureChip('Hızlı İşleme'),
+                          _buildFeatureChip('Fast Processing'),
                           const SizedBox(width: 8),
-                          _buildFeatureChip('${viewModel.currentTokens} Jeton'),
+                          _buildFeatureChip('${viewModel.currentTokens} Tokens'),
                         ],
                       ),
 
@@ -245,13 +246,29 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                         onTap: viewModel.isPurchasing
                             ? null
                             : () async {
-                                await viewModel.subscribe();
+                                final success = await viewModel.subscribe();
                                 if (!context.mounted) return;
-                                if (Navigator.of(context).canPop()) {
-                                  Navigator.of(context).pop();
-                                } else {
-                                  NavigationHelper.pushAndRemoveUntil(
-                                      const MainTabView());
+                                if (success) {
+                                  if (Navigator.of(context).canPop()) {
+                                    Navigator.of(context).pop();
+                                  } else {
+                                    NavigationHelper.pushAndRemoveUntil(
+                                        const MainTabView());
+                                  }
+                                } else if (!viewModel.hasRCPackages) {
+                                  showCupertinoDialog(
+                                    context: context,
+                                    builder: (ctx) => CupertinoAlertDialog(
+                                      title: const Text('Purchase Unavailable'),
+                                      content: const Text('Purchase is currently unavailable, please try again later.'),
+                                      actions: [
+                                        CupertinoDialogAction(
+                                          child: const Text('OK'),
+                                          onPressed: () => Navigator.of(ctx).pop(),
+                                        ),
+                                      ],
+                                    ),
+                                  );
                                 }
                               },
                         child: AnimatedBuilder(
@@ -284,7 +301,7 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                               ),
                               child: const Center(
                                 child: Text(
-                                  'Devam Et',
+                                  'Continue',
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 17,
@@ -307,7 +324,7 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                           GestureDetector(
                             onTap: () {},
                             child: Text(
-                              'Kullanım Koşulları',
+                              'Terms of Use',
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.5),
                                 fontSize: 12,
@@ -323,7 +340,7 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                           GestureDetector(
                             onTap: () {},
                             child: Text(
-                              'Gizlilik Politikası',
+                              'Privacy Policy',
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.5),
                                 fontSize: 12,
@@ -345,7 +362,7 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                               );
                             },
                             child: Text(
-                              'Satın Alımı Geri Yükle',
+                              'Restore Purchases',
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.5),
                                 fontSize: 12,
@@ -515,7 +532,7 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                     Icon(Icons.star, color: Colors.white, size: 12),
                     SizedBox(width: 4),
                     Text(
-                      'En İyi Teklif',
+                      'Best Offer',
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 11,

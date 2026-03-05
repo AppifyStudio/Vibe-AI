@@ -8,7 +8,7 @@ class SettingsViewModel extends BaseViewModel {
   final GetStorageHelper _storageHelper = GetStorageHelper();
   final RevenueCatService _rc = RevenueCatService();
 
-  int get tokenCount => _storageHelper.tokenCount;
+  int get tokenCount => _rc.cachedTokenBalance;
   bool get isPremium => _storageHelper.isPremium;
 
   void openPaywall() {
@@ -41,7 +41,8 @@ class SettingsViewModel extends BaseViewModel {
     return result.message ?? 'Geri yükleme tamamlandı';
   }
 
-  void refreshTokens() {
+  Future<void> refreshTokens() async {
+    await _rc.getAvailableTokens();
     notifyListeners();
   }
 }

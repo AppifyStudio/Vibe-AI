@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import '../../core/constants/app_colors.dart';
@@ -190,7 +191,7 @@ class _TokenShopViewState extends State<TokenShopView>
                             text: const TextSpan(
                               children: [
                                 TextSpan(
-                                  text: 'Ekstra ',
+                                  text: 'Extra ',
                                   style: TextStyle(
                                     fontSize: 30,
                                     fontWeight: FontWeight.w400,
@@ -198,7 +199,7 @@ class _TokenShopViewState extends State<TokenShopView>
                                   ),
                                 ),
                                 TextSpan(
-                                  text: 'Token',
+                                  text: 'Tokens',
                                   style: TextStyle(
                                     fontSize: 30,
                                     fontWeight: FontWeight.bold,
@@ -210,7 +211,7 @@ class _TokenShopViewState extends State<TokenShopView>
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Daha Fazla Video Oluştur',
+                            'Create More Videos',
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w500,
@@ -239,7 +240,7 @@ class _TokenShopViewState extends State<TokenShopView>
                                     color: AppColors.tokenYellow, size: 16),
                                 const SizedBox(width: 6),
                                 Text(
-                                  'Mevcut: ${_vm.tokenCount} token',
+                                  'Balance: ${_vm.tokenCount} tokens',
                                   style: const TextStyle(
                                     color: AppColors.tokenYellow,
                                     fontSize: 13,
@@ -273,13 +274,41 @@ class _TokenShopViewState extends State<TokenShopView>
                                         _vm.packages[_selectedPackageIndex]);
                                     if (!context.mounted) return;
                                     if (success) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(
-                                            content: Text('Token\'lar hesabınıza eklendi!')),
+                                      showCupertinoDialog(
+                                        context: context,
+                                        builder: (ctx) => CupertinoAlertDialog(
+                                          title: const Text('Success'),
+                                          content: const Text('Tokens added to your account!'),
+                                          actions: [
+                                            CupertinoDialogAction(
+                                              child: const Text('OK'),
+                                              onPressed: () {
+                                                Navigator.of(ctx).pop();
+                                                if (Navigator.of(context).canPop()) {
+                                                  Navigator.of(context).pop();
+                                                }
+                                              },
+                                            ),
+                                          ],
+                                        ),
                                       );
-                                      if (Navigator.of(context).canPop()) {
-                                        Navigator.of(context).pop();
-                                      }
+                                    } else if (_vm.errorMessage != null) {
+                                      showCupertinoDialog(
+                                        context: context,
+                                        builder: (ctx) => CupertinoAlertDialog(
+                                          title: const Text('Purchase Failed'),
+                                          content: Text(_vm.errorMessage!),
+                                          actions: [
+                                            CupertinoDialogAction(
+                                              child: const Text('OK'),
+                                              onPressed: () {
+                                                _vm.clearError();
+                                                Navigator.of(ctx).pop();
+                                              },
+                                            ),
+                                          ],
+                                        ),
+                                      );
                                     }
                                   },
                             child: AnimatedBuilder(
@@ -325,7 +354,7 @@ class _TokenShopViewState extends State<TokenShopView>
                                   ),
                                   child: Center(
                                     child: Text(
-                                      'Satın Al  •  ${_vm.packages[_selectedPackageIndex].price}',
+                                      'Buy Now  •  ${_vm.packages[_selectedPackageIndex].price}',
                                       style: const TextStyle(
                                         color: Colors.white,
                                         fontSize: 17,
@@ -343,7 +372,7 @@ class _TokenShopViewState extends State<TokenShopView>
 
                           // Info text
                           Text(
-                            'Tek seferlik ödeme',
+                            'One-time payment',
                             style: TextStyle(
                               color: Colors.white.withValues(alpha: 0.4),
                               fontSize: 12,
@@ -493,7 +522,7 @@ class _TokenShopViewState extends State<TokenShopView>
                         color: Colors.white, size: 12),
                     SizedBox(width: 4),
                     Text(
-                      'Popüler',
+                      'Popular',
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 11,

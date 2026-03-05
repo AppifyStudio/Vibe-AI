@@ -5,9 +5,11 @@ import '../../core/helpers/get_storage_helper.dart';
 import '../../core/models/category.dart' as models;
 import '../../core/models/video_template.dart';
 import '../../core/services/api_service.dart';
+import '../../core/services/revenue_cat_service.dart';
 
 class HomeViewModel extends BaseViewModel {
   final GetStorageHelper _storageHelper = GetStorageHelper();
+  final RevenueCatService _rc = RevenueCatService();
   final ApiService _api = ApiService();
   List<models.Category> _categories = [];
 
@@ -23,7 +25,7 @@ class HomeViewModel extends BaseViewModel {
   final Map<String, GlobalKey> categoryKeys = {};
 
   List<models.Category> get categories => _categories;
-  int get tokenCount => _storageHelper.tokenCount;
+  int get tokenCount => _rc.cachedTokenBalance;
   bool get isPremium => _storageHelper.isPremium;
   String? get selectedCategoryId => _selectedCategoryId;
 
@@ -66,7 +68,8 @@ class HomeViewModel extends BaseViewModel {
     await init();
   }
 
-  void refreshTokenCount() {
+  Future<void> refreshTokenCount() async {
+    await _rc.getAvailableTokens();
     notifyListeners();
   }
 

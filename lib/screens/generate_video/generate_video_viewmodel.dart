@@ -10,6 +10,7 @@ import '../../core/helpers/get_storage_helper.dart';
 import '../../core/helpers/navigation_helper.dart';
 import '../../core/models/video_template.dart';
 import '../../core/services/api_service.dart';
+import '../../core/services/revenue_cat_service.dart';
 import '../../core/services/video_save_service.dart';
 import 'package:flutter/material.dart';
 import '../paywall/paywall_view.dart';
@@ -20,6 +21,7 @@ enum GenerateStep { pickPhoto, configure, generating, result }
 class GenerateVideoViewModel extends BaseViewModel {
   final VideoTemplate? template;
   final GetStorageHelper _storageHelper = GetStorageHelper();
+  final RevenueCatService _rc = RevenueCatService();
   final ImagePicker _imagePicker = ImagePicker();
   final VideoSaveService _saveService = VideoSaveService();
   final ApiService _api = ApiService();
@@ -84,7 +86,7 @@ class GenerateVideoViewModel extends BaseViewModel {
   int get selectedAspectRatioIndex => _selectedAspectRatioIndex;
   double get generationProgress => _generationProgress;
   bool get isGenerated => _isGenerated;
-  int get tokenCount => _storageHelper.tokenCount;
+  int get tokenCount => _rc.cachedTokenBalance;
 
   // Video seçenek getter'ları
   int get expandedSection => _expandedSection;
@@ -102,7 +104,7 @@ class GenerateVideoViewModel extends BaseViewModel {
     return TokenPrices.getBaseToken(selectedDuration, selectedQuality);
   }
 
-  bool get hasEnoughTokens => _storageHelper.tokenCount >= totalTokenCost;
+  bool get hasEnoughTokens => _rc.cachedTokenBalance >= totalTokenCost;
 
   VideoPlayerController? get resultVideoController => _resultVideoController;
   bool get isResultVideoInitialized => _isResultVideoInitialized;
@@ -213,8 +215,8 @@ class GenerateVideoViewModel extends BaseViewModel {
     // Eski cache'i temizle
     _saveService.reset();
 
-    // Token düş (optimistik)
-    _storageHelper.subtractTokens(totalTokenCost);
+    // Token maliyetini kaydet (başarı sonrası düşülecek)
+    final tokenCost = totalTokenCost;
 
     // Sahte progress başlat (API cevabı gelene kadar)
     _cancelToken = CancelToken();
@@ -244,14 +246,15 @@ class GenerateVideoViewModel extends BaseViewModel {
         _generatedVideoId = videoData['id']?.toString();
       }
 
+      // Başarılı — RC Virtual Currencies ile token düş
+      await _rc.spendTokens(tokenCost);
+
       _generationProgress = 1.0;
       _isGenerated = true;
       _currentStep = GenerateStep.result;
       notifyListeners();
       _initResultVideo();
     } else {
-      // Token iade et
-      _storageHelper.addTokens(totalTokenCost);
       setError(result.error ?? 'Video oluşturulamadı');
       _currentStep = GenerateStep.configure;
       notifyListeners();

@@ -186,6 +186,19 @@ class ApiService {
     }
   }
 
+  // POST /api/spend-tokens
+  Future<ApiResult<Map<String, dynamic>>> spendTokens(int amount) async {
+    try {
+      final response = await _dio.post(
+        '/api/spend-tokens',
+        data: {'amount': amount},
+      );
+      return ApiResult.success(response.data as Map<String, dynamic>);
+    } catch (e) {
+      return ApiResult.failure(_parseError(e));
+    }
+  }
+
   // GET /health
   Future<bool> checkHealth() async {
     try {

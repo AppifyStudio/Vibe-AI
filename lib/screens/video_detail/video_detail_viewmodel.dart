@@ -4,12 +4,14 @@ import '../../core/base/base_viewmodel.dart';
 import '../../core/helpers/get_storage_helper.dart';
 import '../../core/helpers/navigation_helper.dart';
 import '../../core/models/video_template.dart';
+import '../../core/services/revenue_cat_service.dart';
 import '../paywall/paywall_view.dart';
 
 class VideoDetailViewModel extends BaseViewModel {
   final List<VideoTemplate> templates;
   final int initialIndex;
   final GetStorageHelper _storageHelper = GetStorageHelper();
+  final RevenueCatService _rc = RevenueCatService();
 
   late PageController pageController;
   int _currentIndex;
@@ -38,10 +40,10 @@ class VideoDetailViewModel extends BaseViewModel {
   bool get isGenerating => _isGenerating;
 
   // Token & Favorite
-  int get tokenCount => _storageHelper.tokenCount;
+  int get tokenCount => _rc.cachedTokenBalance;
   bool get isFavorite => _storageHelper.isFavorite(currentTemplate.id);
   bool get hasEnoughTokens =>
-      _storageHelper.tokenCount >= currentTemplate.tokenCost;
+      _rc.cachedTokenBalance >= currentTemplate.tokenCost;
 
   // ─── Video Init ───
 
@@ -119,7 +121,7 @@ class VideoDetailViewModel extends BaseViewModel {
 
     await Future.delayed(const Duration(seconds: 2));
 
-    _storageHelper.subtractTokens(currentTemplate.tokenCost);
+    await _rc.spendTokens(currentTemplate.tokenCost);
     _isGenerating = false;
     notifyListeners();
   }

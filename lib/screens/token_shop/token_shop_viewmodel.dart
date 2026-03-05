@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import '../../core/base/base_viewmodel.dart';
-import '../../core/helpers/get_storage_helper.dart';
 import '../../core/services/revenue_cat_service.dart';
 
 class TokenPackage {
@@ -23,12 +22,18 @@ class TokenPackage {
 }
 
 class TokenShopViewModel extends BaseViewModel {
-  final GetStorageHelper _storageHelper = GetStorageHelper();
   final RevenueCatService _rc = RevenueCatService();
 
   bool _isPurchasing = false;
+  String? _errorMessage;
   bool get isPurchasing => _isPurchasing;
-  int get tokenCount => _storageHelper.tokenCount;
+  String? get errorMessage => _errorMessage;
+  int get tokenCount => _rc.cachedTokenBalance;
+
+  void clearError() {
+    _errorMessage = null;
+    notifyListeners();
+  }
 
   // App Store Connect'te tanımlı product ID'ler
   // Bu ID'leri kendi App Store Connect'inizdeki ID'lerle değiştirin
@@ -39,23 +44,23 @@ class TokenShopViewModel extends BaseViewModel {
   final List<TokenPackage> packages = [
     TokenPackage(
       id: _tokenSmallId,
-      title: 'Başlangıç',
+      title: 'Starter',
       tokens: 200,
       price: '₺99,99',
       videoCount: 1,
     ),
     TokenPackage(
       id: _tokenMediumId,
-      title: 'Popüler',
+      title: 'Popular',
       tokens: 500,
       price: '₺199,99',
       videoCount: 2,
     ),
     TokenPackage(
       id: _tokenLargeId,
-      title: 'Avantajlı',
+      title: 'Best Value',
       tokens: 1000,
-      price: '₺349,99',
+      price: '₺299,99',
       videoCount: 5,
     ),
   ];
@@ -92,23 +97,24 @@ class TokenShopViewModel extends BaseViewModel {
         final result =
             await _rc.purchaseStoreProduct(package.storeProduct!);
         if (result.success) {
-          _storageHelper.addTokens(package.tokens);
           _isPurchasing = false;
           notifyListeners();
           return true;
         } else {
           debugPrint('TokenShopVM: Satın alma hatası: ${result.error}');
+          _errorMessage = result.error ?? 'Purchase failed';
         }
       } else {
-        // Fallback: RC yoksa mock satın alma
-        debugPrint('TokenShopVM: RC ürün yok, fallback kullanılıyor');
-        _storageHelper.addTokens(package.tokens);
+        // RC ürünü yüklenemedi — satın alma yapılamaz
+        debugPrint('TokenShopVM: RC ürün yok, satın alma yapılamıyor');
+        _errorMessage = 'Purchase is currently unavailable, please try again later';
         _isPurchasing = false;
         notifyListeners();
-        return true;
+        return false;
       }
     } catch (e) {
       debugPrint('TokenShopVM: purchase error: $e');
+      _errorMessage = 'An unexpected error occurred';
     }
 
     _isPurchasing = false;
