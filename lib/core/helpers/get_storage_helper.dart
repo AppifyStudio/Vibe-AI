@@ -14,6 +14,7 @@ class GetStorageHelper {
   static const String _userIdKey = 'user_id';
   static const String _jwtTokenKey = 'jwt_token';
   static const String _jwtExpiresAtKey = 'jwt_expires_at';
+  static const String _hasReviewedKey = 'has_reviewed';
 
   final GetStorage _storage = GetStorage();
 
@@ -74,6 +75,10 @@ class GetStorageHelper {
   bool get isPremium => _storage.read<bool>(_isPremiumKey) ?? false;
 
   set isPremium(bool value) => _storage.write(_isPremiumKey, value);
+
+  // Review prompt flag
+  bool get hasReviewed => _storage.read<bool>(_hasReviewedKey) ?? false;
+  set hasReviewed(bool value) => _storage.write(_hasReviewedKey, value);
 
   // Favorites
   List<String> get favorites {

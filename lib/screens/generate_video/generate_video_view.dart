@@ -2,11 +2,13 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:in_app_review/in_app_review.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:video_player/video_player.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/helpers/error_resolver.dart';
+import '../../core/helpers/get_storage_helper.dart';
 import '../../core/helpers/navigation_helper.dart';
 import '../../core/models/video_template.dart';
 import '../../l10n/app_localizations.dart';
@@ -1164,7 +1166,21 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
 
   // ─── STEP 4: Result (Full Screen with Video) ───
 
+  void _requestReviewOnce() {
+    final storage = GetStorageHelper();
+    if (!storage.hasReviewed) {
+      storage.hasReviewed = true;
+      Future.delayed(const Duration(seconds: 2), () async {
+        final inAppReview = InAppReview.instance;
+        if (await inAppReview.isAvailable()) {
+          await inAppReview.requestReview();
+        }
+      });
+    }
+  }
+
   Widget _buildResultStep(GenerateVideoViewModel vm) {
+    _requestReviewOnce();
     return Stack(
       fit: StackFit.expand,
       children: [

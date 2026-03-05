@@ -24,8 +24,10 @@ class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> 
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildHeader(context),
-                _buildPremiumBanner(context, viewModel),
-                const SizedBox(height: 24),
+                if (!viewModel.isPremium) ...[
+                  _buildPremiumBanner(context, viewModel),
+                  const SizedBox(height: 24),
+                ],
                 _buildSettingsSection(context, viewModel),
                 const SizedBox(height: 24),
                 _buildLegalSection(context, viewModel),

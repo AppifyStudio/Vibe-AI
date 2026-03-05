@@ -28,12 +28,15 @@ class SplashViewModel extends BaseViewModel {
   }
 
   void _navigate() {
-    if (_storageHelper.isOnboardCompleted) {
-      // Show paywall first, then main tab
+    if (!_storageHelper.isOnboardCompleted) {
+      NavigationHelper.pushAndRemoveUntil(const OnboardView());
+    } else if (_storageHelper.isPremium) {
+      // Premium user — go straight to main
+      NavigationHelper.pushAndRemoveUntil(const MainTabView());
+    } else {
+      // Free user — show paywall on top of main
       NavigationHelper.pushAndRemoveUntil(const MainTabView());
       NavigationHelper.push(const PaywallView());
-    } else {
-      NavigationHelper.pushAndRemoveUntil(const OnboardView());
     }
   }
 }

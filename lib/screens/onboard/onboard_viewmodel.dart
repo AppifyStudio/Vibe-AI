@@ -3,6 +3,7 @@ import 'package:video_player/video_player.dart';
 import '../../core/base/base_viewmodel.dart';
 import '../../core/helpers/get_storage_helper.dart';
 import '../../core/helpers/navigation_helper.dart';
+import '../main_tab/main_tab_view.dart';
 import '../paywall/paywall_view.dart';
 
 class OnboardViewModel extends BaseViewModel {
@@ -114,9 +115,16 @@ class OnboardViewModel extends BaseViewModel {
       controller?.pause();
     }
     // Mark onboard as completed
-    GetStorageHelper().isOnboardCompleted = true;
-    // Go to paywall (will navigate to main tab when closed)
-    NavigationHelper.pushAndRemoveUntil(const PaywallView());
+    final storage = GetStorageHelper();
+    storage.isOnboardCompleted = true;
+
+    if (storage.isPremium) {
+      // Already premium — skip paywall
+      NavigationHelper.pushAndRemoveUntil(const MainTabView());
+    } else {
+      // Show paywall
+      NavigationHelper.pushAndRemoveUntil(const PaywallView());
+    }
   }
 
   @override
