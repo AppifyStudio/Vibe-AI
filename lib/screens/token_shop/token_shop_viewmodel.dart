@@ -27,9 +27,11 @@ class TokenShopViewModel extends BaseViewModel {
   bool _isPurchasing = false;
   String? _errorMessage;
   bool get isPurchasing => _isPurchasing;
+  @override
   String? get errorMessage => _errorMessage;
   int get tokenCount => _rc.cachedTokenBalance;
 
+  @override
   void clearError() {
     _errorMessage = null;
     notifyListeners();
@@ -46,21 +48,21 @@ class TokenShopViewModel extends BaseViewModel {
       id: _tokenSmallId,
       title: 'Starter',
       tokens: 200,
-      price: '₺99,99',
+      price: '\$4.99',
       videoCount: 1,
     ),
     TokenPackage(
       id: _tokenMediumId,
       title: 'Popular',
       tokens: 500,
-      price: '₺199,99',
+      price: '\$9.99',
       videoCount: 2,
     ),
     TokenPackage(
       id: _tokenLargeId,
       title: 'Best Value',
       tokens: 1000,
-      price: '₺299,99',
+      price: '\$19.99',
       videoCount: 5,
     ),
   ];
@@ -102,19 +104,19 @@ class TokenShopViewModel extends BaseViewModel {
           return true;
         } else {
           debugPrint('TokenShopVM: Satın alma hatası: ${result.error}');
-          _errorMessage = result.error ?? 'Purchase failed';
+          _errorMessage = result.error ?? 'errorGeneric';
         }
       } else {
         // RC ürünü yüklenemedi — satın alma yapılamaz
         debugPrint('TokenShopVM: RC ürün yok, satın alma yapılamıyor');
-        _errorMessage = 'Purchase is currently unavailable, please try again later';
+        _errorMessage = 'errorGeneric';
         _isPurchasing = false;
         notifyListeners();
         return false;
       }
     } catch (e) {
       debugPrint('TokenShopVM: purchase error: $e');
-      _errorMessage = 'An unexpected error occurred';
+      _errorMessage = 'errorUnexpected';
     }
 
     _isPurchasing = false;

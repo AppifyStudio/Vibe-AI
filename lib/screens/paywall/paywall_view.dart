@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import '../../core/base/base_view.dart';
 import '../../core/helpers/navigation_helper.dart';
+import '../../l10n/app_localizations.dart';
 import '../main_tab/main_tab_view.dart';
 import 'paywall_viewmodel.dart';
 
@@ -181,19 +182,19 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                     children: [
                       // Title
                       RichText(
-                        text: const TextSpan(
+                        text: TextSpan(
                           children: [
                             TextSpan(
-                              text: 'Unlimited ',
-                              style: TextStyle(
+                              text: AppLocalizations.of(context).paywallTitle,
+                              style: const TextStyle(
                                 fontSize: 26,
                                 fontWeight: FontWeight.w400,
                                 color: Colors.white,
                               ),
                             ),
                             TextSpan(
-                              text: 'Premium',
-                              style: TextStyle(
+                              text: AppLocalizations.of(context).paywallTitleHighlight,
+                              style: const TextStyle(
                                 fontSize: 26,
                                 fontWeight: FontWeight.bold,
                                 color: Color(0xFFE879F9),
@@ -203,9 +204,9 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                         ),
                       ),
                       const SizedBox(height: 2),
-                      const Text(
-                        'Unlock All Features',
-                        style: TextStyle(
+                      Text(
+                        AppLocalizations.of(context).paywallSubtitle,
+                        style: const TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w600,
                           color: Colors.white,
@@ -217,27 +218,27 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          _buildFeatureChip('100+ Templates'),
+                          _buildFeatureChip(AppLocalizations.of(context).paywallFeatureTemplates),
                           const SizedBox(width: 8),
-                          _buildFeatureChip('Viral Trends'),
+                          _buildFeatureChip(AppLocalizations.of(context).paywallFeatureTrends),
                         ],
                       ),
                       const SizedBox(height: 6),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          _buildFeatureChip('Fast Processing'),
+                          _buildFeatureChip(AppLocalizations.of(context).paywallFeatureProcessing),
                           const SizedBox(width: 8),
-                          _buildFeatureChip('${viewModel.currentTokens} Tokens'),
+                          _buildFeatureChip(AppLocalizations.of(context).paywallFeatureTokens(viewModel.currentTokens)),
                         ],
                       ),
 
                       const SizedBox(height: 14),
 
                       // Plans
-                      _buildPlanCard(viewModel, 0),
+                      _buildPlanCard(context, viewModel, 0),
                       const SizedBox(height: 10),
-                      _buildPlanCard(viewModel, 1),
+                      _buildPlanCard(context, viewModel, 1),
 
                       const SizedBox(height: 14),
 
@@ -259,11 +260,11 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                                   showCupertinoDialog(
                                     context: context,
                                     builder: (ctx) => CupertinoAlertDialog(
-                                      title: const Text('Purchase Unavailable'),
-                                      content: const Text('Purchase is currently unavailable, please try again later.'),
+                                      title: Text(AppLocalizations.of(context).paywallPurchaseUnavailableTitle),
+                                      content: Text(AppLocalizations.of(context).paywallPurchaseUnavailableBody),
                                       actions: [
                                         CupertinoDialogAction(
-                                          child: const Text('OK'),
+                                          child: Text(AppLocalizations.of(context).commonOk),
                                           onPressed: () => Navigator.of(ctx).pop(),
                                         ),
                                       ],
@@ -299,10 +300,10 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                                   ),
                                 ],
                               ),
-                              child: const Center(
+                              child: Center(
                                 child: Text(
-                                  'Continue',
-                                  style: TextStyle(
+                                  AppLocalizations.of(context).paywallContinueButton,
+                                  style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 17,
                                     fontWeight: FontWeight.w700,
@@ -324,7 +325,7 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                           GestureDetector(
                             onTap: () {},
                             child: Text(
-                              'Terms of Use',
+                              AppLocalizations.of(context).paywallTermsOfUse,
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.5),
                                 fontSize: 12,
@@ -340,7 +341,7 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                           GestureDetector(
                             onTap: () {},
                             child: Text(
-                              'Privacy Policy',
+                              AppLocalizations.of(context).paywallPrivacyPolicy,
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.5),
                                 fontSize: 12,
@@ -355,14 +356,21 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                           ),
                           GestureDetector(
                             onTap: () async {
-                              final msg = await viewModel.restorePurchases();
+                              final l10n = AppLocalizations.of(context);
+                              final success = await viewModel.restorePurchases();
                               if (!context.mounted) return;
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text(msg)),
+                                SnackBar(
+                                  content: Text(
+                                    success
+                                        ? l10n.paywallRestoreSuccess
+                                        : l10n.paywallRestoreNotFound,
+                                  ),
+                                ),
                               );
                             },
                             child: Text(
-                              'Restore Purchases',
+                              AppLocalizations.of(context).paywallRestorePurchases,
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.5),
                                 fontSize: 12,
@@ -416,11 +424,14 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
     );
   }
 
-  Widget _buildPlanCard(PaywallViewModel viewModel, int index) {
+  Widget _buildPlanCard(BuildContext context, PaywallViewModel viewModel, int index) {
+    final l10n = AppLocalizations.of(context);
     final plan = viewModel.fallbackPlans[index];
     final isSelected = viewModel.selectedPlanIndex == index;
     // RC'den gerçek fiyat varsa onu kullan
     final displayPrice = viewModel.getPackagePrice(index);
+    final title = index == 0 ? l10n.paywallPlanWeeklyTitle : l10n.paywallPlanYearlyTitle;
+    final subtitle = index == 0 ? l10n.paywallPlanWeeklySubtitle : l10n.paywallPlanYearlySubtitle;
 
     return GestureDetector(
       onTap: () => viewModel.selectPlan(index),
@@ -482,7 +493,7 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        plan.title,
+                        title,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 15,
@@ -491,7 +502,7 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                       ),
                       const SizedBox(height: 1),
                       Text(
-                        plan.subtitle,
+                        subtitle,
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.45),
                           fontSize: 11,
@@ -526,14 +537,14 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                   ),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.star, color: Colors.white, size: 12),
-                    SizedBox(width: 4),
+                    const Icon(Icons.star, color: Colors.white, size: 12),
+                    const SizedBox(width: 4),
                     Text(
-                      'Best Offer',
-                      style: TextStyle(
+                      l10n.paywallBestOffer,
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 11,
                         fontWeight: FontWeight.w600,

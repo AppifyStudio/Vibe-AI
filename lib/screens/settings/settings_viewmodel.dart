@@ -35,10 +35,10 @@ class SettingsViewModel extends BaseViewModel {
     // Share app
   }
 
-  Future<String> restorePurchases() async {
+  Future<bool> restorePurchases() async {
     final result = await _rc.restorePurchases();
     notifyListeners();
-    return result.message ?? 'Geri yükleme tamamlandı';
+    return result.success;
   }
 
   Future<void> refreshTokens() async {

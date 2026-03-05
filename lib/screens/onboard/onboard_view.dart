@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import '../../core/base/base_view.dart';
+import '../../l10n/app_localizations.dart';
 import 'onboard_viewmodel.dart';
 
 class OnboardView extends BaseView<OnboardViewModel> {
@@ -141,7 +142,7 @@ class _OnboardViewState extends BaseViewState<OnboardViewModel, OnboardView> {
               colors: item.gradientColors,
             ).createShader(bounds),
             child: Text(
-              item.title,
+              _slideTitle(context, item.slide),
               style: const TextStyle(
                 fontSize: 32,
                 fontWeight: FontWeight.w800,
@@ -155,7 +156,7 @@ class _OnboardViewState extends BaseViewState<OnboardViewModel, OnboardView> {
           const SizedBox(height: 16),
           // Description
           Text(
-            item.description,
+            _slideDescription(context, item.slide),
             style: TextStyle(
               fontSize: 17,
               color: Colors.white.withValues(alpha: 0.8),
@@ -200,6 +201,26 @@ class _OnboardViewState extends BaseViewState<OnboardViewModel, OnboardView> {
     );
   }
 
+  String _slideTitle(BuildContext context, OnboardSlide slide) {
+    final l10n = AppLocalizations.of(context);
+    switch (slide) {
+      case OnboardSlide.babyDance: return l10n.onboardSlide1Title;
+      case OnboardSlide.memories: return l10n.onboardSlide2Title;
+      case OnboardSlide.miniature: return l10n.onboardSlide3Title;
+      case OnboardSlide.ghibli: return l10n.onboardSlide4Title;
+    }
+  }
+
+  String _slideDescription(BuildContext context, OnboardSlide slide) {
+    final l10n = AppLocalizations.of(context);
+    switch (slide) {
+      case OnboardSlide.babyDance: return l10n.onboardSlide1Description;
+      case OnboardSlide.memories: return l10n.onboardSlide2Description;
+      case OnboardSlide.miniature: return l10n.onboardSlide3Description;
+      case OnboardSlide.ghibli: return l10n.onboardSlide4Description;
+    }
+  }
+
   Widget _buildContinueButton(OnboardViewModel viewModel) {
     final item = viewModel.onboardItems[viewModel.currentPage];
     final isLastPage = viewModel.currentPage == viewModel.onboardItems.length - 1;
@@ -227,7 +248,7 @@ class _OnboardViewState extends BaseViewState<OnboardViewModel, OnboardView> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                isLastPage ? 'Başla' : 'Devam Et',
+                isLastPage ? AppLocalizations.of(context).onboardButtonStart : AppLocalizations.of(context).onboardButtonContinue,
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,

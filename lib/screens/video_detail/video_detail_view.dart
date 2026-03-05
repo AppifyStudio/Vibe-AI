@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../core/constants/app_colors.dart';
+import '../../l10n/app_localizations.dart';
 import '../../core/helpers/navigation_helper.dart';
 import '../../core/models/video_template.dart';
 import '../generate_video/generate_video_view.dart';
@@ -271,15 +272,15 @@ class _VideoDetailViewState extends State<VideoDetailView>
                     width: 1,
                   ),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.auto_awesome,
+                    const Icon(Icons.auto_awesome,
                         color: AppColors.primary, size: 14),
-                    SizedBox(width: 4),
+                    const SizedBox(width: 4),
                     Text(
-                      'Şablon',
-                      style: TextStyle(
+                      AppLocalizations.of(context).videoDetailTemplateBadge,
+                      style: const TextStyle(
                         color: AppColors.primary,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -302,7 +303,7 @@ class _VideoDetailViewState extends State<VideoDetailView>
               const SizedBox(height: 8),
               // Description
               Text(
-                'Fotoğrafını bu efektle muhteşem bir AI videoya dönüştür',
+                AppLocalizations.of(context).videoDetailDescription,
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.7),
                   fontSize: 15,
@@ -331,7 +332,7 @@ class _VideoDetailViewState extends State<VideoDetailView>
                             color: AppColors.tokenYellow, size: 16),
                         const SizedBox(width: 4),
                         Text(
-                          '${vm.currentTemplate.tokenCost} jeton',
+                          AppLocalizations.of(context).videoDetailTokenCost(vm.currentTemplate.tokenCost),
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 13,
@@ -358,7 +359,7 @@ class _VideoDetailViewState extends State<VideoDetailView>
                               size: 14),
                           const SizedBox(width: 4),
                           Text(
-                            'Kaydır',
+                            AppLocalizations.of(context).videoDetailSwipeHint,
                             style: TextStyle(
                               color: Colors.white.withValues(alpha: 0.5),
                               fontSize: 12,
@@ -434,15 +435,15 @@ class _VideoDetailViewState extends State<VideoDetailView>
                                   strokeWidth: 2,
                                 ),
                               )
-                            : const Row(
+                            : Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(Icons.auto_awesome,
+                                  const Icon(Icons.auto_awesome,
                                       color: Colors.white, size: 20),
-                                  SizedBox(width: 8),
+                                  const SizedBox(width: 8),
                                   Text(
-                                    'Bu Şablonla Oluştur',
-                                    style: TextStyle(
+                                    AppLocalizations.of(context).videoDetailCreateButton,
+                                    style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 17,
                                       fontWeight: FontWeight.w700,

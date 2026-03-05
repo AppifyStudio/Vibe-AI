@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/base/base_view.dart';
 import '../../core/constants/app_colors.dart';
+import '../../l10n/app_localizations.dart';
 import 'new_create_video_viewmodel.dart';
 
 class NewCreateVideoView extends BaseView<NewCreateVideoViewModel> {
@@ -26,7 +27,7 @@ class _NewCreateVideoViewState
       body: SafeArea(
         child: Column(
           children: [
-            _buildHeader(),
+            _buildHeader(context),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -34,35 +35,35 @@ class _NewCreateVideoViewState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const SizedBox(height: 8),
-                    _buildModeToggle(viewModel),
+                    _buildModeToggle(context, viewModel),
                     const SizedBox(height: 24),
                     if (viewModel.selectedMode == 0)
-                      _buildImageMode(viewModel)
+                      _buildImageMode(context, viewModel)
                     else
-                      _buildTextMode(viewModel),
+                      _buildTextMode(context, viewModel),
                     const SizedBox(height: 24),
-                    _buildSettingsSection(viewModel),
+                    _buildSettingsSection(context, viewModel),
                     const SizedBox(height: 16),
-                    _buildTokenSummary(viewModel),
+                    _buildTokenSummary(context, viewModel),
                     const SizedBox(height: 20),
                   ],
                 ),
               ),
             ),
-            _buildGenerateButton(viewModel),
+            _buildGenerateButton(context, viewModel),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildHeader() {
-    return const Padding(
-      padding: EdgeInsets.fromLTRB(20, 16, 20, 0),
+  Widget _buildHeader(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
       child: Center(
         child: Text(
-          'Yeni Video Oluştur',
-          style: TextStyle(
+          AppLocalizations.of(context).createVideoTitle,
+          style: const TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.bold,
             color: Colors.white,
@@ -74,7 +75,7 @@ class _NewCreateVideoViewState
 
   // ─── Mode Toggle ───
 
-  Widget _buildModeToggle(NewCreateVideoViewModel viewModel) {
+  Widget _buildModeToggle(BuildContext context, NewCreateVideoViewModel viewModel) {
     return Container(
       height: 52,
       padding: const EdgeInsets.all(4),
@@ -91,13 +92,13 @@ class _NewCreateVideoViewState
             viewModel: viewModel,
             index: 0,
             icon: Icons.image_rounded,
-            label: 'Image to Video',
+            label: AppLocalizations.of(context).createVideoModeImage,
           ),
           _buildModeTab(
             viewModel: viewModel,
             index: 1,
             icon: Icons.text_fields_rounded,
-            label: 'Text to Video',
+            label: AppLocalizations.of(context).createVideoModeText,
           ),
         ],
       ),
@@ -152,27 +153,27 @@ class _NewCreateVideoViewState
 
   // ─── Image Mode ───
 
-  Widget _buildImageMode(NewCreateVideoViewModel viewModel) {
+  Widget _buildImageMode(BuildContext context, NewCreateVideoViewModel viewModel) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (viewModel.selectedImage != null)
-          _buildSelectedImage(viewModel)
+          _buildSelectedImage(context, viewModel)
         else
-          _buildImagePickerArea(viewModel),
+          _buildImagePickerArea(context, viewModel),
         const SizedBox(height: 20),
-        _buildSectionLabel('Prompt (opsiyonel)'),
+        _buildSectionLabel(AppLocalizations.of(context).createVideoPromptOptionalLabel),
         const SizedBox(height: 8),
         _buildPromptInput(
-          hint: 'Videonun nasıl olmasını istediğinizi yazın...',
+          hint: AppLocalizations.of(context).createVideoPromptOptionalHint,
         ),
       ],
     );
   }
 
-  Widget _buildImagePickerArea(NewCreateVideoViewModel viewModel) {
+  Widget _buildImagePickerArea(BuildContext context, NewCreateVideoViewModel viewModel) {
     return GestureDetector(
-      onTap: () => _showImagePickerSheet(viewModel),
+      onTap: () => _showImagePickerSheet(context, viewModel),
       child: Container(
         width: double.infinity,
         height: 180,
@@ -201,9 +202,9 @@ class _NewCreateVideoViewState
               ),
             ),
             const SizedBox(height: 12),
-            const Text(
-              'Fotoğraf Seç',
-              style: TextStyle(
+            Text(
+              AppLocalizations.of(context).createVideoSelectPhoto,
+              style: const TextStyle(
                 color: Colors.white,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
@@ -211,7 +212,7 @@ class _NewCreateVideoViewState
             ),
             const SizedBox(height: 4),
             Text(
-              'Galeri veya kameradan fotoğraf yükle',
+              AppLocalizations.of(context).createVideoSelectPhotoSubtitle,
               style: TextStyle(
                 color: Colors.white.withValues(alpha: 0.4),
                 fontSize: 13,
@@ -223,7 +224,7 @@ class _NewCreateVideoViewState
     );
   }
 
-  Widget _buildSelectedImage(NewCreateVideoViewModel viewModel) {
+  Widget _buildSelectedImage(BuildContext context, NewCreateVideoViewModel viewModel) {
     return Stack(
       children: [
         ClipRRect(
@@ -244,7 +245,7 @@ class _NewCreateVideoViewState
             children: [
               _buildImageActionButton(
                 icon: Icons.swap_horiz_rounded,
-                onTap: () => _showImagePickerSheet(viewModel),
+                onTap: () => _showImagePickerSheet(context, viewModel),
               ),
               const SizedBox(width: 8),
               _buildImageActionButton(
@@ -276,7 +277,7 @@ class _NewCreateVideoViewState
     );
   }
 
-  void _showImagePickerSheet(NewCreateVideoViewModel viewModel) {
+  void _showImagePickerSheet(BuildContext context, NewCreateVideoViewModel viewModel) {
     showModalBottomSheet(
       context: context,
       backgroundColor: const Color(0xFF1A1A2E),
@@ -303,7 +304,7 @@ class _NewCreateVideoViewState
                   Expanded(
                     child: _buildPickOption(
                       icon: Icons.photo_library_rounded,
-                      label: 'Galeri',
+                      label: AppLocalizations.of(context).createVideoSourceGallery,
                       onTap: () {
                         Navigator.pop(ctx);
                         viewModel.pickFromGallery();
@@ -314,7 +315,7 @@ class _NewCreateVideoViewState
                   Expanded(
                     child: _buildPickOption(
                       icon: Icons.camera_alt_rounded,
-                      label: 'Kamera',
+                      label: AppLocalizations.of(context).createVideoSourceCamera,
                       onTap: () {
                         Navigator.pop(ctx);
                         viewModel.pickFromCamera();
@@ -367,14 +368,14 @@ class _NewCreateVideoViewState
 
   // ─── Text Mode ───
 
-  Widget _buildTextMode(NewCreateVideoViewModel viewModel) {
+  Widget _buildTextMode(BuildContext context, NewCreateVideoViewModel viewModel) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionLabel('Prompt'),
+        _buildSectionLabel(AppLocalizations.of(context).createVideoPromptLabel),
         const SizedBox(height: 8),
         _buildPromptInput(
-          hint: 'Oluşturmak istediğiniz videoyu detaylıca anlatın...',
+          hint: AppLocalizations.of(context).createVideoPromptHint,
           minLines: 5,
         ),
       ],
@@ -431,15 +432,16 @@ class _NewCreateVideoViewState
 
   // ─── Settings (Accordion) ───
 
-  Widget _buildSettingsSection(NewCreateVideoViewModel viewModel) {
+  Widget _buildSettingsSection(BuildContext context, NewCreateVideoViewModel viewModel) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       children: [
-        // 0: En Boy Oranı
+        // 0: Aspect Ratio
         _buildAccordion(
           viewModel: viewModel,
           index: 0,
           icon: Icons.aspect_ratio_rounded,
-          title: 'En Boy Oranı',
+          title: l10n.createVideoSettingAspectRatio,
           value: viewModel.selectedAspectRatio,
           child: Row(
             children: List.generate(
@@ -456,12 +458,12 @@ class _NewCreateVideoViewState
 
         const SizedBox(height: 8),
 
-        // 1: Kalite
+        // 1: Quality
         _buildAccordion(
           viewModel: viewModel,
           index: 1,
           icon: Icons.high_quality_rounded,
-          title: 'Kalite',
+          title: l10n.createVideoSettingQuality,
           value: viewModel.selectedQuality,
           child: Row(
             children: List.generate(
@@ -478,19 +480,20 @@ class _NewCreateVideoViewState
 
         const SizedBox(height: 8),
 
-        // 2: Süre
+        // 2: Duration
         _buildAccordion(
           viewModel: viewModel,
           index: 2,
           icon: Icons.timer_rounded,
-          title: 'Süre',
-          value: '${viewModel.selectedDuration.replaceAll('s', '')} Saniye',
+          title: l10n.createVideoSettingDuration,
+          value: l10n.createVideoDurationSeconds(
+              viewModel.selectedDuration.replaceAll('s', '')),
           child: Row(
             children: List.generate(
               viewModel.durations.length,
               (i) => _buildChip(
-                label:
-                    '${viewModel.durations[i].replaceAll('s', '')} Saniye',
+                label: l10n.createVideoDurationSeconds(
+                    viewModel.durations[i].replaceAll('s', '')),
                 isSelected: viewModel.selectedDurationIndex == i,
                 onTap: () => viewModel.selectDuration(i),
                 isLast: i == viewModel.durations.length - 1,
@@ -638,7 +641,7 @@ class _NewCreateVideoViewState
 
   // ─── Token Summary ───
 
-  Widget _buildTokenSummary(NewCreateVideoViewModel viewModel) {
+  Widget _buildTokenSummary(BuildContext context, NewCreateVideoViewModel viewModel) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
@@ -670,7 +673,7 @@ class _NewCreateVideoViewState
           Row(
             children: [
               Text(
-                '${viewModel.totalTokenCost} token',
+                AppLocalizations.of(context).createVideoTokenCount(viewModel.totalTokenCost),
                 style: const TextStyle(
                   color: AppColors.tokenYellow,
                   fontSize: 14,
@@ -707,7 +710,7 @@ class _NewCreateVideoViewState
 
   // ─── Generate Button ───
 
-  Widget _buildGenerateButton(NewCreateVideoViewModel viewModel) {
+  Widget _buildGenerateButton(BuildContext context, NewCreateVideoViewModel viewModel) {
     final canTap = viewModel.canGenerate;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
@@ -740,7 +743,7 @@ class _NewCreateVideoViewState
               ),
               const SizedBox(width: 8),
               Text(
-                'Oluştur',
+                AppLocalizations.of(context).createVideoGenerateButton,
                 style: TextStyle(
                   color: canTap ? Colors.white : Colors.white30,
                   fontSize: 17,

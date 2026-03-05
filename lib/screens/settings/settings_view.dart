@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/base/base_view.dart';
 import '../../core/constants/app_colors.dart';
+import '../../l10n/app_localizations.dart';
 import 'settings_viewmodel.dart';
 
 class SettingsView extends BaseView<SettingsViewModel> {
@@ -22,12 +23,12 @@ class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> 
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildHeader(),
-                _buildPremiumBanner(viewModel),
+                _buildHeader(context),
+                _buildPremiumBanner(context, viewModel),
                 const SizedBox(height: 24),
-                _buildSettingsSection(viewModel),
+                _buildSettingsSection(context, viewModel),
                 const SizedBox(height: 24),
-                _buildLegalSection(viewModel),
+                _buildLegalSection(context, viewModel),
                 const SizedBox(height: 100),
               ],
             ),
@@ -37,12 +38,13 @@ class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> 
     );
   }
 
-  Widget _buildHeader() {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+  Widget _buildHeader(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       child: Text(
-        'Ayarlar',
-        style: TextStyle(
+        l10n.settingsTitle,
+        style: const TextStyle(
           fontSize: 22,
           fontWeight: FontWeight.bold,
           color: Colors.white,
@@ -51,7 +53,8 @@ class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> 
     );
   }
 
-  Widget _buildPremiumBanner(SettingsViewModel viewModel) {
+  Widget _buildPremiumBanner(BuildContext context, SettingsViewModel viewModel) {
+    final l10n = AppLocalizations.of(context);
     return GestureDetector(
       onTap: viewModel.openPaywall,
       child: Container(
@@ -84,22 +87,22 @@ class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> 
               ),
             ),
             const SizedBox(width: 14),
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Premium\'a Yükselt',
-                    style: TextStyle(
+                    l10n.settingsUpgradeToPremium,
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  SizedBox(height: 2),
+                  const SizedBox(height: 2),
                   Text(
-                    'Tüm özelliklere sınırsız erişim',
-                    style: TextStyle(
+                    l10n.settingsUpgradeSubtitle,
+                    style: const TextStyle(
                       color: Colors.white70,
                       fontSize: 12,
                     ),
@@ -118,17 +121,18 @@ class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> 
     );
   }
 
-  Widget _buildSettingsSection(SettingsViewModel viewModel) {
+  Widget _buildSettingsSection(BuildContext context, SettingsViewModel viewModel) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.only(bottom: 12),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
             child: Text(
-              'Genel',
-              style: TextStyle(
+              l10n.settingsSectionGeneral,
+              style: const TextStyle(
                 color: AppColors.greyLight,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
@@ -137,22 +141,31 @@ class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> 
           ),
           _buildSettingItem(
             icon: Icons.restore,
-            title: 'Satın Alımları Geri Yükle',
-            onTap: viewModel.restorePurchases,
+            title: l10n.settingsRestorePurchases,
+            onTap: () async {
+              final success = await viewModel.restorePurchases();
+              if (!context.mounted) return;
+              final message = success
+                  ? AppLocalizations.of(context).paywallRestoreSuccess
+                  : AppLocalizations.of(context).paywallRestoreNotFound;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(message)),
+              );
+            },
           ),
           _buildSettingItem(
             icon: Icons.star_rate_rounded,
-            title: 'Uygulamayı Değerlendir',
+            title: l10n.settingsRateApp,
             onTap: viewModel.rateApp,
           ),
           _buildSettingItem(
             icon: Icons.share_rounded,
-            title: 'Uygulamayı Paylaş',
+            title: l10n.settingsShareApp,
             onTap: viewModel.shareApp,
           ),
           _buildSettingItem(
             icon: Icons.help_outline_rounded,
-            title: 'Destek',
+            title: l10n.settingsSupport,
             onTap: viewModel.openSupport,
           ),
         ],
@@ -160,17 +173,18 @@ class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> 
     );
   }
 
-  Widget _buildLegalSection(SettingsViewModel viewModel) {
+  Widget _buildLegalSection(BuildContext context, SettingsViewModel viewModel) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.only(bottom: 12),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
             child: Text(
-              'Yasal',
-              style: TextStyle(
+              l10n.settingsSectionLegal,
+              style: const TextStyle(
                 color: AppColors.greyLight,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
@@ -179,12 +193,12 @@ class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> 
           ),
           _buildSettingItem(
             icon: Icons.privacy_tip_outlined,
-            title: 'Gizlilik Politikası',
+            title: l10n.settingsPrivacyPolicy,
             onTap: viewModel.openPrivacyPolicy,
           ),
           _buildSettingItem(
             icon: Icons.description_outlined,
-            title: 'Kullanım Koşulları',
+            title: l10n.settingsTermsOfUse,
             onTap: viewModel.openTermsOfService,
           ),
         ],

@@ -70,7 +70,7 @@ class VideoDetailViewModel extends BaseViewModel {
       notifyListeners();
     } catch (e) {
       debugPrint('Video init error: $e');
-      setError('Video yüklenemedi');
+      setError('errorVideoLoadFailed');
     }
   }
 

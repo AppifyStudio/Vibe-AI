@@ -4,6 +4,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/helpers/navigation_helper.dart';
 import '../../core/models/category.dart';
 import '../../core/models/video_template.dart';
+import '../../l10n/app_localizations.dart';
 import '../video_detail/video_detail_view.dart';
 
 class CategoryDetailView extends StatelessWidget {
@@ -63,7 +64,7 @@ class CategoryDetailView extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      '${category.templates.length} şablon',
+                      AppLocalizations.of(context).categoryDetailTemplateCount(category.templates.length),
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.6),
                         fontSize: 12,
@@ -160,9 +161,9 @@ class CategoryDetailView extends StatelessWidget {
                     ),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Text(
-                    'YENİ',
-                    style: TextStyle(
+                  child: Text(
+                    AppLocalizations.of(context).homeNewBadge,
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 9,
                       fontWeight: FontWeight.w800,

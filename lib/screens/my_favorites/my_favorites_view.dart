@@ -4,6 +4,7 @@ import '../../core/base/base_view.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/helpers/navigation_helper.dart';
 import '../../core/models/video_template.dart';
+import '../../l10n/app_localizations.dart';
 import '../video_detail/video_detail_view.dart';
 import 'my_favorites_viewmodel.dart';
 
@@ -48,11 +49,11 @@ class _MyFavoritesViewState
   }
 
   Widget _buildHeader() {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       child: Text(
-        'Favoriler',
-        style: TextStyle(
+        AppLocalizations.of(context).favoritesTitle,
+        style: const TextStyle(
           fontSize: 22,
           fontWeight: FontWeight.bold,
           color: Colors.white,
@@ -72,9 +73,9 @@ class _MyFavoritesViewState
             color: Colors.white.withValues(alpha: 0.3),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'Henüz favori yok',
-            style: TextStyle(
+          Text(
+            AppLocalizations.of(context).favoritesEmptyTitle,
+            style: const TextStyle(
               color: Colors.white,
               fontSize: 18,
               fontWeight: FontWeight.w600,
@@ -82,7 +83,7 @@ class _MyFavoritesViewState
           ),
           const SizedBox(height: 8),
           Text(
-            'Şablonları kaydetmek için yer imi ikonuna dokun',
+            AppLocalizations.of(context).favoritesEmptySubtitle,
             style: TextStyle(
               color: AppColors.grey.withValues(alpha: 0.7),
               fontSize: 14,

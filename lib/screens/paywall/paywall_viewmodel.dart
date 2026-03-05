@@ -24,14 +24,14 @@ class PaywallViewModel extends BaseViewModel {
     SubscriptionPlan(
       title: 'Weekly',
       subtitle: 'Auto-renewable',
-      price: '₺249,99',
+      price: '\$4.99',
       tokens: 1350,
       isBestOffer: false,
     ),
     SubscriptionPlan(
       title: 'Yearly',
       subtitle: 'Save 90%  •  Auto-renewable',
-      price: '₺1.299,99',
+      price: '\$29.99',
       tokens: 10500,
       isBestOffer: true,
     ),
@@ -106,7 +106,7 @@ class PaywallViewModel extends BaseViewModel {
     return false;
   }
 
-  Future<String> restorePurchases() async {
+  Future<bool> restorePurchases() async {
     _isPurchasing = true;
     notifyListeners();
 
@@ -114,13 +114,11 @@ class PaywallViewModel extends BaseViewModel {
       final result = await _rc.restorePurchases();
       _isPurchasing = false;
       notifyListeners();
-      return result.message ?? (result.success
-          ? 'Restore completed'
-          : 'No active subscription found');
+      return result.success;
     } catch (e) {
       _isPurchasing = false;
       notifyListeners();
-      return 'Restore failed';
+      return false;
     }
   }
 

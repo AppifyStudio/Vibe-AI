@@ -2,7 +2,9 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/helpers/error_resolver.dart';
 import '../../core/helpers/navigation_helper.dart';
+import '../../l10n/app_localizations.dart';
 import '../main_tab/main_tab_view.dart';
 import 'token_shop_viewmodel.dart';
 
@@ -188,19 +190,19 @@ class _TokenShopViewState extends State<TokenShopView>
                         children: [
                           // Title
                           RichText(
-                            text: const TextSpan(
+                            text: TextSpan(
                               children: [
                                 TextSpan(
-                                  text: 'Extra ',
-                                  style: TextStyle(
+                                  text: AppLocalizations.of(context).tokenShopTitle,
+                                  style: const TextStyle(
                                     fontSize: 30,
                                     fontWeight: FontWeight.w400,
                                     color: Colors.white,
                                   ),
                                 ),
                                 TextSpan(
-                                  text: 'Tokens',
-                                  style: TextStyle(
+                                  text: AppLocalizations.of(context).tokenShopTitleHighlight,
+                                  style: const TextStyle(
                                     fontSize: 30,
                                     fontWeight: FontWeight.bold,
                                     color: AppColors.tokenYellow,
@@ -211,7 +213,7 @@ class _TokenShopViewState extends State<TokenShopView>
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Create More Videos',
+                            AppLocalizations.of(context).tokenShopSubtitle,
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w500,
@@ -240,7 +242,7 @@ class _TokenShopViewState extends State<TokenShopView>
                                     color: AppColors.tokenYellow, size: 16),
                                 const SizedBox(width: 6),
                                 Text(
-                                  'Balance: ${_vm.tokenCount} tokens',
+                                  AppLocalizations.of(context).tokenShopBalance(_vm.tokenCount),
                                   style: const TextStyle(
                                     color: AppColors.tokenYellow,
                                     fontSize: 13,
@@ -274,14 +276,15 @@ class _TokenShopViewState extends State<TokenShopView>
                                         _vm.packages[_selectedPackageIndex]);
                                     if (!context.mounted) return;
                                     if (success) {
+                                      final l10n = AppLocalizations.of(context);
                                       showCupertinoDialog(
                                         context: context,
                                         builder: (ctx) => CupertinoAlertDialog(
-                                          title: const Text('Success'),
-                                          content: const Text('Tokens added to your account!'),
+                                          title: Text(l10n.tokenShopSuccessTitle),
+                                          content: Text(l10n.tokenShopSuccessBody),
                                           actions: [
                                             CupertinoDialogAction(
-                                              child: const Text('OK'),
+                                              child: Text(l10n.commonOk),
                                               onPressed: () {
                                                 Navigator.of(ctx).pop();
                                                 if (Navigator.of(context).canPop()) {
@@ -293,14 +296,15 @@ class _TokenShopViewState extends State<TokenShopView>
                                         ),
                                       );
                                     } else if (_vm.errorMessage != null) {
+                                      final l10n = AppLocalizations.of(context);
                                       showCupertinoDialog(
                                         context: context,
                                         builder: (ctx) => CupertinoAlertDialog(
-                                          title: const Text('Purchase Failed'),
-                                          content: Text(_vm.errorMessage!),
+                                          title: Text(l10n.tokenShopPurchaseFailedTitle),
+                                          content: Text(l10n.resolveError(_vm.errorMessage)),
                                           actions: [
                                             CupertinoDialogAction(
-                                              child: const Text('OK'),
+                                              child: Text(l10n.commonOk),
                                               onPressed: () {
                                                 _vm.clearError();
                                                 Navigator.of(ctx).pop();
@@ -354,7 +358,7 @@ class _TokenShopViewState extends State<TokenShopView>
                                   ),
                                   child: Center(
                                     child: Text(
-                                      'Buy Now  •  ${_vm.packages[_selectedPackageIndex].price}',
+                                      AppLocalizations.of(context).tokenShopBuyButton(_vm.packages[_selectedPackageIndex].price),
                                       style: const TextStyle(
                                         color: Colors.white,
                                         fontSize: 17,
@@ -372,7 +376,7 @@ class _TokenShopViewState extends State<TokenShopView>
 
                           // Info text
                           Text(
-                            'One-time payment',
+                            AppLocalizations.of(context).tokenShopOneTimePayment,
                             style: TextStyle(
                               color: Colors.white.withValues(alpha: 0.4),
                               fontSize: 12,
@@ -478,7 +482,7 @@ class _TokenShopViewState extends State<TokenShopView>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${pkg.tokens} Token',
+                          AppLocalizations.of(context).tokenShopTokenCount(pkg.tokens),
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 15,
@@ -515,15 +519,15 @@ class _TokenShopViewState extends State<TokenShopView>
                   ),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.local_fire_department_rounded,
+                    const Icon(Icons.local_fire_department_rounded,
                         color: Colors.white, size: 12),
-                    SizedBox(width: 4),
+                    const SizedBox(width: 4),
                     Text(
-                      'Popular',
-                      style: TextStyle(
+                      AppLocalizations.of(context).tokenShopPopularBadge,
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 11,
                         fontWeight: FontWeight.w600,

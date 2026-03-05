@@ -6,8 +6,10 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:video_player/video_player.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/helpers/error_resolver.dart';
 import '../../core/helpers/navigation_helper.dart';
 import '../../core/models/video_template.dart';
+import '../../l10n/app_localizations.dart';
 import 'generate_video_viewmodel.dart';
 
 class GenerateVideoView extends StatefulWidget {
@@ -102,15 +104,16 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
           if (vm.errorMessage != null) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (mounted) {
+                final l10n = AppLocalizations.of(context);
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text(vm.errorMessage!),
+                    content: Text(l10n.resolveError(vm.errorMessage)),
                     backgroundColor: const Color(0xFFEF4444),
                     behavior: SnackBarBehavior.floating,
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12)),
                     action: SnackBarAction(
-                      label: 'Tamam',
+                      label: l10n.commonOk,
                       textColor: Colors.white,
                       onPressed: () {},
                     ),
@@ -153,19 +156,20 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
   }
 
   Widget _buildHeader(GenerateVideoViewModel vm) {
+    final l10n = AppLocalizations.of(context);
     String title;
     switch (vm.currentStep) {
       case GenerateStep.pickPhoto:
-        title = 'Fotoğraf Seç';
+        title = l10n.generateStepPickPhoto;
         break;
       case GenerateStep.configure:
-        title = vm.template?.title ?? 'Video Ayarları';
+        title = vm.template?.title ?? l10n.generateStepConfigure;
         break;
       case GenerateStep.generating:
-        title = 'Oluşturuluyor';
+        title = l10n.generateStepGenerating;
         break;
       case GenerateStep.result:
-        title = 'Sonuç';
+        title = l10n.generateStepResult;
         break;
     }
 
@@ -190,7 +194,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
               ),
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
-            ),
+            ), // title is already from l10n
           ),
           const SizedBox(width: 48),
         ],
@@ -258,7 +262,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Şablon seçildi',
+                          AppLocalizations.of(context).generateTemplateSelected,
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.5),
                             fontSize: 13,
@@ -323,9 +327,9 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                   ),
                 ),
                 const SizedBox(height: 20),
-                const Text(
-                  'Fotoğrafını Yükle',
-                  style: TextStyle(
+                Text(
+                  AppLocalizations.of(context).generateUploadTitle,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
@@ -333,7 +337,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'AI video oluşturmak için bir fotoğraf seç',
+                  AppLocalizations.of(context).generateUploadSubtitle,
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.5),
                     fontSize: 14,
@@ -351,7 +355,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
               Expanded(
                 child: _buildPickButton(
                   icon: Icons.photo_library_rounded,
-                  label: 'Galeri',
+                  label: AppLocalizations.of(context).generateSourceGallery,
                   onTap: vm.pickFromGallery,
                 ),
               ),
@@ -359,7 +363,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
               Expanded(
                 child: _buildPickButton(
                   icon: Icons.camera_alt_rounded,
-                  label: 'Kamera',
+                  label: AppLocalizations.of(context).generateSourceCamera,
                   onTap: vm.pickFromCamera,
                 ),
               ),
@@ -443,15 +447,15 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                         color: Colors.black.withValues(alpha: 0.6),
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.swap_horiz_rounded,
+                          const Icon(Icons.swap_horiz_rounded,
                               color: Colors.white, size: 18),
-                          SizedBox(width: 4),
+                          const SizedBox(width: 4),
                           Text(
-                            'Değiştir',
-                            style: TextStyle(
+                            AppLocalizations.of(context).generateChangePhoto,
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 13,
                               fontWeight: FontWeight.w500,
@@ -483,7 +487,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                             color: AppColors.tokenYellow, size: 14),
                         const SizedBox(width: 4),
                         Text(
-                          '${vm.totalTokenCost} token',
+                          AppLocalizations.of(context).generateTokenCount(vm.totalTokenCost),
                           style: const TextStyle(
                             color: AppColors.tokenYellow,
                             fontSize: 12,
@@ -510,7 +514,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                     vm: vm,
                     index: 0,
                     icon: Icons.high_quality_rounded,
-                    title: 'Kalite',
+                    title: AppLocalizations.of(context).generateSettingQuality,
                     value: vm.selectedQuality,
                     child: Row(
                       children: List.generate(
@@ -532,13 +536,13 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                     vm: vm,
                     index: 1,
                     icon: Icons.timer_rounded,
-                    title: 'Süre',
-                    value: '${vm.selectedDuration.replaceAll('s', '')} Saniye',
+                    title: AppLocalizations.of(context).generateSettingDuration,
+                    value: AppLocalizations.of(context).generateDurationSeconds(vm.selectedDuration.replaceAll('s', '')),
                     child: Row(
                       children: List.generate(
                         vm.durations.length,
                         (i) => _buildChip(
-                          label: '${vm.durations[i].replaceAll('s', '')} Saniye',
+                          label: AppLocalizations.of(context).generateDurationSeconds(vm.durations[i].replaceAll('s', '')),
                           isSelected: vm.selectedDurationIndex == i,
                           onTap: () => vm.selectDuration(i),
                           isLast: i == vm.durations.length - 1,
@@ -554,7 +558,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                     vm: vm,
                     index: 2,
                     icon: Icons.aspect_ratio_rounded,
-                    title: 'En Boy Oranı',
+                    title: AppLocalizations.of(context).generateSettingAspectRatio,
                     value: vm.aspectRatios[vm.selectedAspectRatioIndex].name,
                     child: Row(
                       children: List.generate(
@@ -617,15 +621,15 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                       ),
                     ],
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.auto_awesome,
+                      const Icon(Icons.auto_awesome,
                           color: Colors.white, size: 20),
-                      SizedBox(width: 8),
+                      const SizedBox(width: 8),
                       Text(
-                        'Oluştur',
-                        style: TextStyle(
+                        AppLocalizations.of(context).generateCreateButton,
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
@@ -812,7 +816,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
             ],
           ),
           Text(
-            '${vm.totalTokenCost} token',
+            AppLocalizations.of(context).generateTokenCount(vm.totalTokenCost),
             style: const TextStyle(
               color: AppColors.tokenYellow,
               fontSize: 14,
@@ -908,9 +912,9 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
           const SizedBox(height: 36),
 
           // Title
-          const Text(
-            'AI Videon Oluşturuluyor',
-            style: TextStyle(
+          Text(
+            AppLocalizations.of(context).generateProcessingTitle,
+            style: const TextStyle(
               color: Colors.white,
               fontSize: 24,
               fontWeight: FontWeight.w700,
@@ -920,8 +924,8 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
           const SizedBox(height: 10),
           Text(
             vm.template != null
-                ? 'Yapay zeka fotoğrafını analiz ediyor ve\n${vm.template!.title} efektini uyguluyor'
-                : 'Yapay zeka fotoğrafını analiz ediyor ve\nvideo oluşturuyor',
+                ? AppLocalizations.of(context).generateProcessingTemplate(vm.template!.title)
+                : AppLocalizations.of(context).generateProcessingFree,
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.5),
               fontSize: 14,
@@ -950,7 +954,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      _getStepText(vm.generationProgress),
+                      _getStepText(vm.generationProgress, context),
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.7),
                         fontSize: 13,
@@ -958,7 +962,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                       ),
                     ),
                     Text(
-                      '%${(vm.generationProgress * 100).toInt()}',
+                      AppLocalizations.of(context).progressPercent((vm.generationProgress * 100).toInt()),
                       style: const TextStyle(
                         color: Color(0xFF8B5CF6),
                         fontSize: 15,
@@ -1021,7 +1025,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
           const SizedBox(height: 20),
 
           // Step indicators
-          _buildStepIndicators(vm.generationProgress),
+          _buildStepIndicators(vm.generationProgress, context),
 
           const Spacer(flex: 3),
 
@@ -1038,7 +1042,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                 Icon(Icons.schedule_rounded, color: Colors.white.withValues(alpha: 0.4), size: 16),
                 const SizedBox(width: 6),
                 Text(
-                  _getEstimatedTime(vm.generationProgress),
+                  _getEstimatedTime(vm.generationProgress, context),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.4),
                     fontSize: 13,
@@ -1071,7 +1075,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                   Icon(Icons.home_rounded, color: Colors.white.withValues(alpha: 0.6), size: 18),
                   const SizedBox(width: 8),
                   Text(
-                    'Go to Home',
+                    AppLocalizations.of(context).generateGoHome,
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.6),
                       fontSize: 14,
@@ -1089,28 +1093,31 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
     );
   }
 
-  String _getStepText(double progress) {
-    if (progress < 0.2) return 'Fotoğraf analiz ediliyor...';
-    if (progress < 0.45) return 'AI modeli uygulanıyor...';
-    if (progress < 0.7) return 'Video kareleri oluşturuluyor...';
-    if (progress < 0.9) return 'Video birleştiriliyor...';
-    return 'Son rötuşlar yapılıyor...';
+  String _getStepText(double progress, BuildContext ctx) {
+    final l10n = AppLocalizations.of(ctx);
+    if (progress < 0.2) return l10n.generateProgressAnalyzing;
+    if (progress < 0.45) return l10n.generateProgressApplyingModel;
+    if (progress < 0.7) return l10n.generateProgressRenderingFrames;
+    if (progress < 0.9) return l10n.generateProgressMerging;
+    return l10n.generateProgressFinalTouches;
   }
 
-  String _getEstimatedTime(double progress) {
-    if (progress >= 0.95) return 'Tamamlanıyor...';
-    if (progress < 0.1) return 'Tahmini 2-5 dakika';
-    if (progress < 0.5) return 'Tahmini 1-3 dakika kaldı';
-    if (progress < 0.8) return 'Tahmini 1 dakikadan az';
-    return 'Neredeyse bitti...';
+  String _getEstimatedTime(double progress, BuildContext ctx) {
+    final l10n = AppLocalizations.of(ctx);
+    if (progress >= 0.95) return l10n.generateEtaCompleting;
+    if (progress < 0.1) return l10n.generateEta25;
+    if (progress < 0.5) return l10n.generateEta13;
+    if (progress < 0.8) return l10n.generateEta1;
+    return l10n.generateEtaAlmostDone;
   }
 
-  Widget _buildStepIndicators(double progress) {
+  Widget _buildStepIndicators(double progress, BuildContext ctx) {
+    final l10n = AppLocalizations.of(ctx);
     final steps = [
-      _StepData('Analiz', Icons.search_rounded, progress >= 0.2),
-      _StepData('AI Model', Icons.psychology_rounded, progress >= 0.45),
-      _StepData('Render', Icons.movie_creation_rounded, progress >= 0.7),
-      _StepData('Bitir', Icons.check_circle_rounded, progress >= 0.95),
+      _StepData(l10n.generateStepLabelAnalyze, Icons.search_rounded, progress >= 0.2),
+      _StepData(l10n.generateStepLabelAiModel, Icons.psychology_rounded, progress >= 0.45),
+      _StepData(l10n.generateStepLabelRender, Icons.movie_creation_rounded, progress >= 0.7),
+      _StepData(l10n.generateStepLabelFinish, Icons.check_circle_rounded, progress >= 0.95),
     ];
 
     return Row(
@@ -1331,9 +1338,9 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                 const SizedBox(height: 14),
 
                 // Title
-                const Text(
-                  'Videon Hazır!',
-                  style: TextStyle(
+                Text(
+                  AppLocalizations.of(context).generateResultTitle,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 26,
                     fontWeight: FontWeight.w800,
@@ -1343,8 +1350,8 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                 const SizedBox(height: 6),
                 Text(
                   vm.template != null
-                      ? '${vm.template!.title} efekti başarıyla uygulandı'
-                      : 'Video başarıyla oluşturuldu',
+                      ? AppLocalizations.of(context).generateResultSubtitleTemplate(vm.template!.title)
+                      : AppLocalizations.of(context).generateResultSubtitleFree,
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.6),
                     fontSize: 14,
@@ -1376,7 +1383,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                             builder: (btnContext) {
                               return _buildActionIcon(
                                 icon: Icons.ios_share_rounded,
-                                label: 'Paylaş',
+                                label: AppLocalizations.of(context).generateActionShare,
                                 onTap: () async {
                                   if (vm.cachedVideoFile == null) return;
                                   final box = btnContext.findRenderObject() as RenderBox?;
@@ -1404,7 +1411,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                             icon: vm.isFavorite
                                 ? Icons.favorite_rounded
                                 : Icons.favorite_border_rounded,
-                            label: 'Favori',
+                            label: AppLocalizations.of(context).generateActionFavorite,
                             iconColor: vm.isFavorite
                                 ? const Color(0xFFEF4444)
                                 : Colors.white,
@@ -1421,7 +1428,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                             icon: vm.isSaving
                                 ? Icons.hourglass_top_rounded
                                 : Icons.download_rounded,
-                            label: vm.isSaving ? 'Kaydediliyor' : 'Kaydet',
+                            label: vm.isSaving ? AppLocalizations.of(context).generateActionSaving : AppLocalizations.of(context).generateActionSave,
                             onTap: vm.isSaving
                                 ? () {}
                                 : () async {
@@ -1483,7 +1490,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  success ? 'Kaydedildi!' : 'Kaydedilemedi',
+                  success ? AppLocalizations.of(context).generateSavedTitle : AppLocalizations.of(context).generateSaveFailedTitle,
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 20,
@@ -1493,8 +1500,8 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                 const SizedBox(height: 8),
                 Text(
                   success
-                      ? 'Video galeriye başarıyla kaydedildi'
-                      : 'Bir hata oluştu, tekrar deneyin',
+                      ? AppLocalizations.of(context).generateSavedBody
+                      : AppLocalizations.of(context).generateSaveFailedBody,
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.6),
                     fontSize: 14,
@@ -1517,10 +1524,10 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                         ),
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Center(
+                      child: Center(
                         child: Text(
-                          'Fotoğraflar\'ı Aç',
-                          style: TextStyle(
+                          AppLocalizations.of(context).generateOpenPhotos,
+                          style: const TextStyle(
                             color: Colors.white,
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -1547,7 +1554,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                     ),
                     child: Center(
                       child: Text(
-                        'Tamam',
+                        AppLocalizations.of(context).commonOk,
                         style: TextStyle(
                           color: success ? Colors.white70 : Colors.white,
                           fontSize: 16,

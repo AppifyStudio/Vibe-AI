@@ -255,7 +255,7 @@ class GenerateVideoViewModel extends BaseViewModel {
       notifyListeners();
       _initResultVideo();
     } else {
-      setError(result.error ?? 'Video oluşturulamadı');
+      setError(result.error ?? 'errorVideoCreationFailed');
       _currentStep = GenerateStep.configure;
       notifyListeners();
     }

@@ -4,9 +4,11 @@ import 'package:video_player/video_player.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 import '../../core/base/base_view.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/helpers/error_resolver.dart';
 import '../../core/helpers/navigation_helper.dart';
 import '../../core/models/category.dart';
 import '../../core/models/video_template.dart';
+import '../../l10n/app_localizations.dart';
 import '../paywall/paywall_view.dart';
 import '../token_shop/token_shop_view.dart';
 import '../video_detail/video_detail_view.dart';
@@ -99,7 +101,7 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
             ),
             const SizedBox(height: 12),
             Text(
-              viewModel.errorMessage!,
+              AppLocalizations.of(context).resolveError(viewModel.errorMessage),
               style: TextStyle(
                 color: Colors.white.withValues(alpha: 0.5),
                 fontSize: 14,
@@ -118,8 +120,8 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
                   ),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Text(
-                  'Tekrar Dene',
+                child: Text(
+                  AppLocalizations.of(context).commonRetry,
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 14,
@@ -253,7 +255,7 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
           if (index == 0) {
             final isSelected = viewModel.selectedCategoryId == null;
             return _buildCategoryPill(
-              name: 'Tümü',
+              name: AppLocalizations.of(context).homeAllCategory,
               isSelected: isSelected,
               onTap: () => viewModel.selectCategoryAndScroll(null),
             );
@@ -345,7 +347,7 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
                 child: Row(
                   children: [
                     Text(
-                      'Tümünü Gör',
+                      AppLocalizations.of(context).homeSeeAll,
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.5),
                         fontSize: 12,
@@ -490,9 +492,9 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
                         ),
                         borderRadius: BorderRadius.circular(6),
                       ),
-                      child: const Text(
-                        'YENİ',
-                        style: TextStyle(
+                      child: Text(
+                        AppLocalizations.of(context).homeNewBadge,
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 7,
                           fontWeight: FontWeight.w800,

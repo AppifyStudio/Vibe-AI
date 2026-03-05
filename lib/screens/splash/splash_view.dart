@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/base/base_view.dart';
+import '../../l10n/app_localizations.dart';
 import 'splash_viewmodel.dart';
 
 class SplashView extends BaseView<SplashViewModel> {
@@ -89,7 +90,7 @@ class _SplashViewState extends BaseViewState<SplashViewModel, SplashView>
                         const SizedBox(height: 12),
                         // Subtitle
                         Text(
-                          'Photo to Video Maker',
+                          AppLocalizations.of(context).splashSubtitle,
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w400,

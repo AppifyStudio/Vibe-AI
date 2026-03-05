@@ -68,7 +68,7 @@ class ApiService {
         // 429 → Rate limit
         if (error.response?.statusCode == 429) {
           error.response?.data = {
-            'error': 'Çok fazla istek gönderdiniz, lütfen biraz bekleyin'
+            'error': 'errorTooManyRequests'
           };
         }
 
@@ -219,21 +219,21 @@ class ApiService {
         case DioExceptionType.connectionTimeout:
         case DioExceptionType.sendTimeout:
         case DioExceptionType.receiveTimeout:
-          return 'Bağlantı zaman aşımına uğradı';
+          return 'errorConnectionTimeout';
         case DioExceptionType.connectionError:
-          return 'İnternet bağlantısı yok';
+          return 'errorNoInternet';
         case DioExceptionType.cancel:
-          return 'İstek iptal edildi';
+          return 'errorRequestCancelled';
         case DioExceptionType.badResponse:
           if (error.response?.statusCode == 429) {
-            return 'Çok fazla istek gönderdiniz, lütfen biraz bekleyin';
+            return 'errorTooManyRequests';
           }
-          return 'Bir hata oluştu';
+          return 'errorGeneric';
         default:
-          return 'Bir hata oluştu';
+          return 'errorGeneric';
       }
     }
-    return 'Beklenmeyen bir hata oluştu';
+    return 'errorUnexpected';
   }
 }
 

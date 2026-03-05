@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../core/base/base_view.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/helpers/error_resolver.dart';
 import '../../core/models/generated_video.dart';
+import '../../l10n/app_localizations.dart';
 import 'history_viewmodel.dart';
 
 class HistoryView extends BaseView<HistoryViewModel> {
@@ -46,11 +48,11 @@ class _HistoryViewState extends BaseViewState<HistoryViewModel, HistoryView> {
   }
 
   Widget _buildHeader() {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       child: Text(
-        'Geçmiş',
-        style: TextStyle(
+        AppLocalizations.of(context).historyTitle,
+        style: const TextStyle(
           fontSize: 22,
           fontWeight: FontWeight.bold,
           color: Colors.white,
@@ -71,7 +73,7 @@ class _HistoryViewState extends BaseViewState<HistoryViewModel, HistoryView> {
           ),
           const SizedBox(height: 12),
           Text(
-            viewModel.errorMessage!,
+            AppLocalizations.of(context).resolveError(viewModel.errorMessage),
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.5),
               fontSize: 14,
@@ -89,8 +91,8 @@ class _HistoryViewState extends BaseViewState<HistoryViewModel, HistoryView> {
                 ),
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: const Text(
-                'Tekrar Dene',
+              child: Text(
+                AppLocalizations.of(context).commonRetry,
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 14,
@@ -115,9 +117,9 @@ class _HistoryViewState extends BaseViewState<HistoryViewModel, HistoryView> {
             color: Colors.white.withValues(alpha: 0.3),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'Henüz video yok',
-            style: TextStyle(
+          Text(
+            AppLocalizations.of(context).historyEmptyTitle,
+            style: const TextStyle(
               color: Colors.white,
               fontSize: 18,
               fontWeight: FontWeight.w600,
@@ -125,7 +127,7 @@ class _HistoryViewState extends BaseViewState<HistoryViewModel, HistoryView> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Oluşturduğun videolar burada görünecek',
+            AppLocalizations.of(context).historyEmptySubtitle,
             style: TextStyle(
               color: AppColors.grey.withValues(alpha: 0.7),
               fontSize: 14,
@@ -207,8 +209,8 @@ class _HistoryViewState extends BaseViewState<HistoryViewModel, HistoryView> {
                     color: const Color(0xFF10B981).withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: const Text(
-                    'Tamamlandı',
+                  child: Text(
+                    AppLocalizations.of(context).historyStatusCompleted,
                     style: TextStyle(
                       color: Color(0xFF10B981),
                       fontSize: 11,
@@ -238,18 +240,19 @@ class _HistoryViewState extends BaseViewState<HistoryViewModel, HistoryView> {
   }
 
   String _formatDate(DateTime date) {
+    final l10n = AppLocalizations.of(context);
     final now = DateTime.now();
     final difference = now.difference(date);
 
     if (difference.inDays == 0) {
       if (difference.inHours == 0) {
-        return '${difference.inMinutes} dk önce';
+        return l10n.historyTimeMinutesAgo(difference.inMinutes);
       }
-      return '${difference.inHours} saat önce';
+      return l10n.historyTimeHoursAgo(difference.inHours);
     } else if (difference.inDays == 1) {
-      return 'Dün';
+      return l10n.historyTimeYesterday;
     } else {
-      return '${difference.inDays} gün önce';
+      return l10n.historyTimeDaysAgo(difference.inDays);
     }
   }
 }

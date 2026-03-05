@@ -3,7 +3,6 @@ import 'package:video_player/video_player.dart';
 import '../../core/base/base_viewmodel.dart';
 import '../../core/helpers/get_storage_helper.dart';
 import '../../core/helpers/navigation_helper.dart';
-import '../main_tab/main_tab_view.dart';
 import '../paywall/paywall_view.dart';
 
 class OnboardViewModel extends BaseViewModel {
@@ -19,26 +18,22 @@ class OnboardViewModel extends BaseViewModel {
 
   final List<OnboardItem> onboardItems = [
     OnboardItem(
-      title: 'Viral Bebek Dansları',
-      description: 'Milyonlarca izlenen sevimli videolar oluştur',
+      slide: OnboardSlide.babyDance,
       videoAsset: 'assets/videos/baby_dance.mp4',
       gradientColors: [Color(0xFFFF6B9D), Color(0xFFFFA06B)],
     ),
     OnboardItem(
-      title: 'Anıları Canlandır',
-      description: 'Eski fotoğrafları gerçekçi videolara dönüştür',
+      slide: OnboardSlide.memories,
       videoAsset: 'assets/videos/old_photo_animate.mp4',
       gradientColors: [Color(0xFF667eea), Color(0xFF764ba2)],
     ),
     OnboardItem(
-      title: 'Minyatür Dünya',
-      description: 'Her şeyi LEGO gibi minik bir dünyaya çevir',
+      slide: OnboardSlide.miniature,
       videoAsset: 'assets/videos/lego_miniature.mp4',
       gradientColors: [Color(0xFF4facfe), Color(0xFF00f2fe)],
     ),
     OnboardItem(
-      title: 'Ghibli Dünyası',
-      description: 'Kendini anime karakterine dönüştür',
+      slide: OnboardSlide.ghibli,
       videoAsset: 'assets/videos/ghibli_christmas.mp4',
       gradientColors: [Color(0xFF43E97B), Color(0xFF38F9D7)],
     ),
@@ -134,15 +129,15 @@ class OnboardViewModel extends BaseViewModel {
   }
 }
 
+enum OnboardSlide { babyDance, memories, miniature, ghibli }
+
 class OnboardItem {
-  final String title;
-  final String description;
+  final OnboardSlide slide;
   final String? videoAsset;
   final List<Color> gradientColors;
 
   OnboardItem({
-    required this.title,
-    required this.description,
+    required this.slide,
     this.videoAsset,
     required this.gradientColors,
   });
