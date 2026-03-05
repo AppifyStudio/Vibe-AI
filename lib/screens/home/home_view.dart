@@ -189,9 +189,13 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
     return GestureDetector(
       onTap: () {
         if (viewModel.isPremium) {
-          TokenShopView.show(context);
+          TokenShopView.show(context)?.then((_) {
+            viewModel.refreshTokenCount();
+          });
         } else {
-          NavigationHelper.push(const PaywallView());
+          NavigationHelper.push(const PaywallView())?.then((_) {
+            viewModel.refreshTokenCount();
+          });
         }
       },
       child: Container(

@@ -10,8 +10,8 @@ class TokenShopView extends StatefulWidget {
   const TokenShopView({super.key});
 
   /// Full-screen push navigation
-  static void show(BuildContext context) {
-    NavigationHelper.push(const TokenShopView());
+  static Future<dynamic>? show(BuildContext context) {
+    return NavigationHelper.push(const TokenShopView());
   }
 
   @override

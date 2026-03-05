@@ -114,13 +114,12 @@ class RevenueCatService {
       final result = await Purchases.purchase(PurchaseParams.package(package));
       _syncPremiumStatus(result.customerInfo);
 
-      // Satın alma sonrası VC cache'i yenile (RC otomatik token ekliyor)
-      await Purchases.invalidateVirtualCurrenciesCache();
-      await getAvailableTokens();
-
       final isPremium = result.customerInfo.entitlements
               .all[_premiumEntitlementId]?.isActive ??
           false;
+
+      // RC'nin token eklemesi için kısa bekleme + bakiye yenile
+      await _refreshBalanceAfterPurchase();
 
       return RCPurchaseResult(success: true, isPremium: isPremium);
     } on PurchasesErrorCode catch (e) {
@@ -144,9 +143,8 @@ class RevenueCatService {
           await Purchases.purchase(PurchaseParams.storeProduct(product));
       _syncPremiumStatus(result.customerInfo);
 
-      // Satın alma sonrası VC cache'i yenile
-      await Purchases.invalidateVirtualCurrenciesCache();
-      await getAvailableTokens();
+      // RC'nin token eklemesi için kısa bekleme + bakiye yenile
+      await _refreshBalanceAfterPurchase();
 
       return RCPurchaseResult(success: true);
     } on PurchasesErrorCode catch (e) {
@@ -160,6 +158,23 @@ class RevenueCatService {
       return RCPurchaseResult(
           success: false, error: 'Beklenmeyen hata: $e');
     }
+  }
+
+  /// Satın alma sonrası RC'nin token eklemesini bekle ve bakiyeyi yenile
+  Future<void> _refreshBalanceAfterPurchase() async {
+    final oldBalance = _cachedTokenBalance;
+
+    for (int i = 0; i < 5; i++) {
+      await Future.delayed(Duration(seconds: i == 0 ? 1 : 2));
+      await Purchases.invalidateVirtualCurrenciesCache();
+      await getAvailableTokens();
+
+      if (_cachedTokenBalance > oldBalance) {
+        debugPrint('RevenueCat: Bakiye güncellendi (deneme ${i + 1})');
+        return;
+      }
+    }
+    debugPrint('RevenueCat: Bakiye güncellenmedi, eski=$oldBalance yeni=$_cachedTokenBalance');
   }
 
   // ─── Virtual Currencies (RC SDK) ───
