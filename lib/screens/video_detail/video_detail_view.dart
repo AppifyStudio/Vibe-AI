@@ -70,32 +70,11 @@ class _VideoDetailViewState extends State<VideoDetailView>
                   itemBuilder: (context, index) {
                     final template = vm.templates[index];
                     final isCurrentPage = index == vm.currentIndex;
-                    return GestureDetector(
-                      onTap: vm.togglePlayPause,
-                      child: _buildVideoPage(vm, template, isCurrentPage),
-                    );
+                    return _buildVideoPage(vm, template, isCurrentPage);
                   },
                 ),
                 // Gradient overlay
                 _buildGradientOverlay(),
-                // Play/pause indicator
-                if (vm.isVideoInitialized &&
-                    !(vm.videoController?.value.isPlaying ?? false))
-                  Center(
-                    child: Container(
-                      width: 72,
-                      height: 72,
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.4),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.play_arrow_rounded,
-                        color: Colors.white,
-                        size: 44,
-                      ),
-                    ),
-                  ),
                 // Top buttons + page indicator
                 _buildTopButtons(vm),
                 // Bottom content
@@ -260,36 +239,6 @@ class _VideoDetailViewState extends State<VideoDetailView>
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Template badge
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: AppColors.primary.withValues(alpha: 0.4),
-                    width: 1,
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.auto_awesome,
-                        color: AppColors.primary, size: 14),
-                    const SizedBox(width: 4),
-                    Text(
-                      AppLocalizations.of(context).videoDetailTemplateBadge,
-                      style: const TextStyle(
-                        color: AppColors.primary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
               // Title
               Text(
                 vm.currentTemplate.title,
