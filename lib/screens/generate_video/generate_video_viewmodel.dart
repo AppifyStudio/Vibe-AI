@@ -132,7 +132,8 @@ class GenerateVideoViewModel extends BaseViewModel {
   int get activePickerIndex => _activePickerIndex;
 
   Future<void> pickFromGallery([int index = 0]) async {
-    await Permission.photos.request();
+    final status = await Permission.photos.request();
+    if (!status.isGranted && !status.isLimited) return;
 
     final XFile? image = await _imagePicker.pickImage(
       source: ImageSource.gallery,
@@ -151,7 +152,8 @@ class GenerateVideoViewModel extends BaseViewModel {
   }
 
   Future<void> pickFromCamera([int index = 0]) async {
-    await Permission.camera.request();
+    final status = await Permission.camera.request();
+    if (!status.isGranted) return;
 
     final XFile? image = await _imagePicker.pickImage(
       source: ImageSource.camera,
@@ -261,8 +263,12 @@ class GenerateVideoViewModel extends BaseViewModel {
         _generatedVideoId = videoData['id']?.toString();
       }
 
-      // Başarılı — RC Virtual Currencies ile token düş
-      await _rc.spendTokens(tokenCost);
+      // Token düş — başarısız olsa bile video zaten üretildi
+      try {
+        await _rc.spendTokens(tokenCost);
+      } catch (e) {
+        debugPrint('Token düşme hatası (video üretildi): $e');
+      }
 
       _generationProgress = 1.0;
       _isGenerated = true;
@@ -387,9 +393,8 @@ class GenerateVideoViewModel extends BaseViewModel {
       case GenerateStep.generating:
         break;
       case GenerateStep.result:
-        // Sadece video player'ı dispose et
         _disposeVideoPlayer();
-        NavigationHelper.popUntil((route) => route.isFirst);
+        NavigationHelper.pop();
         break;
     }
   }

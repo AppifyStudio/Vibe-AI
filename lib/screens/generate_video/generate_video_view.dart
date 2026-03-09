@@ -107,14 +107,16 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
       value: viewModel,
       child: Consumer<GenerateVideoViewModel>(
         builder: (context, vm, child) {
-          // Hata durumunda SnackBar göster
+          // Hata durumunda SnackBar göster (sadece bir kez)
           if (vm.errorMessage != null) {
+            final errorMsg = vm.errorMessage;
+            vm.clearError();
             WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) {
+              if (mounted && errorMsg != null) {
                 final l10n = AppLocalizations.of(context);
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text(l10n.resolveError(vm.errorMessage)),
+                    content: Text(l10n.resolveError(errorMsg)),
                     backgroundColor: const Color(0xFFEF4444),
                     behavior: SnackBarBehavior.floating,
                     shape: RoundedRectangleBorder(
@@ -126,7 +128,6 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                     ),
                   ),
                 );
-                vm.clearError();
               }
             });
           }

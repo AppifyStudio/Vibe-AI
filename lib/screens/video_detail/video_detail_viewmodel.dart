@@ -78,6 +78,7 @@ class VideoDetailViewModel extends BaseViewModel {
 
   void onPageChanged(int index) {
     if (_currentIndex == index) return;
+    if (index < 0 || index >= templates.length) return;
     _currentIndex = index;
     _isVideoInitialized = false;
     notifyListeners();

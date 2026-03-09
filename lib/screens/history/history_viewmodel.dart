@@ -16,19 +16,22 @@ class HistoryViewModel extends BaseViewModel {
     setLoading(true);
     clearError();
 
-    final result = await _api.getMyVideos();
-    if (result.isSuccess && result.data != null) {
-      final videoList = (result.data!['videos'] as List? ?? [])
-          .map((e) => GeneratedVideo.fromJson(e as Map<String, dynamic>))
-          .toList();
-      _generatedVideos = videoList;
-    } else {
-      // Hata varsa ama video yoksa boş göster (henüz üretilmemiş olabilir)
-      if (result.error?.contains('User ID') == true) {
-        _generatedVideos = [];
+    try {
+      final result = await _api.getMyVideos();
+      if (result.isSuccess && result.data != null) {
+        final videoList = (result.data!['videos'] as List? ?? [])
+            .map((e) => GeneratedVideo.fromJson(e as Map<String, dynamic>))
+            .toList();
+        _generatedVideos = videoList;
       } else {
-        setError(result.error);
+        if (result.error?.contains('User ID') == true) {
+          _generatedVideos = [];
+        } else {
+          setError(result.error);
+        }
       }
+    } catch (e) {
+      setError('errorGeneric');
     }
 
     setLoading(false);

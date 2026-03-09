@@ -85,7 +85,9 @@ class NewCreateVideoViewModel extends BaseViewModel {
   // ─── Image Picking ───
 
   Future<void> pickFromGallery() async {
-    await Permission.photos.request();
+    final status = await Permission.photos.request();
+    if (!status.isGranted && !status.isLimited) return;
+
     final XFile? image = await _imagePicker.pickImage(
       source: ImageSource.gallery,
       maxWidth: 1920,
@@ -100,7 +102,9 @@ class NewCreateVideoViewModel extends BaseViewModel {
   }
 
   Future<void> pickFromCamera() async {
-    await Permission.camera.request();
+    final status = await Permission.camera.request();
+    if (!status.isGranted) return;
+
     final XFile? image = await _imagePicker.pickImage(
       source: ImageSource.camera,
       maxWidth: 1920,

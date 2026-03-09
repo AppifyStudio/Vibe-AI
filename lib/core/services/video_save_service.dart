@@ -32,8 +32,9 @@ class VideoSaveService extends ChangeNotifier {
     _cachedVideoFile = null;
     notifyListeners();
 
+    HttpClient? httpClient;
     try {
-      final httpClient = HttpClient();
+      httpClient = HttpClient();
       final request = await httpClient.getUrl(Uri.parse(videoUrl));
       final response = await request.close();
 
@@ -58,6 +59,8 @@ class VideoSaveService extends ChangeNotifier {
       debugPrint('VideoSaveService: İndirme hatası: $e');
       _isDownloading = false;
       notifyListeners();
+    } finally {
+      httpClient?.close();
     }
   }
 
