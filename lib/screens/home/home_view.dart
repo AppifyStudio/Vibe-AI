@@ -1,8 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:video_player/video_player.dart';
-import 'package:visibility_detector/visibility_detector.dart';
 import '../../core/base/base_view.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/helpers/error_resolver.dart';
@@ -462,7 +460,7 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: category.templates.length,
+            itemCount: category.templates.length.clamp(0, 6),
             itemBuilder: (context, index) {
               return _buildTemplateCard(
                 category.templates[index],
@@ -482,72 +480,33 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
 
   Widget _buildFeaturedSection(
       Category category, HomeViewModel viewModel, double screenWidth) {
-    final featuredWidth = (screenWidth - 48) / 2;
-    final featuredHeight = featuredWidth * 1.5;
+    final cardWidth = (screenWidth - 48) / 1.8;
+    final cardHeight = cardWidth * 1.5;
 
     return Column(
       key: viewModel.categoryKeys[category.id],
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionHeader(category),
-        // Featured row - 2 large cards
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            children: [
-              Expanded(
-                child: _buildTemplateCard(
-                  category.templates[0],
-                  viewModel,
-                  featuredWidth,
-                  featuredHeight,
-                  categoryTemplates: category.templates,
-                  templateIndex: 0,
-                  isFeatured: true,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _buildTemplateCard(
-                  category.templates.length > 1
-                      ? category.templates[1]
-                      : category.templates[0],
-                  viewModel,
-                  featuredWidth,
-                  featuredHeight,
-                  categoryTemplates: category.templates,
-                  templateIndex: category.templates.length > 1 ? 1 : 0,
-                  isFeatured: true,
-                ),
-              ),
-            ],
+        SizedBox(
+          height: cardHeight,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: category.templates.length.clamp(0, 6),
+            itemBuilder: (context, index) {
+              return _buildTemplateCard(
+                category.templates[index],
+                viewModel,
+                cardWidth,
+                cardHeight,
+                categoryTemplates: category.templates,
+                templateIndex: index,
+              );
+            },
           ),
         ),
-        // Remaining templates in horizontal scroll
-        if (category.templates.length > 2) ...[
-          const SizedBox(height: 10),
-          SizedBox(
-            height: (screenWidth - 48) / 2.5 * 1.55,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: category.templates.length - 2,
-              itemBuilder: (context, index) {
-                final cardWidth = (screenWidth - 48) / 2.5;
-                final cardHeight = cardWidth * 1.55;
-                return _buildTemplateCard(
-                  category.templates[index + 2],
-                  viewModel,
-                  cardWidth,
-                  cardHeight,
-                  categoryTemplates: category.templates,
-                  templateIndex: index + 2,
-                );
-              },
-            ),
-          ),
-        ],
         const SizedBox(height: 8),
       ],
     );
@@ -647,16 +606,7 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
           viewModel.refreshTokenCount();
         });
       },
-      child: VisibilityDetector(
-        key: Key('video_card_${template.id}'),
-        onVisibilityChanged: (info) {
-          if (info.visibleFraction > 0.5) {
-            viewModel.initVideoForTemplate(template);
-          } else if (info.visibleFraction == 0) {
-            viewModel.pauseVideo(template.id);
-          }
-        },
-        child: Container(
+      child: Container(
           width: isFeatured ? null : cardWidth,
           height: isFeatured ? cardHeight : null,
           margin: isFeatured
@@ -718,28 +668,6 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
                     ),
                   ),
                 ),
-
-                // Video player overlay
-                if (viewModel.isVideoReady(template.id))
-                  Positioned.fill(
-                    child: FittedBox(
-                      fit: BoxFit.cover,
-                      child: SizedBox(
-                        width: viewModel
-                            .getVideoController(template.id)!
-                            .value
-                            .size
-                            .width,
-                        height: viewModel
-                            .getVideoController(template.id)!
-                            .value
-                            .size
-                            .height,
-                        child: VideoPlayer(
-                            viewModel.getVideoController(template.id)!),
-                      ),
-                    ),
-                  ),
 
                 // Bottom gradient overlay
                 Positioned.fill(
@@ -883,7 +811,6 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
             ),
           ),
         ),
-      ),
     );
   }
 }
