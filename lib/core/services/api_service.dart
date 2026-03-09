@@ -125,7 +125,7 @@ class ApiService {
 
   // POST /api/generate-video (multipart, long-running)
   Future<ApiResult<Map<String, dynamic>>> generateVideo({
-    File? imageFile,
+    List<File> imageFiles = const [],
     required String templateId,
     String? templateName,
     String? quality,
@@ -136,8 +136,6 @@ class ApiService {
   }) async {
     try {
       final formData = FormData.fromMap({
-        if (imageFile != null)
-          'image': await MultipartFile.fromFile(imageFile.path),
         'template_id': templateId,
         if (templateName != null) 'template_name': templateName,
         if (quality != null) 'quality': quality,
@@ -145,6 +143,13 @@ class ApiService {
         if (prompt != null) 'prompt': prompt,
         if (aspectRatio != null) 'aspect_ratio': aspectRatio,
       });
+
+      for (final file in imageFiles) {
+        formData.files.add(MapEntry(
+          'images',
+          await MultipartFile.fromFile(file.path),
+        ));
+      }
 
       final response = await _dio.post(
         '/api/generate-video',

@@ -34,7 +34,7 @@ class GenerateVideoViewModel extends BaseViewModel {
   final int? initialAspectRatioIndex;
 
   GenerateStep _currentStep = GenerateStep.pickPhoto;
-  File? _selectedImage;
+  List<File?> _selectedImages = [null, null];
   int _selectedAspectRatioIndex = 0;
   double _generationProgress = 0.0;
   bool _isGenerated = false;
@@ -73,7 +73,7 @@ class GenerateVideoViewModel extends BaseViewModel {
     this.initialAspectRatioIndex,
   }) {
     if (isFreeMode) {
-      _selectedImage = initialImage;
+      _selectedImages = [initialImage, null];
       _prompt = initialPrompt ?? '';
       _selectedQualityIndex = initialQualityIndex ?? 0;
       _selectedDurationIndex = initialDurationIndex ?? 0;
@@ -82,7 +82,10 @@ class GenerateVideoViewModel extends BaseViewModel {
   }
 
   GenerateStep get currentStep => _currentStep;
-  File? get selectedImage => _selectedImage;
+  File? get selectedImage => _selectedImages[0];
+  List<File?> get selectedImages => _selectedImages;
+  int get requiredImageCount => template?.templateType == 2 ? 2 : 1;
+  bool get allImagesSelected => _selectedImages.take(requiredImageCount).every((f) => f != null);
   int get selectedAspectRatioIndex => _selectedAspectRatioIndex;
   double get generationProgress => _generationProgress;
   bool get isGenerated => _isGenerated;
@@ -125,7 +128,10 @@ class GenerateVideoViewModel extends BaseViewModel {
 
   // ─── Image Picking ───
 
-  Future<void> pickFromGallery() async {
+  int _activePickerIndex = 0;
+  int get activePickerIndex => _activePickerIndex;
+
+  Future<void> pickFromGallery([int index = 0]) async {
     await Permission.photos.request();
 
     final XFile? image = await _imagePicker.pickImage(
@@ -136,13 +142,15 @@ class GenerateVideoViewModel extends BaseViewModel {
       requestFullMetadata: true,
     );
     if (image != null) {
-      _selectedImage = File(image.path);
-      _currentStep = GenerateStep.configure;
+      _selectedImages[index] = File(image.path);
+      if (allImagesSelected) {
+        _currentStep = GenerateStep.configure;
+      }
       notifyListeners();
     }
   }
 
-  Future<void> pickFromCamera() async {
+  Future<void> pickFromCamera([int index = 0]) async {
     await Permission.camera.request();
 
     final XFile? image = await _imagePicker.pickImage(
@@ -152,8 +160,10 @@ class GenerateVideoViewModel extends BaseViewModel {
       imageQuality: 90,
     );
     if (image != null) {
-      _selectedImage = File(image.path);
-      _currentStep = GenerateStep.configure;
+      _selectedImages[index] = File(image.path);
+      if (allImagesSelected) {
+        _currentStep = GenerateStep.configure;
+      }
       notifyListeners();
     }
   }
@@ -190,9 +200,9 @@ class GenerateVideoViewModel extends BaseViewModel {
     TokenShopView.show(context);
   }
 
-  void changePhoto() {
+  void changePhoto([int index = 0]) {
     _currentStep = GenerateStep.pickPhoto;
-    _selectedImage = null;
+    _selectedImages[index] = null;
     notifyListeners();
   }
 
@@ -225,8 +235,13 @@ class GenerateVideoViewModel extends BaseViewModel {
     // Gerçek API çağrısı
     final durationValue = int.tryParse(selectedDuration.replaceAll('s', '')) ?? 5;
     final selectedRatio = aspectRatios[_selectedAspectRatioIndex].name;
+    final imageFiles = _selectedImages
+        .take(requiredImageCount)
+        .where((f) => f != null)
+        .cast<File>()
+        .toList();
     final result = await _api.generateVideo(
-      imageFile: _selectedImage,
+      imageFiles: imageFiles,
       templateId: template?.templateId ?? 'free',
       templateName: template?.name,
       prompt: _prompt.isNotEmpty ? _prompt : null,
@@ -366,7 +381,7 @@ class GenerateVideoViewModel extends BaseViewModel {
         break;
       case GenerateStep.configure:
         _currentStep = GenerateStep.pickPhoto;
-        _selectedImage = null;
+        _selectedImages = [null, null];
         notifyListeners();
         break;
       case GenerateStep.generating:

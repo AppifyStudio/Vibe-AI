@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import '../../core/base/base_view.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/helpers/error_resolver.dart';
+import '../../core/helpers/navigation_helper.dart';
 import '../../core/models/generated_video.dart';
 import '../../l10n/app_localizations.dart';
+import '../video_player/video_player_fullscreen_view.dart';
 import 'history_viewmodel.dart';
 
 class HistoryView extends BaseView<HistoryViewModel> {
@@ -93,7 +95,7 @@ class _HistoryViewState extends BaseViewState<HistoryViewModel, HistoryView> {
               ),
               child: Text(
                 AppLocalizations.of(context).commonRetry,
-                style: TextStyle(
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -147,94 +149,112 @@ class _HistoryViewState extends BaseViewState<HistoryViewModel, HistoryView> {
         itemCount: viewModel.generatedVideos.length,
         itemBuilder: (context, index) {
           final video = viewModel.generatedVideos[index];
-          return _buildVideoItem(video, viewModel);
+          return _buildVideoItem(video);
         },
       ),
     );
   }
 
-  Widget _buildVideoItem(GeneratedVideo video, HistoryViewModel viewModel) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        children: [
-          // Thumbnail
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: Container(
-              width: 80,
-              height: 100,
-              color: AppColors.surface,
-              child: const Center(
-                child: Icon(
-                  Icons.play_circle_outline_rounded,
-                  color: AppColors.primary,
-                  size: 32,
+  Widget _buildVideoItem(GeneratedVideo video) {
+    return GestureDetector(
+      onTap: () {
+        NavigationHelper.push(
+          VideoPlayerFullscreenView(
+            videoUrl: video.videoUrl,
+            title: video.title,
+          ),
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.05),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          children: [
+            // Video thumbnail
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Container(
+                width: 80,
+                height: 100,
+                color: AppColors.surface,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    // Video thumbnail placeholder
+                    Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            const Color(0xFF8B5CF6).withValues(alpha: 0.3),
+                            const Color(0xFFEC4899).withValues(alpha: 0.3),
+                          ],
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.videocam_rounded,
+                        color: Colors.white54,
+                        size: 28,
+                      ),
+                    ),
+                    // Play icon overlay
+                    Center(
+                      child: Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.5),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.play_arrow_rounded,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
-          ),
-          const SizedBox(width: 12),
-          // Content
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  video.title,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  _formatDate(video.createdAt),
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.5),
-                    fontSize: 12,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF10B981).withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    AppLocalizations.of(context).historyStatusCompleted,
-                    style: TextStyle(
-                      color: Color(0xFF10B981),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
+            const SizedBox(width: 12),
+            // Content
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    video.title,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 4),
+                  Text(
+                    _formatDate(video.createdAt),
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.5),
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          // Favorite button
-          GestureDetector(
-            onTap: () => viewModel.toggleFavorite(video.id),
-            child: Icon(
-              video.isFavorite
-                  ? Icons.favorite_rounded
-                  : Icons.favorite_border_rounded,
-              color: video.isFavorite
-                  ? const Color(0xFFEF4444)
-                  : Colors.white.withValues(alpha: 0.4),
-              size: 22,
+            // Arrow icon
+            Icon(
+              Icons.chevron_right_rounded,
+              color: Colors.white.withValues(alpha: 0.3),
+              size: 24,
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

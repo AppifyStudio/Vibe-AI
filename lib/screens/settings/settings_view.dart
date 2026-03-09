@@ -42,15 +42,28 @@ class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> 
 
   Widget _buildHeader(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final canPop = Navigator.of(context).canPop();
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-      child: Text(
-        l10n.settingsTitle,
-        style: const TextStyle(
-          fontSize: 22,
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
-        ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      child: Row(
+        children: [
+          if (canPop)
+            IconButton(
+              onPressed: () => Navigator.of(context).pop(),
+              icon: const Icon(Icons.arrow_back_ios_new_rounded,
+                  color: Colors.white, size: 20),
+            )
+          else
+            const SizedBox(width: 16),
+          Text(
+            l10n.settingsTitle,
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+        ],
       ),
     );
   }

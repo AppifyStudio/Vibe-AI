@@ -12,6 +12,7 @@ import '../../l10n/app_localizations.dart';
 import '../paywall/paywall_view.dart';
 import '../token_shop/token_shop_view.dart';
 import '../video_detail/video_detail_view.dart';
+import '../settings/settings_view.dart';
 import 'category_detail_view.dart';
 import 'home_viewmodel.dart';
 
@@ -31,58 +32,78 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
   @override
   Widget buildView(BuildContext context, HomeViewModel viewModel) {
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Container(
-        color: const Color(0xFF0A0A0F),
-        child: SafeArea(
-          child: Stack(
-            children: [
-              // Scrollable content
-              viewModel.isLoading
-                  ? const Center(
-                      child: Padding(
-                        padding: EdgeInsets.only(top: 120),
-                        child: CircularProgressIndicator(
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    )
-                  : viewModel.errorMessage != null
-                      ? _buildErrorState(viewModel)
-                      : CustomScrollView(
-                          controller: viewModel.scrollController,
-                          slivers: [
-                            // Boşluk (header + kategori tab'ları için)
-                            const SliverToBoxAdapter(
-                              child: SizedBox(height: 108),
-                            ),
-                            // Kategori bölümleri
-                            SliverToBoxAdapter(
-                              child: Column(
-                                children: viewModel.visibleCategories
-                                    .map((category) =>
-                                        _buildCategorySection(
-                                            category, viewModel))
-                                    .toList(),
-                              ),
-                            ),
-                            const SliverToBoxAdapter(
-                              child: SizedBox(height: 100),
-                            ),
-                          ],
-                        ),
-              // Fixed header + kategori tab'ları
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _buildFixedHeader(viewModel),
-                  if (!viewModel.isLoading && viewModel.errorMessage == null)
-                    _buildCategoryTabs(viewModel),
-                ],
+      backgroundColor: const Color(0xFF0A0A0F),
+      body: Stack(
+        children: [
+          // Subtle top gradient glow
+          Positioned(
+            top: -80,
+            left: -40,
+            right: -40,
+            child: Container(
+              height: 260,
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: Alignment.topCenter,
+                  radius: 1.2,
+                  colors: [
+                    const Color(0xFF8B5CF6).withValues(alpha: 0.12),
+                    const Color(0xFFEC4899).withValues(alpha: 0.05),
+                    Colors.transparent,
+                  ],
+                ),
               ),
-            ],
+            ),
           ),
-        ),
+          SafeArea(
+            child: Stack(
+              children: [
+                // Scrollable content
+                viewModel.isLoading
+                    ? const Center(
+                        child: Padding(
+                          padding: EdgeInsets.only(top: 120),
+                          child: CircularProgressIndicator(
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      )
+                    : viewModel.errorMessage != null
+                        ? _buildErrorState(viewModel)
+                        : CustomScrollView(
+                            controller: viewModel.scrollController,
+                            slivers: [
+                              const SliverToBoxAdapter(
+                                child: SizedBox(height: 108),
+                              ),
+                              SliverToBoxAdapter(
+                                child: Column(
+                                  children: viewModel.visibleCategories
+                                      .map((category) =>
+                                          _buildCategorySection(
+                                              category, viewModel))
+                                      .toList(),
+                                ),
+                              ),
+                              const SliverToBoxAdapter(
+                                child: SizedBox(height: 100),
+                              ),
+                            ],
+                          ),
+                // Fixed header + category tabs
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _buildFixedHeader(viewModel),
+                    if (!viewModel.isLoading &&
+                        viewModel.errorMessage == null)
+                      _buildCategoryTabs(viewModel),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -101,7 +122,8 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
             ),
             const SizedBox(height: 12),
             Text(
-              AppLocalizations.of(context).resolveError(viewModel.errorMessage),
+              AppLocalizations.of(context)
+                  .resolveError(viewModel.errorMessage),
               style: TextStyle(
                 color: Colors.white.withValues(alpha: 0.5),
                 fontSize: 14,
@@ -112,8 +134,8 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
             GestureDetector(
               onTap: viewModel.refresh,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 24, vertical: 10),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
                     colors: [Color(0xFFEC4899), Color(0xFF8B5CF6)],
@@ -122,7 +144,7 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
                 ),
                 child: Text(
                   AppLocalizations.of(context).commonRetry,
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -136,52 +158,74 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
     );
   }
 
+  // ─── Header ───
+
   Widget _buildFixedHeader(HomeViewModel viewModel) {
     return Container(
-      color: const Color(0xFF0A0A0F),
+      color: const Color(0xFF0A0A0F).withValues(alpha: 0.85),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ShaderMask(
-                shaderCallback: (bounds) => const LinearGradient(
-                  colors: [Color(0xFF8B5CF6), Color(0xFFEC4899)],
-                ).createShader(bounds),
-                child: const Text(
-                  'Vibe',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                    letterSpacing: 1,
-                  ),
+          // Logo
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF8B5CF6), Color(0xFFEC4899)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: const Center(
+              child: Text(
+                'V',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                  height: 1.1,
                 ),
               ),
-              const SizedBox(width: 6),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF8B5CF6), Color(0xFFEC4899)],
-                  ),
-                  borderRadius: BorderRadius.circular(5),
-                ),
-                child: const Text(
-                  'AI',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
+          const SizedBox(width: 8),
+          const Text(
+            'Vibe AI',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
+              letterSpacing: -0.5,
+            ),
+          ),
+          const Spacer(),
           _buildTokenBadge(viewModel.tokenCount),
+          const SizedBox(width: 10),
+          // Settings button
+          GestureDetector(
+            onTap: () {
+              NavigationHelper.push(const SettingsView());
+            },
+            child: Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.1),
+                  width: 1,
+                ),
+              ),
+              child: Icon(
+                Icons.tune_rounded,
+                color: Colors.white.withValues(alpha: 0.7),
+                size: 18,
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -201,19 +245,17 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
         }
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              Colors.white.withValues(alpha: 0.15),
-              Colors.white.withValues(alpha: 0.08),
+              AppColors.tokenYellow.withValues(alpha: 0.15),
+              AppColors.tokenYellow.withValues(alpha: 0.05),
             ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
           ),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: Colors.white.withValues(alpha: 0.2),
+            color: AppColors.tokenYellow.withValues(alpha: 0.3),
             width: 1,
           ),
         ),
@@ -221,17 +263,17 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(
-              Icons.bolt,
+              Icons.bolt_rounded,
               color: AppColors.tokenYellow,
-              size: 14,
+              size: 16,
             ),
-            const SizedBox(width: 3),
+            const SizedBox(width: 4),
             Text(
               tokenCount.toString(),
               style: const TextStyle(
-                color: Colors.white,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
+                color: AppColors.tokenYellow,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ],
@@ -240,29 +282,30 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
     );
   }
 
-  // ─── Kategori Tab'ları ───
+  // ─── Category Tabs ───
 
   Widget _buildCategoryTabs(HomeViewModel viewModel) {
     return Container(
-      color: const Color(0xFF0A0A0F),
+      color: const Color(0xFF0A0A0F).withValues(alpha: 0.85),
       padding: const EdgeInsets.only(bottom: 8),
-      height: 54,
+      height: 52,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        itemCount: viewModel.categories.length + 1, // +1 "Tümü" için
+        itemCount: viewModel.categories.length + 1,
         itemBuilder: (context, index) {
           if (index == 0) {
             final isSelected = viewModel.selectedCategoryId == null;
-            return _buildCategoryPill(
+            return _buildCategoryChip(
               name: AppLocalizations.of(context).homeAllCategory,
               isSelected: isSelected,
               onTap: () => viewModel.selectCategoryAndScroll(null),
             );
           }
           final category = viewModel.categories[index - 1];
-          final isSelected = viewModel.selectedCategoryId == category.id;
-          return _buildCategoryPill(
+          final isSelected =
+              viewModel.selectedCategoryId == category.id;
+          return _buildCategoryChip(
             name: category.name,
             isSelected: isSelected,
             onTap: () => viewModel.selectCategoryAndScroll(category.id),
@@ -272,7 +315,7 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
     );
   }
 
-  Widget _buildCategoryPill({
+  Widget _buildCategoryChip({
     required String name,
     required bool isSelected,
     required VoidCallback onTap,
@@ -283,19 +326,16 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
         margin: const EdgeInsets.only(right: 8),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          gradient: isSelected
-              ? const LinearGradient(
-                  colors: [Color(0xFF8B5CF6), Color(0xFFEC4899)],
-                )
-              : null,
-          color: isSelected ? null : Colors.white.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(20),
-          border: isSelected
-              ? null
-              : Border.all(
-                  color: Colors.white.withValues(alpha: 0.1),
-                  width: 1,
-                ),
+          color: isSelected
+              ? Colors.white.withValues(alpha: 0.12)
+              : Colors.white.withValues(alpha: 0.04),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected
+                ? Colors.white.withValues(alpha: 0.25)
+                : Colors.white.withValues(alpha: 0.06),
+            width: 1,
+          ),
         ),
         child: Center(
           child: Text(
@@ -303,9 +343,9 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
             style: TextStyle(
               color: isSelected
                   ? Colors.white
-                  : Colors.white.withValues(alpha: 0.6),
+                  : Colors.white.withValues(alpha: 0.5),
               fontSize: 13,
-              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
             ),
           ),
         ),
@@ -313,81 +353,120 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
     );
   }
 
-  // ─── Kategori Bölümü ───
+  // ─── Category Section ───
 
   Widget _buildCategorySection(
       Category category, HomeViewModel viewModel) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final cardWidth = (screenWidth - 24 - 24) / 3;
-    final cardHeight = cardWidth * 1.45;
-
     return Column(
       key: viewModel.categoryKeys[category.id],
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                category.name,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                ),
+              Row(
+                children: [
+                  Container(
+                    width: 3,
+                    height: 18,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF8B5CF6), Color(0xFFEC4899)],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                      ),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    category.name,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                      letterSpacing: -0.3,
+                    ),
+                  ),
+                ],
               ),
               GestureDetector(
                 onTap: () {
                   NavigationHelper.push(
                       CategoryDetailView(category: category));
                 },
-                child: Row(
-                  children: [
-                    Text(
-                      AppLocalizations.of(context).homeSeeAll,
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.5),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(width: 3),
-                    Icon(
-                      Icons.arrow_forward_ios,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.06),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    AppLocalizations.of(context).homeSeeAll,
+                    style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.5),
-                      size: 10,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
                     ),
-                  ],
+                  ),
                 ),
               ),
             ],
           ),
         ),
-        SizedBox(
-          height: cardHeight,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            itemCount: category.templates.length,
-            itemBuilder: (context, index) {
-              return _buildTemplateCard(
-                  category.templates[index], viewModel, cardWidth, cardHeight,
-                  categoryTemplates: category.templates, templateIndex: index);
-            },
-          ),
-        ),
+        _buildTemplateGrid(category, viewModel),
       ],
     );
   }
 
-  // ─── Template Kartı (Video + Thumbnail) ───
+  // ─── 2-Column Grid (instead of horizontal scroll) ───
 
-  Widget _buildTemplateCard(VideoTemplate template,
-      HomeViewModel viewModel, double cardWidth, double cardHeight,
-      {required List<VideoTemplate> categoryTemplates, required int templateIndex}) {
+  Widget _buildTemplateGrid(
+      Category category, HomeViewModel viewModel) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final cardWidth = (screenWidth - 20 - 20 - 10) / 2; // 2 columns
+    final cardHeight = cardWidth * 1.35;
+    final templates = category.templates;
+    // Show max 4 in grid, rest via "See All"
+    final displayTemplates =
+        templates.length > 4 ? templates.sublist(0, 4) : templates;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: displayTemplates.asMap().entries.map((entry) {
+          return SizedBox(
+            width: cardWidth,
+            height: cardHeight,
+            child: _buildTemplateCard(
+              entry.value,
+              viewModel,
+              cardWidth,
+              cardHeight,
+              categoryTemplates: templates,
+              templateIndex: entry.key,
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  // ─── Template Card ───
+
+  Widget _buildTemplateCard(
+    VideoTemplate template,
+    HomeViewModel viewModel,
+    double cardWidth,
+    double cardHeight, {
+    required List<VideoTemplate> categoryTemplates,
+    required int templateIndex,
+  }) {
     return GestureDetector(
       onTap: () {
         NavigationHelper.push(VideoDetailView(
@@ -407,13 +486,18 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
           }
         },
         child: Container(
-          width: cardWidth,
-          margin: const EdgeInsets.symmetric(horizontal: 4),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.08),
+              width: 1,
+            ),
+          ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(15),
             child: Stack(
               children: [
-                // Thumbnail (anında yüklenir)
+                // Thumbnail
                 CachedNetworkImage(
                   imageUrl: template.thumbnailUrl,
                   width: cardWidth,
@@ -446,20 +530,29 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
                   ),
                 ),
 
-                // Video player overlay (yüklenince thumbnail üzerine oturur)
+                // Video player overlay
                 if (viewModel.isVideoReady(template.id))
                   Positioned.fill(
                     child: FittedBox(
                       fit: BoxFit.cover,
                       child: SizedBox(
-                        width: viewModel.getVideoController(template.id)!.value.size.width,
-                        height: viewModel.getVideoController(template.id)!.value.size.height,
-                        child: VideoPlayer(viewModel.getVideoController(template.id)!),
+                        width: viewModel
+                            .getVideoController(template.id)!
+                            .value
+                            .size
+                            .width,
+                        height: viewModel
+                            .getVideoController(template.id)!
+                            .value
+                            .size
+                            .height,
+                        child: VideoPlayer(
+                            viewModel.getVideoController(template.id)!),
                       ),
                     ),
                   ),
 
-                // Alt gradient overlay (title okunabilirliği)
+                // Bottom gradient overlay
                 Positioned.fill(
                   child: Container(
                     decoration: BoxDecoration(
@@ -469,26 +562,29 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
                         colors: [
                           Colors.transparent,
                           Colors.transparent,
-                          Colors.black.withValues(alpha: 0.7),
+                          Colors.black.withValues(alpha: 0.6),
                           Colors.black.withValues(alpha: 0.9),
                         ],
-                        stops: const [0.0, 0.4, 0.75, 1.0],
+                        stops: const [0.0, 0.45, 0.75, 1.0],
                       ),
                     ),
                   ),
                 ),
 
-                // "YENİ" badge
+                // "NEW" badge
                 if (template.marker == 'new')
                   Positioned(
-                    top: 6,
-                    left: 6,
+                    top: 8,
+                    left: 8,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 2),
+                          horizontal: 7, vertical: 3),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [Color(0xFFEC4899), Color(0xFF8B5CF6)],
+                          colors: [
+                            Color(0xFFEC4899),
+                            Color(0xFF8B5CF6)
+                          ],
                         ),
                         borderRadius: BorderRadius.circular(6),
                       ),
@@ -496,7 +592,7 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
                         AppLocalizations.of(context).homeNewBadge,
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 7,
+                          fontSize: 8,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 0.5,
                         ),
@@ -504,78 +600,63 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
                     ),
                   ),
 
-                // Kilit ikonu (premium template)
-                if (template.isPaid)
-                  Positioned(
-                    top: 6,
-                    right: 6,
-                    child: Container(
-                      width: 22,
-                      height: 22,
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.5),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.lock_rounded,
-                        color: Colors.white,
-                        size: 11,
-                      ),
+                // Token cost badge
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 3,
                     ),
-                  ),
-
-                // Token badge (premium değilse)
-                if (!template.isPaid)
-                  Positioned(
-                    top: 6,
-                    right: 6,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 5,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.bolt_rounded,
-                            color: AppColors.tokenYellow,
-                            size: 9,
-                          ),
-                          const SizedBox(width: 1),
-                          Text(
-                            template.tokenCost.toString(),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 8,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.55),
+                      borderRadius: BorderRadius.circular(8),
                     ),
+                    child: template.isPaid
+                        ? const Icon(
+                            Icons.lock_rounded,
+                            color: Colors.white70,
+                            size: 12,
+                          )
+                        : Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.bolt_rounded,
+                                color: AppColors.tokenYellow,
+                                size: 11,
+                              ),
+                              const SizedBox(width: 2),
+                              Text(
+                                template.tokenCost.toString(),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
                   ),
+                ),
 
                 // Title at bottom
                 Positioned(
-                  left: 6,
-                  right: 6,
-                  bottom: 8,
+                  left: 10,
+                  right: 10,
+                  bottom: 10,
                   child: Text(
                     template.title,
-                    textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 10,
+                      fontSize: 13,
                       fontWeight: FontWeight.w600,
+                      height: 1.2,
                       shadows: [
                         Shadow(
                           color: Colors.black,
-                          blurRadius: 6,
+                          blurRadius: 8,
                         ),
                       ],
                     ),

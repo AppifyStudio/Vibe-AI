@@ -220,6 +220,9 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
   // ─── STEP 1: Pick Photo ───
 
   Widget _buildPickPhotoStep(GenerateVideoViewModel vm) {
+    final l10n = AppLocalizations.of(context);
+    final isMultiImage = vm.requiredImageCount == 2;
+
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -264,7 +267,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          AppLocalizations.of(context).generateTemplateSelected,
+                          l10n.generateTemplateSelected,
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.5),
                             fontSize: 13,
@@ -301,78 +304,209 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
 
           const Spacer(),
 
-          // Upload area
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 48),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.03),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.1),
-                width: 1.5,
+          // Upload area(s)
+          if (isMultiImage)
+            Row(
+              children: [
+                Expanded(child: _buildImageSlot(vm, 0)),
+                const SizedBox(width: 12),
+                Expanded(child: _buildImageSlot(vm, 1)),
+              ],
+            )
+          else
+            _buildImageSlot(vm, 0),
+
+          const Spacer(),
+
+          // Buttons - show for the first empty slot
+          Builder(builder: (_) {
+            final targetIndex = isMultiImage
+                ? (vm.selectedImages[0] == null ? 0 : (vm.selectedImages[1] == null ? 1 : 0))
+                : 0;
+            // Hide buttons if all images are selected
+            if (vm.allImagesSelected) return const SizedBox.shrink();
+            return Row(
+              children: [
+                Expanded(
+                  child: _buildPickButton(
+                    icon: Icons.photo_library_rounded,
+                    label: l10n.generateSourceGallery,
+                    onTap: () => vm.pickFromGallery(targetIndex),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _buildPickButton(
+                    icon: Icons.camera_alt_rounded,
+                    label: l10n.generateSourceCamera,
+                    onTap: () => vm.pickFromCamera(targetIndex),
+                  ),
+                ),
+              ],
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildImageSlot(GenerateVideoViewModel vm, int index) {
+    final file = vm.selectedImages[index];
+    final isMultiImage = vm.requiredImageCount == 2;
+    final label = isMultiImage ? 'Photo ${index + 1}' : null;
+
+    if (file != null) {
+      // Image selected - show preview with remove button
+      return Container(
+        height: isMultiImage ? 200 : 240,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: const Color(0xFF8B5CF6).withValues(alpha: 0.4),
+            width: 2,
+          ),
+        ),
+        child: Stack(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: SizedBox.expand(
+                child: Image.file(file, fit: BoxFit.cover),
               ),
             ),
-            child: Column(
-              children: [
-                Container(
-                  width: 72,
-                  height: 72,
+            // Remove button
+            Positioned(
+              top: 8,
+              right: 8,
+              child: GestureDetector(
+                onTap: () => vm.changePhoto(index),
+                child: Container(
+                  width: 32,
+                  height: 32,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF8B5CF6).withValues(alpha: 0.15),
+                    color: Colors.black.withValues(alpha: 0.6),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
-                    Icons.add_photo_alternate_rounded,
-                    color: Color(0xFF8B5CF6),
-                    size: 36,
+                  child: const Icon(Icons.close_rounded, color: Colors.white, size: 18),
+                ),
+              ),
+            ),
+            // Label
+            if (label != null)
+              Positioned(
+                bottom: 8,
+                left: 8,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.6),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    label,
+                    style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                 ),
-                const SizedBox(height: 20),
-                Text(
-                  AppLocalizations.of(context).generateUploadTitle,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
+              ),
+          ],
+        ),
+      );
+    }
+
+    // Empty slot - show upload placeholder
+    return GestureDetector(
+      onTap: () => _showPickerForSlot(vm, index),
+      child: Container(
+        height: isMultiImage ? 200 : 240,
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.03),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.1),
+            width: 1.5,
+          ),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: isMultiImage ? 52 : 72,
+              height: isMultiImage ? 52 : 72,
+              decoration: BoxDecoration(
+                color: const Color(0xFF8B5CF6).withValues(alpha: 0.15),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.add_photo_alternate_rounded,
+                color: const Color(0xFF8B5CF6),
+                size: isMultiImage ? 26 : 36,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              label ?? AppLocalizations.of(context).generateUploadTitle,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: isMultiImage ? 15 : 20,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            if (!isMultiImage) ...[
+              const SizedBox(height: 8),
+              Text(
+                AppLocalizations.of(context).generateUploadSubtitle,
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.5),
+                  fontSize: 14,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showPickerForSlot(GenerateVideoViewModel vm, int index) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF1A1A2E),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        final l10n = AppLocalizations.of(context);
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _buildPickButton(
+                    icon: Icons.photo_library_rounded,
+                    label: l10n.generateSourceGallery,
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      vm.pickFromGallery(index);
+                    },
                   ),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  AppLocalizations.of(context).generateUploadSubtitle,
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.5),
-                    fontSize: 14,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _buildPickButton(
+                    icon: Icons.camera_alt_rounded,
+                    label: l10n.generateSourceCamera,
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      vm.pickFromCamera(index);
+                    },
                   ),
                 ),
               ],
             ),
           ),
-
-          const Spacer(),
-
-          // Buttons
-          Row(
-            children: [
-              Expanded(
-                child: _buildPickButton(
-                  icon: Icons.photo_library_rounded,
-                  label: AppLocalizations.of(context).generateSourceGallery,
-                  onTap: vm.pickFromGallery,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildPickButton(
-                  icon: Icons.camera_alt_rounded,
-                  label: AppLocalizations.of(context).generateSourceCamera,
-                  onTap: vm.pickFromCamera,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -412,6 +546,54 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
     );
   }
 
+  Widget _buildConfigureImagePreview(GenerateVideoViewModel vm, int index) {
+    final file = vm.selectedImages[index];
+    if (file == null) return const SizedBox.shrink();
+    return Stack(
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: SizedBox(
+            width: double.infinity,
+            height: 200,
+            child: Image.file(file, fit: BoxFit.cover),
+          ),
+        ),
+        Positioned(
+          top: 8,
+          right: 8,
+          child: GestureDetector(
+            onTap: () => vm.changePhoto(index),
+            child: Container(
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.6),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.swap_horiz_rounded, color: Colors.white, size: 16),
+            ),
+          ),
+        ),
+        Positioned(
+          bottom: 6,
+          left: 6,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.6),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              'Photo ${index + 1}',
+              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   // ─── STEP 2: Configure ───
 
   Widget _buildConfigureStep(GenerateVideoViewModel vm) {
@@ -419,55 +601,69 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
       padding: const EdgeInsets.all(24),
       child: Column(
         children: [
-          // Selected photo preview
+          // Selected photo preview(s)
           SizedBox(
             height: 200,
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
-                  child: SizedBox(
-                    width: double.infinity,
-                    height: 200,
-                    child: Image.file(
-                      vm.selectedImage!,
-                      fit: BoxFit.cover,
+                if (vm.requiredImageCount == 2)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildConfigureImagePreview(vm, 0),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _buildConfigureImagePreview(vm, 1),
+                      ),
+                    ],
+                  )
+                else
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 200,
+                      child: Image.file(
+                        vm.selectedImage!,
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
-                ),
-                // Change photo button
-                Positioned(
-                  top: 12,
-                  right: 12,
-                  child: GestureDetector(
-                    onTap: vm.changePhoto,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.6),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.swap_horiz_rounded,
-                              color: Colors.white, size: 18),
-                          const SizedBox(width: 4),
-                          Text(
-                            AppLocalizations.of(context).generateChangePhoto,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
+                // Change photo button (single image only)
+                if (vm.requiredImageCount == 1)
+                  Positioned(
+                    top: 12,
+                    right: 12,
+                    child: GestureDetector(
+                      onTap: vm.changePhoto,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.6),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.swap_horiz_rounded,
+                                color: Colors.white, size: 18),
+                            const SizedBox(width: 4),
+                            Text(
+                              AppLocalizations.of(context).generateChangePhoto,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
                 // Dynamic token badge
                 Positioned(
                   bottom: -14,
@@ -1415,23 +1611,6 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                                 },
                               );
                             },
-                          ),
-                          // Divider
-                          Container(
-                            width: 1,
-                            height: 36,
-                            color: Colors.white.withValues(alpha: 0.1),
-                          ),
-                          // Favori
-                          _buildActionIcon(
-                            icon: vm.isFavorite
-                                ? Icons.favorite_rounded
-                                : Icons.favorite_border_rounded,
-                            label: AppLocalizations.of(context).generateActionFavorite,
-                            iconColor: vm.isFavorite
-                                ? const Color(0xFFEF4444)
-                                : Colors.white,
-                            onTap: vm.toggleFavorite,
                           ),
                           // Divider
                           Container(

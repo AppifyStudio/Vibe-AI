@@ -4,8 +4,6 @@ import '../../core/base/base_view.dart';
 import '../home/home_view.dart';
 import '../history/history_view.dart';
 import '../new_create_video/new_create_video_view.dart';
-import '../my_favorites/my_favorites_view.dart';
-import '../settings/settings_view.dart';
 import 'main_tab_viewmodel.dart';
 
 class MainTabView extends BaseView<MainTabViewModel> {
@@ -18,10 +16,8 @@ class MainTabView extends BaseView<MainTabViewModel> {
 class _MainTabViewState extends BaseViewState<MainTabViewModel, MainTabView> {
   final List<Widget> _screens = [
     const HomeView(),
-    const HistoryView(),
     const NewCreateVideoView(),
-    const MyFavoritesView(),
-    const SettingsView(),
+    const HistoryView(),
   ];
 
   @override
@@ -40,45 +36,39 @@ class _MainTabViewState extends BaseViewState<MainTabViewModel, MainTabView> {
   Widget _buildBottomNavBar(MainTabViewModel viewModel) {
     return ClipRect(
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 50, sigmaY: 50),
+        filter: ImageFilter.blur(sigmaX: 40, sigmaY: 40),
         child: Container(
-          height: 75,
+          height: 80,
           decoration: BoxDecoration(
-            color: const Color(0xFF0A0A0F).withValues(alpha: 0.3),
+            color: const Color(0xFF0A0A0F).withValues(alpha: 0.6),
             border: Border(
               top: BorderSide(
-                color: Colors.white.withValues(alpha: 0.05),
+                color: Colors.white.withValues(alpha: 0.06),
                 width: 0.5,
               ),
             ),
           ),
           padding: const EdgeInsets.only(
-            left: 16,
-            right: 16,
-            bottom: 16,
+            left: 48,
+            right: 48,
+            bottom: 20,
           ),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               _buildNavItem(
-                icon: Icons.grid_view_rounded,
+                icon: Icons.explore_outlined,
+                activeIcon: Icons.explore_rounded,
+                label: 'Explore',
                 index: 0,
-                viewModel: viewModel,
-              ),
-              _buildNavItem(
-                icon: Icons.access_time,
-                index: 1,
                 viewModel: viewModel,
               ),
               _buildCenterButton(viewModel),
               _buildNavItem(
-                icon: Icons.favorite_border_rounded,
-                index: 3,
-                viewModel: viewModel,
-              ),
-              _buildNavItem(
-                icon: Icons.settings_outlined,
-                index: 4,
+                icon: Icons.play_circle_outline_rounded,
+                activeIcon: Icons.play_circle_rounded,
+                label: 'My Videos',
+                index: 2,
                 viewModel: viewModel,
               ),
             ],
@@ -90,6 +80,8 @@ class _MainTabViewState extends BaseViewState<MainTabViewModel, MainTabView> {
 
   Widget _buildNavItem({
     required IconData icon,
+    required IconData activeIcon,
+    required String label,
     required int index,
     required MainTabViewModel viewModel,
   }) {
@@ -98,40 +90,70 @@ class _MainTabViewState extends BaseViewState<MainTabViewModel, MainTabView> {
       onTap: () => viewModel.setCurrentIndex(index),
       behavior: HitTestBehavior.opaque,
       child: SizedBox(
-        width: 44,
-        height: 44,
-        child: Icon(
-          icon,
-          color: isSelected ? Colors.white : Colors.white.withValues(alpha: 0.4),
-          size: 24,
+        width: 72,
+        height: 50,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              isSelected ? activeIcon : icon,
+              color: isSelected
+                  ? Colors.white
+                  : Colors.white.withValues(alpha: 0.35),
+              size: 26,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: TextStyle(
+                color: isSelected
+                    ? Colors.white.withValues(alpha: 0.9)
+                    : Colors.white.withValues(alpha: 0.3),
+                fontSize: 11,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
   Widget _buildCenterButton(MainTabViewModel viewModel) {
+    final isSelected = viewModel.currentIndex == 1;
     return GestureDetector(
-      onTap: () => viewModel.setCurrentIndex(2),
-      child: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [
-              Color(0xFF8B5CF6),
-              Color(0xFFEC4899),
-              Color(0xFF06B6D4),
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+      onTap: () => viewModel.setCurrentIndex(1),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 50,
+            height: 50,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [
+                  Color(0xFF8B5CF6),
+                  Color(0xFFEC4899),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF8B5CF6).withValues(alpha: isSelected ? 0.5 : 0.25),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: const Icon(
+              Icons.add_rounded,
+              color: Colors.white,
+              size: 26,
+            ),
           ),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: const Icon(
-          Icons.add,
-          color: Colors.white,
-          size: 22,
-        ),
+        ],
       ),
     );
   }
