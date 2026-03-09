@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../../core/base/base_view.dart';
 import '../../core/constants/app_colors.dart';
@@ -27,90 +28,103 @@ class _NewCreateVideoViewState
       body: SafeArea(
         child: Column(
           children: [
-            _buildHeader(context),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 8),
-                    _buildModeToggle(context, viewModel),
-                    const SizedBox(height: 24),
-                    if (viewModel.selectedMode == 0)
-                      _buildImageMode(context, viewModel)
-                    else
-                      _buildTextMode(context, viewModel),
-                    const SizedBox(height: 24),
-                    _buildSettingsSection(context, viewModel),
-                    const SizedBox(height: 16),
-                    _buildTokenSummary(context, viewModel),
-                    const SizedBox(height: 20),
-                  ],
-                ),
+            // Header
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+              child: Row(
+                children: [
+                  ShaderMask(
+                    shaderCallback: (bounds) => const LinearGradient(
+                      colors: [Color(0xFF8B5CF6), Color(0xFFEC4899)],
+                    ).createShader(bounds),
+                    child: Text(
+                      AppLocalizations.of(context).createVideoTitle,
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  // Token badge
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.06),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.08),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.bolt_rounded, color: AppColors.tokenYellow, size: 14),
+                        const SizedBox(width: 3),
+                        Text(
+                          '${viewModel.tokenCount}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
-            _buildGenerateButton(context, viewModel),
+
+            const SizedBox(height: 16),
+
+            // Mode toggle
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: _buildModeToggle(context, viewModel),
+            ),
+
+            // Content
+            Expanded(
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+                child: viewModel.selectedMode == 0
+                    ? _buildImageMode(context, viewModel)
+                    : _buildTextMode(context, viewModel),
+              ),
+            ),
+
+            // Bottom: token info + generate button
+            _buildBottomSection(context, viewModel),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-      child: Center(
-        child: Text(
-          AppLocalizations.of(context).createVideoTitle,
-          style: const TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-          ),
-        ),
-      ),
-    );
-  }
-
-  // ─── Mode Toggle ───
-
   Widget _buildModeToggle(BuildContext context, NewCreateVideoViewModel viewModel) {
     return Container(
-      height: 52,
-      padding: const EdgeInsets.all(4),
+      height: 48,
+      padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.08),
-        ),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         children: [
-          _buildModeTab(
-            viewModel: viewModel,
-            index: 0,
-            icon: Icons.image_rounded,
-            label: AppLocalizations.of(context).createVideoModeImage,
-          ),
-          _buildModeTab(
-            viewModel: viewModel,
-            index: 1,
-            icon: Icons.text_fields_rounded,
-            label: AppLocalizations.of(context).createVideoModeText,
-          ),
+          _buildModeTab(viewModel, 0, Icons.image_rounded,
+              AppLocalizations.of(context).createVideoModeImage),
+          _buildModeTab(viewModel, 1, Icons.text_fields_rounded,
+              AppLocalizations.of(context).createVideoModeText),
         ],
       ),
     );
   }
 
-  Widget _buildModeTab({
-    required NewCreateVideoViewModel viewModel,
-    required int index,
-    required IconData icon,
-    required String label,
-  }) {
+  Widget _buildModeTab(
+      NewCreateVideoViewModel viewModel, int index, IconData icon, String label) {
     final isSelected = viewModel.selectedMode == index;
     return Expanded(
       child: GestureDetector(
@@ -120,29 +134,24 @@ class _NewCreateVideoViewState
           decoration: BoxDecoration(
             gradient: isSelected
                 ? const LinearGradient(
-                    colors: [Color(0xFFEC4899), Color(0xFF8B5CF6)],
-                  )
+                    colors: [Color(0xFFEC4899), Color(0xFF8B5CF6)])
                 : null,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(11),
           ),
           child: Center(
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  icon,
-                  color: isSelected ? Colors.white : Colors.white38,
-                  size: 18,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  label,
-                  style: TextStyle(
+                Icon(icon,
                     color: isSelected ? Colors.white : Colors.white38,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+                    size: 17),
+                const SizedBox(width: 6),
+                Text(label,
+                    style: TextStyle(
+                      color: isSelected ? Colors.white : Colors.white38,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    )),
               ],
             ),
           ),
@@ -157,67 +166,208 @@ class _NewCreateVideoViewState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Photo area - hero section
         if (viewModel.selectedImage != null)
           _buildSelectedImage(context, viewModel)
         else
-          _buildImagePickerArea(context, viewModel),
-        const SizedBox(height: 20),
-        _buildSectionLabel(AppLocalizations.of(context).createVideoPromptOptionalLabel),
+          _buildImagePickerHero(context, viewModel),
+
+        const SizedBox(height: 24),
+
+        // Prompt
+        Text(
+          AppLocalizations.of(context).createVideoPromptOptionalLabel,
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.5),
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.5,
+          ),
+        ),
         const SizedBox(height: 8),
         _buildPromptInput(
           hint: AppLocalizations.of(context).createVideoPromptOptionalHint,
         ),
+
+        const SizedBox(height: 24),
+
+        // Settings circles
+        _buildSettingsRow(context, viewModel),
       ],
     );
   }
 
-  Widget _buildImagePickerArea(BuildContext context, NewCreateVideoViewModel viewModel) {
+  Widget _buildImagePickerHero(BuildContext context, NewCreateVideoViewModel viewModel) {
     return GestureDetector(
       onTap: () => _showImagePickerSheet(context, viewModel),
       child: Container(
         width: double.infinity,
-        height: 180,
+        height: 280,
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.04),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(28),
           border: Border.all(
-            color: AppColors.primary.withValues(alpha: 0.3),
-            width: 1.5,
+            color: Colors.white.withValues(alpha: 0.08),
+            width: 1,
           ),
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(28),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              // Background gradient
+              Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      const Color(0xFF8B5CF6).withValues(alpha: 0.08),
+                      const Color(0xFFEC4899).withValues(alpha: 0.05),
+                      const Color(0xFF06B6D4).withValues(alpha: 0.04),
+                    ],
+                  ),
+                ),
+              ),
+              // Decorative circles
+              Positioned(
+                top: -30,
+                right: -30,
+                child: Container(
+                  width: 120,
+                  height: 120,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        const Color(0xFF8B5CF6).withValues(alpha: 0.1),
+                        Colors.transparent,
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                bottom: -20,
+                left: -20,
+                child: Container(
+                  width: 100,
+                  height: 100,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        const Color(0xFFEC4899).withValues(alpha: 0.08),
+                        Colors.transparent,
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              // Content
+              Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // Upload icon with glow
+                  Container(
+                    width: 80,
+                    height: 80,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF8B5CF6), Color(0xFFEC4899)],
+                      ),
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF8B5CF6).withValues(alpha: 0.25),
+                          blurRadius: 24,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.add_photo_alternate_rounded,
+                      color: Colors.white,
+                      size: 34,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
+                    AppLocalizations.of(context).createVideoSelectPhoto,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 40),
+                    child: Text(
+                      AppLocalizations.of(context).createVideoSelectPhotoSubtitle,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.4),
+                        fontSize: 13,
+                        height: 1.4,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  // Gallery & Camera quick buttons
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _buildQuickPickButton(
+                        icon: Icons.photo_library_rounded,
+                        label: AppLocalizations.of(context).createVideoSourceGallery,
+                        onTap: () => viewModel.pickFromGallery(),
+                      ),
+                      const SizedBox(width: 12),
+                      _buildQuickPickButton(
+                        icon: Icons.camera_alt_rounded,
+                        label: AppLocalizations.of(context).createVideoSourceCamera,
+                        onTap: () => viewModel.pickFromCamera(),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQuickPickButton({
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.12),
+            width: 0.5,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.15),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.add_photo_alternate_rounded,
-                color: AppColors.primary,
-                size: 28,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              AppLocalizations.of(context).createVideoSelectPhoto,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              AppLocalizations.of(context).createVideoSelectPhotoSubtitle,
-              style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.4),
-                fontSize: 13,
-              ),
-            ),
+            Icon(icon, color: Colors.white70, size: 16),
+            const SizedBox(width: 6),
+            Text(label,
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                )),
           ],
         ),
       ),
@@ -227,20 +377,27 @@ class _NewCreateVideoViewState
   Widget _buildSelectedImage(BuildContext context, NewCreateVideoViewModel viewModel) {
     return Stack(
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: SizedBox(
-            width: double.infinity,
-            height: 200,
+        Container(
+          width: double.infinity,
+          height: 300,
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.03),
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.08),
+            ),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
             child: Image.file(
               viewModel.selectedImage!,
-              fit: BoxFit.cover,
+              fit: BoxFit.contain,
             ),
           ),
         ),
         Positioned(
-          top: 10,
-          right: 10,
+          top: 12,
+          right: 12,
           child: Row(
             children: [
               _buildImageActionButton(
@@ -265,103 +422,203 @@ class _NewCreateVideoViewState
   }) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.6),
-          shape: BoxShape.circle,
-        ),
-        child: Icon(icon, color: Colors.white, size: 20),
-      ),
-    );
-  }
-
-  void _showImagePickerSheet(BuildContext context, NewCreateVideoViewModel viewModel) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: const Color(0xFF1A1A2E),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(2),
-                ),
+      child: ClipOval(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.4),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.15),
+                width: 0.5,
               ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildPickOption(
-                      icon: Icons.photo_library_rounded,
-                      label: AppLocalizations.of(context).createVideoSourceGallery,
-                      onTap: () {
-                        Navigator.pop(ctx);
-                        viewModel.pickFromGallery();
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _buildPickOption(
-                      icon: Icons.camera_alt_rounded,
-                      label: AppLocalizations.of(context).createVideoSourceCamera,
-                      onTap: () {
-                        Navigator.pop(ctx);
-                        viewModel.pickFromCamera();
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ],
+            ),
+            child: Icon(icon, color: Colors.white, size: 20),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildPickOption({
-    required IconData icon,
-    required String label,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 80,
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: Colors.white.withValues(alpha: 0.1),
-          ),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+  // ─── Settings Row (Circles) ───
+
+  Widget _buildSettingsRow(BuildContext context, NewCreateVideoViewModel viewModel) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      children: [
+        Row(
           children: [
-            Icon(icon, color: Colors.white, size: 28),
-            const SizedBox(height: 8),
-            Text(
-              label,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
+            Expanded(
+              child: _buildSettingCircle(
+                icon: Icons.aspect_ratio_rounded,
+                label: l10n.createVideoSettingAspectRatio,
+                value: viewModel.selectedAspectRatio,
+                color: const Color(0xFF8B5CF6),
+                isExpanded: viewModel.expandedSection == 0,
+                onTap: () => viewModel.toggleSection(0),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _buildSettingCircle(
+                icon: Icons.high_quality_rounded,
+                label: l10n.createVideoSettingQuality,
+                value: viewModel.selectedQuality,
+                color: const Color(0xFFEC4899),
+                isExpanded: viewModel.expandedSection == 1,
+                onTap: () => viewModel.toggleSection(1),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _buildSettingCircle(
+                icon: Icons.timer_rounded,
+                label: l10n.createVideoSettingDuration,
+                value: l10n.createVideoDurationSeconds(
+                    viewModel.selectedDuration.replaceAll('s', '')),
+                color: const Color(0xFF06B6D4),
+                isExpanded: viewModel.expandedSection == 2,
+                onTap: () => viewModel.toggleSection(2),
               ),
             ),
           ],
         ),
+        // Expanded options
+        AnimatedCrossFade(
+          duration: const Duration(milliseconds: 250),
+          crossFadeState: viewModel.expandedSection >= 0
+              ? CrossFadeState.showSecond
+              : CrossFadeState.showFirst,
+          firstChild: const SizedBox.shrink(),
+          secondChild: _buildExpandedOptions(context, viewModel),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSettingCircle({
+    required IconData icon,
+    required String label,
+    required String value,
+    required Color color,
+    required bool isExpanded,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(
+          color: isExpanded
+              ? color.withValues(alpha: 0.12)
+              : Colors.white.withValues(alpha: 0.05),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: isExpanded
+                ? color.withValues(alpha: 0.4)
+                : Colors.white.withValues(alpha: 0.06),
+            width: isExpanded ? 1.5 : 0.5,
+          ),
+        ),
+        child: Column(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.15),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: color, size: 20),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              value,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.35),
+                fontSize: 10,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildExpandedOptions(BuildContext context, NewCreateVideoViewModel viewModel) {
+    final l10n = AppLocalizations.of(context);
+    final section = viewModel.expandedSection;
+
+    List<String> options;
+    int selectedIndex;
+    void Function(int) onSelect;
+
+    if (section == 0) {
+      options = viewModel.aspectRatios.map((e) => e['icon']!).toList();
+      selectedIndex = viewModel.selectedAspectRatioIndex;
+      onSelect = viewModel.selectAspectRatio;
+    } else if (section == 1) {
+      options = viewModel.qualities;
+      selectedIndex = viewModel.selectedQualityIndex;
+      onSelect = viewModel.selectQuality;
+    } else {
+      options = viewModel.durations.map((d) =>
+          l10n.createVideoDurationSeconds(d.replaceAll('s', ''))).toList();
+      selectedIndex = viewModel.selectedDurationIndex;
+      onSelect = viewModel.selectDuration;
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Row(
+        children: List.generate(options.length, (i) {
+          final isSelected = selectedIndex == i;
+          return Expanded(
+            child: GestureDetector(
+              onTap: () => onSelect(i),
+              child: Container(
+                margin: EdgeInsets.only(right: i < options.length - 1 ? 8 : 0),
+                height: 44,
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? AppColors.primary.withValues(alpha: 0.2)
+                      : Colors.white.withValues(alpha: 0.05),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: isSelected
+                        ? AppColors.primary
+                        : Colors.white.withValues(alpha: 0.1),
+                    width: isSelected ? 1.5 : 0.5,
+                  ),
+                ),
+                child: Center(
+                  child: Text(
+                    options[i],
+                    style: TextStyle(
+                      color: isSelected ? AppColors.primary : Colors.white70,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }),
       ),
     );
   }
@@ -372,387 +629,233 @@ class _NewCreateVideoViewState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionLabel(AppLocalizations.of(context).createVideoPromptLabel),
-        const SizedBox(height: 8),
+        Text(
+          AppLocalizations.of(context).createVideoPromptLabel,
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.5),
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 10),
         _buildPromptInput(
           hint: AppLocalizations.of(context).createVideoPromptHint,
           minLines: 5,
         ),
+        const SizedBox(height: 24),
+        _buildSettingsRow(context, viewModel),
       ],
     );
   }
 
-  // ─── Shared ───
-
-  Widget _buildSectionLabel(String label) {
-    return Text(
-      label,
-      style: TextStyle(
-        color: Colors.white.withValues(alpha: 0.7),
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
-      ),
-    );
-  }
-
-  Widget _buildPromptInput({
-    required String hint,
-    int minLines = 3,
-  }) {
+  Widget _buildPromptInput({required String hint, int minLines = 3}) {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.1),
-        ),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
       child: TextField(
         controller: _promptController,
         onChanged: viewModel.updatePrompt,
         minLines: minLines,
         maxLines: 6,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 14,
-          height: 1.5,
-        ),
+        style: const TextStyle(color: Colors.white, fontSize: 14, height: 1.5),
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: TextStyle(
-            color: Colors.white.withValues(alpha: 0.25),
+            color: Colors.white.withValues(alpha: 0.2),
             fontSize: 14,
           ),
-          contentPadding: const EdgeInsets.all(16),
+          contentPadding: const EdgeInsets.all(18),
           border: InputBorder.none,
         ),
       ),
     );
   }
 
-  // ─── Settings (Accordion) ───
-
-  Widget _buildSettingsSection(BuildContext context, NewCreateVideoViewModel viewModel) {
-    final l10n = AppLocalizations.of(context);
-    return Column(
-      children: [
-        // 0: Aspect Ratio
-        _buildAccordion(
-          viewModel: viewModel,
-          index: 0,
-          icon: Icons.aspect_ratio_rounded,
-          title: l10n.createVideoSettingAspectRatio,
-          value: viewModel.selectedAspectRatio,
-          child: Row(
-            children: List.generate(
-              viewModel.aspectRatios.length,
-              (i) => _buildChip(
-                label: viewModel.aspectRatios[i]['icon']!,
-                isSelected: viewModel.selectedAspectRatioIndex == i,
-                onTap: () => viewModel.selectAspectRatio(i),
-                isLast: i == viewModel.aspectRatios.length - 1,
-              ),
+  void _showImagePickerSheet(BuildContext context, NewCreateVideoViewModel viewModel) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Container(
+        decoration: const BoxDecoration(
+          color: Color(0xFF1A1A2E),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40, height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildPickOption(
+                        icon: Icons.photo_library_rounded,
+                        label: AppLocalizations.of(context).createVideoSourceGallery,
+                        color: const Color(0xFF8B5CF6),
+                        onTap: () {
+                          Navigator.pop(ctx);
+                          viewModel.pickFromGallery();
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _buildPickOption(
+                        icon: Icons.camera_alt_rounded,
+                        label: AppLocalizations.of(context).createVideoSourceCamera,
+                        color: const Color(0xFFEC4899),
+                        onTap: () {
+                          Navigator.pop(ctx);
+                          viewModel.pickFromCamera();
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ),
-
-        const SizedBox(height: 8),
-
-        // 1: Quality
-        _buildAccordion(
-          viewModel: viewModel,
-          index: 1,
-          icon: Icons.high_quality_rounded,
-          title: l10n.createVideoSettingQuality,
-          value: viewModel.selectedQuality,
-          child: Row(
-            children: List.generate(
-              viewModel.qualities.length,
-              (i) => _buildChip(
-                label: viewModel.qualities[i],
-                isSelected: viewModel.selectedQualityIndex == i,
-                onTap: () => viewModel.selectQuality(i),
-                isLast: i == viewModel.qualities.length - 1,
-              ),
-            ),
-          ),
-        ),
-
-        const SizedBox(height: 8),
-
-        // 2: Duration
-        _buildAccordion(
-          viewModel: viewModel,
-          index: 2,
-          icon: Icons.timer_rounded,
-          title: l10n.createVideoSettingDuration,
-          value: l10n.createVideoDurationSeconds(
-              viewModel.selectedDuration.replaceAll('s', '')),
-          child: Row(
-            children: List.generate(
-              viewModel.durations.length,
-              (i) => _buildChip(
-                label: l10n.createVideoDurationSeconds(
-                    viewModel.durations[i].replaceAll('s', '')),
-                isSelected: viewModel.selectedDurationIndex == i,
-                onTap: () => viewModel.selectDuration(i),
-                isLast: i == viewModel.durations.length - 1,
-              ),
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 
-  Widget _buildAccordion({
-    required NewCreateVideoViewModel viewModel,
-    required int index,
+  Widget _buildPickOption({
     required IconData icon,
-    required String title,
-    required String value,
-    required Widget child,
+    required String label,
+    required Color color,
+    required VoidCallback onTap,
   }) {
-    final isExpanded = viewModel.expandedSection == index;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
-      curve: Curves.easeInOut,
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 90,
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: color.withValues(alpha: 0.2), width: 0.5),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: color, size: 30),
+            const SizedBox(height: 8),
+            Text(label,
+                style: const TextStyle(
+                    color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ─── Bottom Section ───
+
+  Widget _buildBottomSection(BuildContext context, NewCreateVideoViewModel viewModel) {
+    final canTap = viewModel.canGenerate;
+    final l10n = AppLocalizations.of(context);
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
       decoration: BoxDecoration(
-        color: isExpanded
-            ? Colors.white.withValues(alpha: 0.07)
-            : Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isExpanded
-              ? AppColors.primary.withValues(alpha: 0.3)
-              : Colors.white.withValues(alpha: 0.06),
+        border: Border(
+          top: BorderSide(
+            color: Colors.white.withValues(alpha: 0.05),
+            width: 0.5,
+          ),
         ),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => viewModel.toggleSection(index),
-            child: Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              child: Row(
-                children: [
-                  Icon(icon,
-                      color:
-                          isExpanded ? AppColors.primary : Colors.white54,
-                      size: 20),
-                  const SizedBox(width: 10),
-                  Text(
-                    title,
-                    style: TextStyle(
-                      color: isExpanded ? Colors.white : Colors.white70,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      value,
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.6),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  AnimatedRotation(
-                    turns: isExpanded ? 0.5 : 0,
-                    duration: const Duration(milliseconds: 250),
-                    child: Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      color: isExpanded
-                          ? AppColors.primary
-                          : Colors.white38,
-                      size: 22,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          AnimatedCrossFade(
-            duration: const Duration(milliseconds: 250),
-            crossFadeState: isExpanded
-                ? CrossFadeState.showSecond
-                : CrossFadeState.showFirst,
-            firstChild: const SizedBox.shrink(),
-            secondChild: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-              child: child,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildChip({
-    required String label,
-    required bool isSelected,
-    required VoidCallback onTap,
-    required bool isLast,
-  }) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          margin: EdgeInsets.only(right: isLast ? 0 : 8),
-          height: 42,
-          decoration: BoxDecoration(
-            color: isSelected
-                ? AppColors.primary.withValues(alpha: 0.2)
-                : Colors.white.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isSelected
-                  ? AppColors.primary
-                  : Colors.white.withValues(alpha: 0.1),
-              width: isSelected ? 2 : 1,
-            ),
-          ),
-          child: Center(
-            child: Text(
-              label,
-              style: TextStyle(
-                color: isSelected ? AppColors.primary : Colors.white70,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  // ─── Token Summary ───
-
-  Widget _buildTokenSummary(BuildContext context, NewCreateVideoViewModel viewModel) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.tokenYellow.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.tokenYellow.withValues(alpha: 0.15),
-        ),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
+          // Token cost row
           Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.bolt_rounded,
-                  color: AppColors.tokenYellow, size: 16),
+              const Icon(Icons.bolt_rounded, color: AppColors.tokenYellow, size: 14),
               const SizedBox(width: 4),
               Text(
-                '${viewModel.selectedQuality} / ${viewModel.selectedDuration}',
+                l10n.createVideoTokenCount(viewModel.totalTokenCost),
                 style: const TextStyle(
                   color: AppColors.tokenYellow,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
               ),
+              const SizedBox(width: 8),
+              Text('·',
+                  style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.3), fontSize: 14)),
+              const SizedBox(width: 8),
+              Text(
+                '${viewModel.selectedQuality} / ${viewModel.selectedDuration}',
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.4),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
             ],
           ),
-          Row(
-            children: [
-              Text(
-                AppLocalizations.of(context).createVideoTokenCount(viewModel.totalTokenCost),
-                style: const TextStyle(
-                  color: AppColors.tokenYellow,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                ),
+          const SizedBox(height: 12),
+          // Generate button
+          GestureDetector(
+            onTap: canTap ? () => viewModel.startGeneration(context) : null,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              width: double.infinity,
+              height: 56,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(28),
+                gradient: canTap
+                    ? const LinearGradient(colors: [
+                        Color(0xFFEC4899),
+                        Color(0xFFA855F7),
+                        Color(0xFF8B5CF6),
+                      ])
+                    : null,
+                color: canTap ? null : Colors.white.withValues(alpha: 0.06),
+                boxShadow: canTap
+                    ? [
+                        BoxShadow(
+                          color: const Color(0xFF8B5CF6).withValues(alpha: 0.3),
+                          blurRadius: 16,
+                          offset: const Offset(0, 4),
+                        ),
+                      ]
+                    : null,
               ),
-              const SizedBox(width: 8),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: viewModel.hasEnoughTokens
-                      ? AppColors.success.withValues(alpha: 0.15)
-                      : AppColors.error.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  '${viewModel.tokenCount}',
-                  style: TextStyle(
-                    color: viewModel.hasEnoughTokens
-                        ? AppColors.success
-                        : AppColors.error,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.auto_awesome,
+                      color: canTap ? Colors.white : Colors.white24, size: 20),
+                  const SizedBox(width: 8),
+                  Text(
+                    l10n.createVideoGenerateButton,
+                    style: TextStyle(
+                      color: canTap ? Colors.white : Colors.white24,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ],
-      ),
-    );
-  }
-
-  // ─── Generate Button ───
-
-  Widget _buildGenerateButton(BuildContext context, NewCreateVideoViewModel viewModel) {
-    final canTap = viewModel.canGenerate;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-      child: GestureDetector(
-        onTap: canTap ? () => viewModel.startGeneration(context) : null,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          width: double.infinity,
-          height: 56,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
-            gradient: canTap
-                ? const LinearGradient(
-                    colors: [
-                      Color(0xFFEC4899),
-                      Color(0xFFA855F7),
-                      Color(0xFF8B5CF6),
-                    ],
-                  )
-                : null,
-            color: canTap ? null : Colors.white.withValues(alpha: 0.08),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.auto_awesome,
-                color: canTap ? Colors.white : Colors.white30,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                AppLocalizations.of(context).createVideoGenerateButton,
-                style: TextStyle(
-                  color: canTap ? Colors.white : Colors.white30,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

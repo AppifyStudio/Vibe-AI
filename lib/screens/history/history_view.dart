@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
 import '../../core/base/base_view.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/helpers/error_resolver.dart';
 import '../../core/helpers/navigation_helper.dart';
 import '../../core/models/generated_video.dart';
 import '../../l10n/app_localizations.dart';
-import '../video_player/video_player_fullscreen_view.dart';
 import 'history_viewmodel.dart';
+import '../video_player/video_player_fullscreen_view.dart';
 
 class HistoryView extends BaseView<HistoryViewModel> {
   const HistoryView({super.key});
@@ -95,7 +96,7 @@ class _HistoryViewState extends BaseViewState<HistoryViewModel, HistoryView> {
               ),
               child: Text(
                 AppLocalizations.of(context).commonRetry,
-                style: const TextStyle(
+                style: TextStyle(
                   color: Colors.white,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -149,23 +150,141 @@ class _HistoryViewState extends BaseViewState<HistoryViewModel, HistoryView> {
         itemCount: viewModel.generatedVideos.length,
         itemBuilder: (context, index) {
           final video = viewModel.generatedVideos[index];
-          return _buildVideoItem(video);
+          return _buildVideoItem(video, viewModel);
         },
       ),
     );
   }
 
-  Widget _buildVideoItem(GeneratedVideo video) {
-    return GestureDetector(
-      onTap: () {
-        NavigationHelper.push(
-          VideoPlayerFullscreenView(
+  Widget _buildVideoItem(GeneratedVideo video, HistoryViewModel viewModel) {
+    return Dismissible(
+      key: Key(video.id),
+      direction: DismissDirection.endToStart,
+      background: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        decoration: BoxDecoration(
+          color: const Color(0xFFEF4444).withValues(alpha: 0.15),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: 24),
+        child: const Icon(
+          Icons.delete_outline_rounded,
+          color: Color(0xFFEF4444),
+          size: 28,
+        ),
+      ),
+      confirmDismiss: (direction) async {
+        return await showDialog<bool>(
+          context: context,
+          builder: (ctx) => Dialog(
+            backgroundColor: const Color(0xFF1A1A2E),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: const Color(0xFFEF4444).withValues(alpha: 0.15),
+                    ),
+                    child: const Icon(
+                      Icons.delete_outline_rounded,
+                      color: Color(0xFFEF4444),
+                      size: 28,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    AppLocalizations.of(context).historyDeleteTitle,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    AppLocalizations.of(context).historyDeleteMessage,
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.5),
+                      fontSize: 14,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => Navigator.pop(ctx, false),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              AppLocalizations.of(context).historyDeleteCancel,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => Navigator.pop(ctx, true),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFFEF4444), Color(0xFFDC2626)],
+                              ),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              AppLocalizations.of(context).historyDeleteConfirm,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ) ?? false;
+      },
+      onDismissed: (_) {
+        viewModel.deleteVideo(video.id);
+      },
+      child: GestureDetector(
+        onTap: () {
+          NavigationHelper.push(VideoPlayerFullscreenView(
             videoUrl: video.videoUrl,
             title: video.title,
-          ),
-        );
-      },
-      child: Container(
+          ));
+        },
+        child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
@@ -174,52 +293,13 @@ class _HistoryViewState extends BaseViewState<HistoryViewModel, HistoryView> {
         ),
         child: Row(
           children: [
-            // Video thumbnail
+            // Video Thumbnail
             ClipRRect(
               borderRadius: BorderRadius.circular(10),
-              child: Container(
+              child: SizedBox(
                 width: 80,
                 height: 100,
-                color: AppColors.surface,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    // Video thumbnail placeholder
-                    Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            const Color(0xFF8B5CF6).withValues(alpha: 0.3),
-                            const Color(0xFFEC4899).withValues(alpha: 0.3),
-                          ],
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.videocam_rounded,
-                        color: Colors.white54,
-                        size: 28,
-                      ),
-                    ),
-                    // Play icon overlay
-                    Center(
-                      child: Container(
-                        width: 32,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.5),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.play_arrow_rounded,
-                          color: Colors.white,
-                          size: 20,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                child: _VideoThumbnail(videoUrl: video.videoUrl),
               ),
             ),
             const SizedBox(width: 12),
@@ -244,16 +324,28 @@ class _HistoryViewState extends BaseViewState<HistoryViewModel, HistoryView> {
                       fontSize: 12,
                     ),
                   ),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      AppLocalizations.of(context).historyStatusCompleted,
+                      style: TextStyle(
+                        color: Color(0xFF10B981),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
-            // Arrow icon
-            Icon(
-              Icons.chevron_right_rounded,
-              color: Colors.white.withValues(alpha: 0.3),
-              size: 24,
-            ),
           ],
+        ),
         ),
       ),
     );
@@ -274,5 +366,79 @@ class _HistoryViewState extends BaseViewState<HistoryViewModel, HistoryView> {
     } else {
       return l10n.historyTimeDaysAgo(difference.inDays);
     }
+  }
+}
+
+class _VideoThumbnail extends StatefulWidget {
+  final String videoUrl;
+  const _VideoThumbnail({required this.videoUrl});
+
+  @override
+  State<_VideoThumbnail> createState() => _VideoThumbnailState();
+}
+
+class _VideoThumbnailState extends State<_VideoThumbnail> {
+  VideoPlayerController? _controller;
+  bool _initialized = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _initController();
+  }
+
+  Future<void> _initController() async {
+    if (widget.videoUrl.isEmpty) return;
+    try {
+      _controller = VideoPlayerController.networkUrl(Uri.parse(widget.videoUrl));
+      await _controller!.initialize();
+      // Seek to first frame and pause
+      _controller!.setVolume(0);
+      _controller!.pause();
+      if (mounted) setState(() => _initialized = true);
+    } catch (_) {}
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_initialized && _controller != null) {
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          FittedBox(
+            fit: BoxFit.cover,
+            child: SizedBox(
+              width: _controller!.value.size.width,
+              height: _controller!.value.size.height,
+              child: VideoPlayer(_controller!),
+            ),
+          ),
+          Center(
+            child: Icon(
+              Icons.play_circle_fill_rounded,
+              color: Colors.white.withValues(alpha: 0.8),
+              size: 28,
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Container(
+      color: AppColors.surface,
+      child: const Center(
+        child: Icon(
+          Icons.play_circle_outline_rounded,
+          color: AppColors.primary,
+          size: 32,
+        ),
+      ),
+    );
   }
 }

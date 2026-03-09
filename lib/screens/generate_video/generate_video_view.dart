@@ -9,7 +9,6 @@ import 'package:video_player/video_player.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/helpers/error_resolver.dart';
 import '../../core/helpers/get_storage_helper.dart';
-import '../../core/helpers/navigation_helper.dart';
 import '../../core/models/video_template.dart';
 import '../../l10n/app_localizations.dart';
 import 'generate_video_viewmodel.dart';
@@ -50,6 +49,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
   late AnimationController _pulseController;
   late AnimationController _rotateController;
   late AnimationController _successController;
+  late AnimationController _scanController;
 
   @override
   void initState() {
@@ -84,6 +84,10 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
       vsync: this,
       duration: const Duration(milliseconds: 800),
     );
+    _scanController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2200),
+    )..repeat();
   }
 
   @override
@@ -92,6 +96,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
     _pulseController.dispose();
     _rotateController.dispose();
     _successController.dispose();
+    _scanController.dispose();
     viewModel.dispose();
     super.dispose();
   }
@@ -223,36 +228,44 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
     final l10n = AppLocalizations.of(context);
     final isMultiImage = vm.requiredImageCount == 2;
 
-    return Padding(
-      padding: const EdgeInsets.all(24),
+    return SingleChildScrollView(
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       child: Column(
         children: [
-          // Template info (sadece template modunda göster)
+          // Template info card
           if (vm.template != null)
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.05),
-                borderRadius: BorderRadius.circular(16),
+                gradient: LinearGradient(
+                  colors: [
+                    const Color(0xFF8B5CF6).withValues(alpha: 0.08),
+                    const Color(0xFFEC4899).withValues(alpha: 0.05),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(18),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.1),
-                  width: 1,
+                  color: const Color(0xFF8B5CF6).withValues(alpha: 0.15),
+                  width: 0.5,
                 ),
               ),
               child: Row(
                 children: [
                   Container(
-                    width: 48,
-                    height: 48,
+                    width: 44,
+                    height: 44,
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                         colors: [Color(0xFFEC4899), Color(0xFF8B5CF6)],
                       ),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(13),
                     ),
-                    child: const Icon(Icons.auto_awesome, color: Colors.white, size: 24),
+                    child: const Icon(Icons.auto_awesome, color: Colors.white, size: 22),
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -261,16 +274,16 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                           vm.template!.title,
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           l10n.generateTemplateSelected,
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.5),
-                            fontSize: 13,
+                            color: Colors.white.withValues(alpha: 0.4),
+                            fontSize: 12,
                           ),
                         ),
                       ],
@@ -279,7 +292,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
-                      color: AppColors.tokenYellow.withValues(alpha: 0.15),
+                      color: AppColors.tokenYellow.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
@@ -292,7 +305,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                           style: const TextStyle(
                             color: AppColors.tokenYellow,
                             fontSize: 13,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ],
@@ -302,9 +315,9 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
               ),
             ),
 
-          const Spacer(),
+          const SizedBox(height: 24),
 
-          // Upload area(s)
+          // Hero upload area
           if (isMultiImage)
             Row(
               children: [
@@ -316,35 +329,36 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
           else
             _buildImageSlot(vm, 0),
 
-          const Spacer(),
+          const SizedBox(height: 20),
 
-          // Buttons - show for the first empty slot
-          Builder(builder: (_) {
-            final targetIndex = isMultiImage
-                ? (vm.selectedImages[0] == null ? 0 : (vm.selectedImages[1] == null ? 1 : 0))
-                : 0;
-            // Hide buttons if all images are selected
-            if (vm.allImagesSelected) return const SizedBox.shrink();
-            return Row(
-              children: [
-                Expanded(
-                  child: _buildPickButton(
-                    icon: Icons.photo_library_rounded,
-                    label: l10n.generateSourceGallery,
-                    onTap: () => vm.pickFromGallery(targetIndex),
+          // Quick pick buttons
+          if (!vm.allImagesSelected)
+            Builder(builder: (_) {
+              final targetIndex = isMultiImage
+                  ? (vm.selectedImages[0] == null ? 0 : (vm.selectedImages[1] == null ? 1 : 0))
+                  : 0;
+              return Row(
+                children: [
+                  Expanded(
+                    child: _buildPickButton(
+                      icon: Icons.photo_library_rounded,
+                      label: l10n.generateSourceGallery,
+                      color: const Color(0xFF8B5CF6),
+                      onTap: () => vm.pickFromGallery(targetIndex),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _buildPickButton(
-                    icon: Icons.camera_alt_rounded,
-                    label: l10n.generateSourceCamera,
-                    onTap: () => vm.pickFromCamera(targetIndex),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _buildPickButton(
+                      icon: Icons.camera_alt_rounded,
+                      label: l10n.generateSourceCamera,
+                      color: const Color(0xFFEC4899),
+                      onTap: () => vm.pickFromCamera(targetIndex),
+                    ),
                   ),
-                ),
-              ],
-            );
-          }),
+                ],
+              );
+            }),
         ],
       ),
     );
@@ -356,55 +370,62 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
     final label = isMultiImage ? 'Photo ${index + 1}' : null;
 
     if (file != null) {
-      // Image selected - show preview with remove button
       return Container(
-        height: isMultiImage ? 200 : 240,
+        height: isMultiImage ? 220 : 320,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(24),
           border: Border.all(
-            color: const Color(0xFF8B5CF6).withValues(alpha: 0.4),
-            width: 2,
+            color: const Color(0xFF8B5CF6).withValues(alpha: 0.3),
+            width: 1.5,
           ),
         ),
         child: Stack(
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(22),
               child: SizedBox.expand(
                 child: Image.file(file, fit: BoxFit.cover),
               ),
             ),
             // Remove button
             Positioned(
-              top: 8,
-              right: 8,
+              top: 10,
+              right: 10,
               child: GestureDetector(
                 onTap: () => vm.changePhoto(index),
-                child: Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.6),
-                    shape: BoxShape.circle,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                    child: Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.4),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.15),
+                        ),
+                      ),
+                      child: const Icon(Icons.close_rounded, color: Colors.white, size: 18),
+                    ),
                   ),
-                  child: const Icon(Icons.close_rounded, color: Colors.white, size: 18),
                 ),
               ),
             ),
-            // Label
             if (label != null)
               Positioned(
-                bottom: 8,
-                left: 8,
+                bottom: 10,
+                left: 10,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.6),
-                    borderRadius: BorderRadius.circular(8),
+                    color: Colors.black.withValues(alpha: 0.5),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
                     label,
-                    style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                    style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
@@ -413,54 +434,112 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
       );
     }
 
-    // Empty slot - show upload placeholder
+    // Empty slot - hero upload area
     return GestureDetector(
       onTap: () => _showPickerForSlot(vm, index),
       child: Container(
-        height: isMultiImage ? 200 : 240,
+        height: isMultiImage ? 220 : 320,
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.03),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(24),
           border: Border.all(
-            color: Colors.white.withValues(alpha: 0.1),
-            width: 1.5,
+            color: Colors.white.withValues(alpha: 0.08),
+            width: 1,
           ),
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+        child: Stack(
+          alignment: Alignment.center,
           children: [
-            Container(
-              width: isMultiImage ? 52 : 72,
-              height: isMultiImage ? 52 : 72,
-              decoration: BoxDecoration(
-                color: const Color(0xFF8B5CF6).withValues(alpha: 0.15),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.add_photo_alternate_rounded,
-                color: const Color(0xFF8B5CF6),
-                size: isMultiImage ? 26 : 36,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              label ?? AppLocalizations.of(context).generateUploadTitle,
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: isMultiImage ? 15 : 20,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            if (!isMultiImage) ...[
-              const SizedBox(height: 8),
-              Text(
-                AppLocalizations.of(context).generateUploadSubtitle,
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.5),
-                  fontSize: 14,
+            // Decorative gradient circles
+            Positioned(
+              top: isMultiImage ? 20 : 40,
+              right: isMultiImage ? 10 : 30,
+              child: Container(
+                width: isMultiImage ? 50 : 80,
+                height: isMultiImage ? 50 : 80,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      const Color(0xFF8B5CF6).withValues(alpha: 0.15),
+                      Colors.transparent,
+                    ],
+                  ),
                 ),
               ),
-            ],
+            ),
+            Positioned(
+              bottom: isMultiImage ? 20 : 50,
+              left: isMultiImage ? 10 : 20,
+              child: Container(
+                width: isMultiImage ? 40 : 60,
+                height: isMultiImage ? 40 : 60,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      const Color(0xFFEC4899).withValues(alpha: 0.12),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            // Center content
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // Upload icon with gradient ring
+                Container(
+                  width: isMultiImage ? 60 : 80,
+                  height: isMultiImage ? 60 : 80,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      colors: [
+                        const Color(0xFF8B5CF6).withValues(alpha: 0.2),
+                        const Color(0xFFEC4899).withValues(alpha: 0.15),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    border: Border.all(
+                      color: const Color(0xFF8B5CF6).withValues(alpha: 0.25),
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.add_photo_alternate_rounded,
+                    color: const Color(0xFF8B5CF6),
+                    size: isMultiImage ? 28 : 36,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  label ?? AppLocalizations.of(context).generateUploadTitle,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: isMultiImage ? 14 : 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                if (!isMultiImage) ...[
+                  const SizedBox(height: 6),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 40),
+                    child: Text(
+                      AppLocalizations.of(context).generateUploadSubtitle,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.4),
+                        fontSize: 13,
+                        height: 1.4,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ],
         ),
       ),
@@ -485,6 +564,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                   child: _buildPickButton(
                     icon: Icons.photo_library_rounded,
                     label: l10n.generateSourceGallery,
+                    color: const Color(0xFF8B5CF6),
                     onTap: () {
                       Navigator.pop(ctx);
                       vm.pickFromGallery(index);
@@ -496,6 +576,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                   child: _buildPickButton(
                     icon: Icons.camera_alt_rounded,
                     label: l10n.generateSourceCamera,
+                    color: const Color(0xFFEC4899),
                     onTap: () {
                       Navigator.pop(ctx);
                       vm.pickFromCamera(index);
@@ -513,6 +594,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
   Widget _buildPickButton({
     required IconData icon,
     required String label,
+    required Color color,
     required VoidCallback onTap,
   }) {
     return GestureDetector(
@@ -520,23 +602,23 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
       child: Container(
         height: 56,
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.08),
+          color: color.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: Colors.white.withValues(alpha: 0.15),
-            width: 1,
+            color: color.withValues(alpha: 0.2),
+            width: 0.5,
           ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: Colors.white, size: 22),
+            Icon(icon, color: color, size: 20),
             const SizedBox(width: 8),
             Text(
               label,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 16,
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.9),
+                fontSize: 15,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -597,193 +679,165 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
   // ─── STEP 2: Configure ───
 
   Widget _buildConfigureStep(GenerateVideoViewModel vm) {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        children: [
-          // Selected photo preview(s)
-          SizedBox(
-            height: 200,
-            child: Stack(
-              clipBehavior: Clip.none,
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+            child: Column(
               children: [
+                // Selected photo preview
                 if (vm.requiredImageCount == 2)
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _buildConfigureImagePreview(vm, 0),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _buildConfigureImagePreview(vm, 1),
-                      ),
-                    ],
+                  SizedBox(
+                    height: 220,
+                    child: Row(
+                      children: [
+                        Expanded(child: _buildConfigureImagePreview(vm, 0)),
+                        const SizedBox(width: 8),
+                        Expanded(child: _buildConfigureImagePreview(vm, 1)),
+                      ],
+                    ),
                   )
                 else
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    child: SizedBox(
-                      width: double.infinity,
-                      height: 200,
-                      child: Image.file(
-                        vm.selectedImage!,
-                        fit: BoxFit.cover,
+                  Stack(
+                    children: [
+                      Container(
+                        width: double.infinity,
+                        constraints: const BoxConstraints(minHeight: 280),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.03),
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.06),
+                            width: 0.5,
+                          ),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(24),
+                          child: Image.file(
+                            vm.selectedImage!,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
                       ),
+                      // Change photo button
+                      Positioned(
+                        top: 12,
+                        right: 12,
+                        child: GestureDetector(
+                          onTap: vm.changePhoto,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(20),
+                            child: BackdropFilter(
+                              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.4),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.15),
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.swap_horiz_rounded,
+                                        color: Colors.white, size: 16),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      l10n.generateChangePhoto,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                const SizedBox(height: 20),
+
+                // Circle-based settings row
+                _buildConfigureSettingsRow(vm),
+
+                const SizedBox(height: 16),
+
+                // Token summary
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: AppColors.tokenYellow.withValues(alpha: 0.06),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: AppColors.tokenYellow.withValues(alpha: 0.12),
+                      width: 0.5,
                     ),
                   ),
-                // Change photo button (single image only)
-                if (vm.requiredImageCount == 1)
-                  Positioned(
-                    top: 12,
-                    right: 12,
-                    child: GestureDetector(
-                      onTap: vm.changePhoto,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 8),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.bolt_rounded,
+                              color: AppColors.tokenYellow, size: 16),
+                          const SizedBox(width: 6),
+                          Text(
+                            '${vm.selectedQuality} · ${l10n.generateDurationSeconds(vm.selectedDuration.replaceAll('s', ''))} · ${vm.aspectRatios[vm.selectedAspectRatioIndex].name}',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.5),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.6),
-                          borderRadius: BorderRadius.circular(20),
+                          color: AppColors.tokenYellow.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(10),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.swap_horiz_rounded,
-                                color: Colors.white, size: 18),
-                            const SizedBox(width: 4),
+                            const Icon(Icons.bolt_rounded,
+                                color: AppColors.tokenYellow, size: 14),
+                            const SizedBox(width: 2),
                             Text(
-                              AppLocalizations.of(context).generateChangePhoto,
+                              '${vm.totalTokenCost}',
                               style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
+                                color: AppColors.tokenYellow,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ],
                         ),
                       ),
-                    ),
-                  ),
-                // Dynamic token badge
-                Positioned(
-                  bottom: -14,
-                  left: 12,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF0A0A0F),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: AppColors.tokenYellow.withValues(alpha: 0.3),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.bolt_rounded,
-                            color: AppColors.tokenYellow, size: 14),
-                        const SizedBox(width: 4),
-                        Text(
-                          AppLocalizations.of(context).generateTokenCount(vm.totalTokenCost),
-                          style: const TextStyle(
-                            color: AppColors.tokenYellow,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
+                    ],
                   ),
                 ),
               ],
             ),
           ),
+        ),
 
-          const SizedBox(height: 14),
-
-          // Accordion options
-          Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  // 0: Quality
-                  _buildAccordion(
-                    vm: vm,
-                    index: 0,
-                    icon: Icons.high_quality_rounded,
-                    title: AppLocalizations.of(context).generateSettingQuality,
-                    value: vm.selectedQuality,
-                    child: Row(
-                      children: List.generate(
-                        vm.qualities.length,
-                        (i) => _buildChip(
-                          label: vm.qualities[i],
-                          isSelected: vm.selectedQualityIndex == i,
-                          onTap: () => vm.selectQuality(i),
-                          isLast: i == vm.qualities.length - 1,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 8),
-
-                  // 1: Duration
-                  _buildAccordion(
-                    vm: vm,
-                    index: 1,
-                    icon: Icons.timer_rounded,
-                    title: AppLocalizations.of(context).generateSettingDuration,
-                    value: AppLocalizations.of(context).generateDurationSeconds(vm.selectedDuration.replaceAll('s', '')),
-                    child: Row(
-                      children: List.generate(
-                        vm.durations.length,
-                        (i) => _buildChip(
-                          label: AppLocalizations.of(context).generateDurationSeconds(vm.durations[i].replaceAll('s', '')),
-                          isSelected: vm.selectedDurationIndex == i,
-                          onTap: () => vm.selectDuration(i),
-                          isLast: i == vm.durations.length - 1,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 8),
-
-                  // 2: Aspect Ratio
-                  _buildAccordion(
-                    vm: vm,
-                    index: 2,
-                    icon: Icons.aspect_ratio_rounded,
-                    title: AppLocalizations.of(context).generateSettingAspectRatio,
-                    value: vm.aspectRatios[vm.selectedAspectRatioIndex].name,
-                    child: Row(
-                      children: List.generate(
-                        vm.aspectRatios.length,
-                        (i) => _buildChip(
-                          label: vm.aspectRatios[i].icon,
-                          isSelected: vm.selectedAspectRatioIndex == i,
-                          onTap: () => vm.selectAspectRatio(i),
-                          isLast: i == vm.aspectRatios.length - 1,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  // Token summary
-                  _buildTokenSummary(vm),
-
-                  const SizedBox(height: 14),
-                ],
-              ),
-            ),
-          ),
-
-          // Generate button
-          GestureDetector(
+        // Generate button
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+          child: GestureDetector(
             onTap: () => vm.startGeneration(context: context),
             child: AnimatedBuilder(
               animation: _shimmerController,
@@ -826,7 +880,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                           color: Colors.white, size: 20),
                       const SizedBox(width: 8),
                       Text(
-                        AppLocalizations.of(context).generateCreateButton,
+                        l10n.generateCreateButton,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 17,
@@ -839,189 +893,186 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
               },
             ),
           ),
-        ],
+        ),
+      ],
+    );
+  }
+
+  // ─── Circle Settings Row ───
+
+  Widget _buildConfigureSettingsRow(GenerateVideoViewModel vm) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: _buildSettingCircle(
+                icon: Icons.high_quality_rounded,
+                label: l10n.generateSettingQuality,
+                value: vm.selectedQuality,
+                color: const Color(0xFFEC4899),
+                isExpanded: vm.expandedSection == 0,
+                onTap: () => vm.toggleSection(0),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _buildSettingCircle(
+                icon: Icons.timer_rounded,
+                label: l10n.generateSettingDuration,
+                value: l10n.generateDurationSeconds(vm.selectedDuration.replaceAll('s', '')),
+                color: const Color(0xFF06B6D4),
+                isExpanded: vm.expandedSection == 1,
+                onTap: () => vm.toggleSection(1),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _buildSettingCircle(
+                icon: Icons.aspect_ratio_rounded,
+                label: l10n.generateSettingAspectRatio,
+                value: vm.aspectRatios[vm.selectedAspectRatioIndex].name,
+                color: const Color(0xFF8B5CF6),
+                isExpanded: vm.expandedSection == 2,
+                onTap: () => vm.toggleSection(2),
+              ),
+            ),
+          ],
+        ),
+        // Expanded options
+        AnimatedCrossFade(
+          duration: const Duration(milliseconds: 250),
+          crossFadeState: vm.expandedSection >= 0
+              ? CrossFadeState.showSecond
+              : CrossFadeState.showFirst,
+          firstChild: const SizedBox.shrink(),
+          secondChild: _buildExpandedSettingOptions(vm),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSettingCircle({
+    required IconData icon,
+    required String label,
+    required String value,
+    required Color color,
+    required bool isExpanded,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(
+          color: isExpanded
+              ? color.withValues(alpha: 0.12)
+              : Colors.white.withValues(alpha: 0.05),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: isExpanded
+                ? color.withValues(alpha: 0.4)
+                : Colors.white.withValues(alpha: 0.06),
+            width: isExpanded ? 1.5 : 0.5,
+          ),
+        ),
+        child: Column(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.15),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: color, size: 20),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              value,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.35),
+                fontSize: 10,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  // ─── Accordion Section ───
+  Widget _buildExpandedSettingOptions(GenerateVideoViewModel vm) {
+    final l10n = AppLocalizations.of(context);
+    final section = vm.expandedSection;
 
-  Widget _buildAccordion({
-    required GenerateVideoViewModel vm,
-    required int index,
-    required IconData icon,
-    required String title,
-    required String value,
-    required Widget child,
-    Color? valueColor,
-  }) {
-    final isExpanded = vm.expandedSection == index;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
-      curve: Curves.easeInOut,
-      decoration: BoxDecoration(
-        color: isExpanded
-            ? Colors.white.withValues(alpha: 0.07)
-            : Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isExpanded
-              ? AppColors.primary.withValues(alpha: 0.3)
-              : Colors.white.withValues(alpha: 0.06),
-        ),
-      ),
-      child: Column(
-        children: [
-          // Header (her zaman görünür)
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => vm.toggleSection(index),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              child: Row(
-                children: [
-                  Icon(icon,
-                      color: isExpanded ? AppColors.primary : Colors.white54,
-                      size: 20),
-                  const SizedBox(width: 10),
-                  Text(
-                    title,
+    List<String> options;
+    int selectedIndex;
+    void Function(int) onSelect;
+
+    if (section == 0) {
+      options = vm.qualities;
+      selectedIndex = vm.selectedQualityIndex;
+      onSelect = vm.selectQuality;
+    } else if (section == 1) {
+      options = vm.durations.map((d) =>
+          l10n.generateDurationSeconds(d.replaceAll('s', ''))).toList();
+      selectedIndex = vm.selectedDurationIndex;
+      onSelect = vm.selectDuration;
+    } else {
+      options = vm.aspectRatios.map((e) => e.icon).toList();
+      selectedIndex = vm.selectedAspectRatioIndex;
+      onSelect = vm.selectAspectRatio;
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Row(
+        children: List.generate(options.length, (i) {
+          final isSelected = selectedIndex == i;
+          return Expanded(
+            child: GestureDetector(
+              onTap: () => onSelect(i),
+              child: Container(
+                margin: EdgeInsets.only(right: i < options.length - 1 ? 8 : 0),
+                height: 44,
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? AppColors.primary.withValues(alpha: 0.2)
+                      : Colors.white.withValues(alpha: 0.05),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: isSelected
+                        ? AppColors.primary
+                        : Colors.white.withValues(alpha: 0.1),
+                    width: isSelected ? 1.5 : 0.5,
+                  ),
+                ),
+                child: Center(
+                  child: Text(
+                    options[i],
                     style: TextStyle(
-                      color: isExpanded ? Colors.white : Colors.white70,
-                      fontSize: 14,
+                      color: isSelected ? AppColors.primary : Colors.white70,
+                      fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const Spacer(),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: (valueColor ?? Colors.white)
-                          .withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      value,
-                      style: TextStyle(
-                        color: valueColor ?? Colors.white60,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  AnimatedRotation(
-                    turns: isExpanded ? 0.5 : 0,
-                    duration: const Duration(milliseconds: 250),
-                    child: Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      color: isExpanded ? AppColors.primary : Colors.white38,
-                      size: 22,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          // Content (açılır)
-          AnimatedCrossFade(
-            duration: const Duration(milliseconds: 250),
-            crossFadeState: isExpanded
-                ? CrossFadeState.showSecond
-                : CrossFadeState.showFirst,
-            firstChild: const SizedBox.shrink(),
-            secondChild: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-              child: child,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ─── Chip builder ───
-
-  Widget _buildChip({
-    required String label,
-    required bool isSelected,
-    required VoidCallback onTap,
-    required bool isLast,
-  }) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          margin: EdgeInsets.only(right: isLast ? 0 : 8),
-          height: 42,
-          decoration: BoxDecoration(
-            color: isSelected
-                ? AppColors.primary.withValues(alpha: 0.2)
-                : Colors.white.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isSelected
-                  ? AppColors.primary
-                  : Colors.white.withValues(alpha: 0.1),
-              width: isSelected ? 2 : 1,
-            ),
-          ),
-          child: Center(
-            child: Text(
-              label,
-              style: TextStyle(
-                color: isSelected ? AppColors.primary : Colors.white70,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  // ─── Token Summary ───
-
-  Widget _buildTokenSummary(GenerateVideoViewModel vm) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.tokenYellow.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.tokenYellow.withValues(alpha: 0.15),
-        ),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.bolt_rounded,
-                  color: AppColors.tokenYellow, size: 16),
-              const SizedBox(width: 4),
-              Text(
-                '${vm.selectedQuality} / ${vm.selectedDuration}',
-                style: const TextStyle(
-                  color: AppColors.tokenYellow,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
                 ),
               ),
-            ],
-          ),
-          Text(
-            AppLocalizations.of(context).generateTokenCount(vm.totalTokenCost),
-            style: const TextStyle(
-              color: AppColors.tokenYellow,
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
             ),
-          ),
-        ],
+          );
+        }),
       ),
     );
   }
@@ -1036,16 +1087,20 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
         children: [
           const Spacer(flex: 2),
 
-          // Animated gradient ring with pulse
+          // Photo-to-video transformation animation
           AnimatedBuilder(
-            animation: Listenable.merge([_rotateController, _pulseController]),
+            animation: Listenable.merge([_rotateController, _pulseController, _scanController]),
             builder: (context, child) {
-              final pulse = 1.0 + (_pulseController.value * 0.08);
+              final pulse = 1.0 + (_pulseController.value * 0.05);
+              final scanY = _scanController.value;
+              final progress = vm.generationProgress;
+              // Photo becomes clearer as progress increases
+              final blurAmount = (1.0 - progress) * 3.0;
               return Transform.scale(
                 scale: pulse,
                 child: SizedBox(
-                  width: 160,
-                  height: 160,
+                  width: 200,
+                  height: 200,
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
@@ -1053,10 +1108,10 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                       Transform.rotate(
                         angle: _rotateController.value * 2 * pi,
                         child: Container(
-                          width: 160,
-                          height: 160,
+                          width: 200,
+                          height: 200,
                           decoration: BoxDecoration(
-                            shape: BoxShape.circle,
+                            borderRadius: BorderRadius.circular(28),
                             gradient: SweepGradient(
                               colors: [
                                 const Color(0xFFEC4899).withValues(alpha: 0.0),
@@ -1071,33 +1126,115 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                           ),
                         ),
                       ),
-                      // Inner dark circle (creates the ring effect)
+                      // Inner container with photo
                       Container(
-                        width: 140,
-                        height: 140,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Color(0xFF0A0A0F),
-                        ),
-                      ),
-                      // Inner gradient circle
-                      Container(
-                        width: 120,
-                        height: 120,
+                        width: 184,
+                        height: 184,
                         decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: RadialGradient(
-                            colors: [
-                              const Color(0xFF8B5CF6).withValues(alpha: 0.25),
-                              const Color(0xFFEC4899).withValues(alpha: 0.1),
-                              Colors.transparent,
+                          borderRadius: BorderRadius.circular(22),
+                          color: const Color(0xFF0A0A0F),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(22),
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              // User's photo with progressive clarity
+                              if (vm.selectedImage != null)
+                                ImageFiltered(
+                                  imageFilter: ImageFilter.blur(
+                                    sigmaX: blurAmount,
+                                    sigmaY: blurAmount,
+                                  ),
+                                  child: Image.file(
+                                    vm.selectedImage!,
+                                    fit: BoxFit.cover,
+                                  ),
+                                )
+                              else
+                                Container(
+                                  decoration: BoxDecoration(
+                                    gradient: RadialGradient(
+                                      colors: [
+                                        const Color(0xFF8B5CF6).withValues(alpha: 0.25),
+                                        const Color(0xFFEC4899).withValues(alpha: 0.1),
+                                        Colors.transparent,
+                                      ],
+                                    ),
+                                  ),
+                                  child: const Icon(
+                                    Icons.auto_awesome,
+                                    color: Color(0xFF8B5CF6),
+                                    size: 48,
+                                  ),
+                                ),
+                              // Dark overlay that fades as progress increases
+                              Container(
+                                color: Colors.black.withValues(alpha: 0.3 * (1.0 - progress)),
+                              ),
+                              // Scanning line effect
+                              Positioned(
+                                top: scanY * 184 - 20,
+                                left: 0,
+                                right: 0,
+                                child: Container(
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        const Color(0xFF8B5CF6).withValues(alpha: 0.0),
+                                        const Color(0xFF8B5CF6).withValues(alpha: 0.3),
+                                        const Color(0xFF06B6D4).withValues(alpha: 0.3),
+                                        const Color(0xFF06B6D4).withValues(alpha: 0.0),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              // Sparkle particles along edges
+                              ..._buildParticles(_rotateController.value),
+                              // AI processing badge
+                              Positioned(
+                                bottom: 10,
+                                left: 0,
+                                right: 0,
+                                child: Center(
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                                    decoration: BoxDecoration(
+                                      color: Colors.black.withValues(alpha: 0.6),
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: const Color(0xFF8B5CF6).withValues(alpha: 0.4),
+                                        width: 1,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.auto_awesome,
+                                          color: const Color(0xFF8B5CF6),
+                                          size: 12,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          '${(progress * 100).toInt()}%',
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ],
                           ),
-                        ),
-                        child: const Icon(
-                          Icons.auto_awesome,
-                          color: Color(0xFF8B5CF6),
-                          size: 48,
                         ),
                       ),
                     ],
@@ -1250,45 +1387,48 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
             ),
           ),
 
-          const SizedBox(height: 16),
-
-          // Ana sayfaya dön butonu
-          GestureDetector(
-            onTap: () {
-              NavigationHelper.popUntil((route) => route.isFirst);
-            },
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.1),
-                  width: 1,
-                ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.home_rounded, color: Colors.white.withValues(alpha: 0.6), size: 18),
-                  const SizedBox(width: 8),
-                  Text(
-                    AppLocalizations.of(context).generateGoHome,
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.6),
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
           const SizedBox(height: 24),
         ],
       ),
     );
+  }
+
+  List<Widget> _buildParticles(double animValue) {
+    final particles = <Widget>[];
+    const count = 8;
+    for (int i = 0; i < count; i++) {
+      final angle = (i / count) * 2 * pi + animValue * 2 * pi;
+      final radius = 80.0 + sin(angle * 3 + animValue * 6) * 12;
+      final x = 92 + cos(angle) * radius;
+      final y = 92 + sin(angle) * radius;
+      final opacity = (0.3 + 0.7 * ((sin(angle * 2 + animValue * 4) + 1) / 2));
+      final size = 3.0 + sin(angle + animValue * 8) * 1.5;
+      particles.add(
+        Positioned(
+          left: x - size / 2,
+          top: y - size / 2,
+          child: Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Color.lerp(
+                const Color(0xFF8B5CF6),
+                const Color(0xFF06B6D4),
+                (sin(angle) + 1) / 2,
+              )!.withValues(alpha: opacity),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF8B5CF6).withValues(alpha: opacity * 0.5),
+                  blurRadius: 6,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    return particles;
   }
 
   String _getStepText(double progress, BuildContext ctx) {

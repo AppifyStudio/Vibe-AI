@@ -53,6 +53,10 @@
   "historyEmptyTitle": "No Videos Yet",
   "historyEmptySubtitle": "Videos you create will appear here",
   "historyStatusCompleted": "Completed",
+  "historyDeleteTitle": "Delete Video",
+  "historyDeleteMessage": "This video will be permanently deleted. This action cannot be undone.",
+  "historyDeleteCancel": "Cancel",
+  "historyDeleteConfirm": "Delete",
   "historyTimeMinutesAgo": "{minutes} min ago",
   "@historyTimeMinutesAgo": {
     "placeholders": { "minutes": { "type": "int" } }

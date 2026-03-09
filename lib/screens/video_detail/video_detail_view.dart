@@ -57,7 +57,11 @@ class _VideoDetailViewState extends State<VideoDetailView>
       value: viewModel,
       child: Consumer<VideoDetailViewModel>(
         builder: (context, vm, child) {
-          return Scaffold(
+          return PopScope(
+            onPopInvokedWithResult: (didPop, _) {
+              if (didPop) vm.pauseVideo();
+            },
+            child: Scaffold(
             backgroundColor: Colors.black,
             body: Stack(
               fit: StackFit.expand,
@@ -81,6 +85,7 @@ class _VideoDetailViewState extends State<VideoDetailView>
                 _buildBottomContent(vm),
               ],
             ),
+          ),
           );
         },
       ),
@@ -329,11 +334,11 @@ class _VideoDetailViewState extends State<VideoDetailView>
                     vm.generateVideo();
                     return;
                   }
-                  vm.videoController?.pause();
+                  vm.pauseVideo();
                   NavigationHelper.push(
                           GenerateVideoView(template: vm.currentTemplate))
                       ?.then((_) {
-                    vm.videoController?.play();
+                    vm.resumeVideo();
                   });
                 },
                 child: AnimatedBuilder(

@@ -49,12 +49,16 @@ class _VideoPlayerFullscreenViewState extends State<VideoPlayerFullscreenView> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // Video
+            // Video - full screen cover
             if (_initialized)
-              Center(
-                child: AspectRatio(
-                  aspectRatio: _controller.value.aspectRatio,
-                  child: VideoPlayer(_controller),
+              Positioned.fill(
+                child: FittedBox(
+                  fit: BoxFit.cover,
+                  child: SizedBox(
+                    width: _controller.value.size.width,
+                    height: _controller.value.size.height,
+                    child: VideoPlayer(_controller),
+                  ),
                 ),
               )
             else

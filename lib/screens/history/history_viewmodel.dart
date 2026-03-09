@@ -47,6 +47,20 @@ class HistoryViewModel extends BaseViewModel {
     await loadHistory();
   }
 
+  Future<bool> deleteVideo(String videoId) async {
+    // Optimistik UI: hemen listeden kaldır
+    _generatedVideos.removeWhere((v) => v.id == videoId);
+    notifyListeners();
+
+    final result = await _api.deleteVideo(videoId);
+    if (!result.isSuccess) {
+      // Başarısız olursa listeyi yenile
+      await loadHistory();
+      return false;
+    }
+    return true;
+  }
+
   Future<void> refresh() async {
     await loadHistory();
   }

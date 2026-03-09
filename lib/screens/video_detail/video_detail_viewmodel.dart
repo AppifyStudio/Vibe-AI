@@ -110,9 +110,22 @@ class VideoDetailViewModel extends BaseViewModel {
     notifyListeners();
   }
 
+  /// Videoyu durdur (paywall veya başka sayfaya geçerken)
+  void pauseVideo() {
+    _videoController?.pause();
+  }
+
+  /// Videoyu devam ettir
+  void resumeVideo() {
+    _videoController?.play();
+  }
+
   Future<void> generateVideo() async {
     if (!hasEnoughTokens) {
-      NavigationHelper.push(const PaywallView());
+      pauseVideo();
+      NavigationHelper.push(const PaywallView())?.then((_) {
+        resumeVideo();
+      });
       return;
     }
 

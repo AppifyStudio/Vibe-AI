@@ -191,6 +191,16 @@ class ApiService {
     }
   }
 
+  // DELETE /api/videos/:id
+  Future<ApiResult<Map<String, dynamic>>> deleteVideo(String videoId) async {
+    try {
+      final response = await _dio.delete('/api/videos/$videoId');
+      return ApiResult.success(response.data as Map<String, dynamic>);
+    } catch (e) {
+      return ApiResult.failure(_parseError(e));
+    }
+  }
+
   // POST /api/spend-tokens
   Future<ApiResult<Map<String, dynamic>>> spendTokens(int amount) async {
     try {
