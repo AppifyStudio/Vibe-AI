@@ -59,7 +59,7 @@
   "createVideoTitle": "Créer une Nouvelle Vidéo",
   "createVideoModeImage": "Image vers Vidéo",
   "createVideoModeText": "Texte vers Vidéo",
-  "createVideoPromptOptionalLabel": "Prompt (facultatif)",
+  "createVideoPromptOptionalLabel": "Prompt",
   "createVideoPromptOptionalHint": "Décrivez comment vous voulez que la vidéo apparaisse...",
   "createVideoPromptLabel": "Prompt",
   "createVideoPromptHint": "Décrivez en détail la vidéo que vous souhaitez créer...",

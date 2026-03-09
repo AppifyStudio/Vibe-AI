@@ -59,7 +59,7 @@
   "createVideoTitle": "새 영상 만들기",
   "createVideoModeImage": "이미지를 영상으로",
   "createVideoModeText": "텍스트를 영상으로",
-  "createVideoPromptOptionalLabel": "프롬프트 (선택사항)",
+  "createVideoPromptOptionalLabel": "프롬프트",
   "createVideoPromptOptionalHint": "원하는 영상 스타일을 설명해 주세요...",
   "createVideoPromptLabel": "프롬프트",
   "createVideoPromptHint": "만들고 싶은 영상을 자세히 설명해 주세요...",

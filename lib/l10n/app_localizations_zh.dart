@@ -172,7 +172,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get createVideoModeText => '文字转视频';
 
   @override
-  String get createVideoPromptOptionalLabel => '提示词（可选）';
+  String get createVideoPromptOptionalLabel => '提示词';
 
   @override
   String get createVideoPromptOptionalHint => '描述你想要的视频效果...';

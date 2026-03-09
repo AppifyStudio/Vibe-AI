@@ -172,7 +172,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get createVideoModeText => '텍스트를 영상으로';
 
   @override
-  String get createVideoPromptOptionalLabel => '프롬프트 (선택사항)';
+  String get createVideoPromptOptionalLabel => '프롬프트';
 
   @override
   String get createVideoPromptOptionalHint => '원하는 영상 스타일을 설명해 주세요...';

@@ -59,7 +59,7 @@
   "createVideoTitle": "创建新视频",
   "createVideoModeImage": "图片转视频",
   "createVideoModeText": "文字转视频",
-  "createVideoPromptOptionalLabel": "提示词（可选）",
+  "createVideoPromptOptionalLabel": "提示词",
   "createVideoPromptOptionalHint": "描述你想要的视频效果...",
   "createVideoPromptLabel": "提示词",
   "createVideoPromptHint": "详细描述你想创建的视频...",

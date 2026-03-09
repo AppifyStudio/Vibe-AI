@@ -59,7 +59,7 @@
   "createVideoTitle": "新しい動画を作成",
   "createVideoModeImage": "画像から動画",
   "createVideoModeText": "テキストから動画",
-  "createVideoPromptOptionalLabel": "プロンプト（任意）",
+  "createVideoPromptOptionalLabel": "プロンプト",
   "createVideoPromptOptionalHint": "動画の仕上がりイメージを説明してください...",
   "createVideoPromptLabel": "プロンプト",
   "createVideoPromptHint": "作りたい動画を詳しく説明してください...",

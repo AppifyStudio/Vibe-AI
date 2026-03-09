@@ -60,8 +60,8 @@ class NewCreateVideoViewModel extends BaseViewModel {
 
   bool get canGenerate {
     if (_selectedMode == 0) {
-      // Image to Video: fotoğraf zorunlu
-      return _selectedImage != null;
+      // Image to Video: fotoğraf + prompt zorunlu
+      return _selectedImage != null && _prompt.trim().isNotEmpty;
     } else {
       // Text to Video: prompt zorunlu
       return _prompt.trim().isNotEmpty;

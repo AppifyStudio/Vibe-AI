@@ -59,7 +59,7 @@
   "createVideoTitle": "Buat Video Baru",
   "createVideoModeImage": "Foto ke Video",
   "createVideoModeText": "Teks ke Video",
-  "createVideoPromptOptionalLabel": "Prompt (opsional)",
+  "createVideoPromptOptionalLabel": "Prompt",
   "createVideoPromptOptionalHint": "Jelaskan tampilan video yang kamu inginkan...",
   "createVideoPromptLabel": "Prompt",
   "createVideoPromptHint": "Jelaskan video yang ingin kamu buat secara detail...",

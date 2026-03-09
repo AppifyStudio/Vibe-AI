@@ -177,7 +177,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get createVideoModeText => 'Текст в видео';
 
   @override
-  String get createVideoPromptOptionalLabel => 'Промпт (необязательно)';
+  String get createVideoPromptOptionalLabel => 'Промпт';
 
   @override
   String get createVideoPromptOptionalHint =>

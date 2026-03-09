@@ -59,7 +59,7 @@
   "createVideoTitle": "Tạo Video Mới",
   "createVideoModeImage": "Ảnh sang Video",
   "createVideoModeText": "Văn bản sang Video",
-  "createVideoPromptOptionalLabel": "Mô tả (tùy chọn)",
+  "createVideoPromptOptionalLabel": "Mô tả",
   "createVideoPromptOptionalHint": "Mô tả video bạn muốn tạo...",
   "createVideoPromptLabel": "Mô tả",
   "createVideoPromptHint": "Mô tả chi tiết video bạn muốn tạo...",

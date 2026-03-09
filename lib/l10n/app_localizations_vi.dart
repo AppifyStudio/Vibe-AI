@@ -177,7 +177,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get createVideoModeText => 'Văn bản sang Video';
 
   @override
-  String get createVideoPromptOptionalLabel => 'Mô tả (tùy chọn)';
+  String get createVideoPromptOptionalLabel => 'Mô tả';
 
   @override
   String get createVideoPromptOptionalHint => 'Mô tả video bạn muốn tạo...';

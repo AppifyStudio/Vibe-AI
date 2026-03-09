@@ -178,7 +178,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get createVideoModeText => 'Text zu Video';
 
   @override
-  String get createVideoPromptOptionalLabel => 'Prompt (optional)';
+  String get createVideoPromptOptionalLabel => 'Prompt';
 
   @override
   String get createVideoPromptOptionalHint =>

@@ -177,7 +177,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get createVideoModeText => 'Metinden Video';
 
   @override
-  String get createVideoPromptOptionalLabel => 'Prompt (opsiyonel)';
+  String get createVideoPromptOptionalLabel => 'Prompt';
 
   @override
   String get createVideoPromptOptionalHint =>

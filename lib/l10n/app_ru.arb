@@ -59,7 +59,7 @@
   "createVideoTitle": "Создать новое видео",
   "createVideoModeImage": "Фото в видео",
   "createVideoModeText": "Текст в видео",
-  "createVideoPromptOptionalLabel": "Промпт (необязательно)",
+  "createVideoPromptOptionalLabel": "Промпт",
   "createVideoPromptOptionalHint": "Опиши, как должно выглядеть видео...",
   "createVideoPromptLabel": "Промпт",
   "createVideoPromptHint": "Подробно опиши видео, которое хочешь создать...",

@@ -429,7 +429,7 @@ abstract class AppLocalizations {
   /// No description provided for @createVideoPromptOptionalLabel.
   ///
   /// In en, this message translates to:
-  /// **'Prompt (optional)'**
+  /// **'Prompt'**
   String get createVideoPromptOptionalLabel;
 
   /// No description provided for @createVideoPromptOptionalHint.

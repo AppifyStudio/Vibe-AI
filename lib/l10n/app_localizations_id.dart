@@ -176,7 +176,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get createVideoModeText => 'Teks ke Video';
 
   @override
-  String get createVideoPromptOptionalLabel => 'Prompt (opsional)';
+  String get createVideoPromptOptionalLabel => 'Prompt';
 
   @override
   String get createVideoPromptOptionalHint =>

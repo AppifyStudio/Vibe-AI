@@ -172,7 +172,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get createVideoModeText => 'テキストから動画';
 
   @override
-  String get createVideoPromptOptionalLabel => 'プロンプト（任意）';
+  String get createVideoPromptOptionalLabel => 'プロンプト';
 
   @override
   String get createVideoPromptOptionalHint => '動画の仕上がりイメージを説明してください...';

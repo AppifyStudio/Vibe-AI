@@ -59,7 +59,7 @@
   "createVideoTitle": "Yeni Video Oluştur",
   "createVideoModeImage": "Fotoğraftan Video",
   "createVideoModeText": "Metinden Video",
-  "createVideoPromptOptionalLabel": "Prompt (opsiyonel)",
+  "createVideoPromptOptionalLabel": "Prompt",
   "createVideoPromptOptionalHint": "Videonun nasıl olmasını istediğinizi yazın...",
   "createVideoPromptLabel": "Prompt",
   "createVideoPromptHint": "Oluşturmak istediğiniz videoyu detaylıca anlatın...",
