@@ -15,9 +15,11 @@ class NewCreateVideoView extends BaseView<NewCreateVideoViewModel> {
 class _NewCreateVideoViewState
     extends BaseViewState<NewCreateVideoViewModel, NewCreateVideoView> {
   final TextEditingController _promptController = TextEditingController();
+  final FocusNode _promptFocusNode = FocusNode();
 
   @override
   void onDispose() {
+    _promptFocusNode.dispose();
     _promptController.dispose();
   }
 
@@ -657,6 +659,7 @@ class _NewCreateVideoViewState
       ),
       child: TextField(
         controller: _promptController,
+        focusNode: _promptFocusNode,
         onChanged: viewModel.updatePrompt,
         minLines: minLines,
         maxLines: 6,
@@ -812,7 +815,12 @@ class _NewCreateVideoViewState
           const SizedBox(height: 12),
           // Generate button
           GestureDetector(
-            onTap: canTap ? () => viewModel.startGeneration(context) : null,
+            onTap: canTap ? () async {
+              _promptFocusNode.unfocus();
+              await viewModel.startGeneration(context);
+              // Geri dönüldüğünde keyboard'u tekrar kapat
+              _promptFocusNode.unfocus();
+            } : null,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               width: double.infinity,

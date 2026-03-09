@@ -1111,12 +1111,12 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
   // ─── STEP 3: Generating (Modern) ───
 
   Widget _buildGeneratingStep(GenerateVideoViewModel vm) {
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Spacer(flex: 2),
+          SizedBox(height: MediaQuery.of(context).size.height * 0.08),
 
           // Photo-to-video transformation animation
           AnimatedBuilder(
@@ -1393,7 +1393,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
           // Step indicators
           _buildStepIndicators(vm.generationProgress, context),
 
-          const Spacer(flex: 3),
+          SizedBox(height: MediaQuery.of(context).size.height * 0.05),
 
           // Estimated time
           Container(

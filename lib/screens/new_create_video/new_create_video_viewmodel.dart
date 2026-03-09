@@ -154,7 +154,7 @@ class NewCreateVideoViewModel extends BaseViewModel {
 
   // ─── Generation ───
 
-  void startGeneration(BuildContext context) {
+  Future<void> startGeneration(BuildContext context) async {
     if (!canGenerate) return;
 
     if (!hasEnoughTokens) {
@@ -166,7 +166,7 @@ class NewCreateVideoViewModel extends BaseViewModel {
       return;
     }
 
-    NavigationHelper.push(
+    await NavigationHelper.push(
       GenerateVideoView.freeMode(
         initialImage: _selectedMode == 0 ? _selectedImage : null,
         initialPrompt: _prompt.isNotEmpty ? _prompt : null,
