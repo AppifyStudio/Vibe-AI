@@ -137,6 +137,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historyStatusCompleted => 'Готово';
 
   @override
+  String get historyDeleteTitle => 'Удалить видео';
+
+  @override
+  String get historyDeleteMessage =>
+      'Это видео будет удалено навсегда. Это действие нельзя отменить.';
+
+  @override
+  String get historyDeleteCancel => 'Отмена';
+
+  @override
+  String get historyDeleteConfirm => 'Удалить';
+
+  @override
   String historyTimeMinutesAgo(int minutes) {
     return '$minutes мин. назад';
   }

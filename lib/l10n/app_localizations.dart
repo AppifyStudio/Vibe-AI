@@ -360,6 +360,30 @@ abstract class AppLocalizations {
   /// **'Completed'**
   String get historyStatusCompleted;
 
+  /// No description provided for @historyDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Video'**
+  String get historyDeleteTitle;
+
+  /// No description provided for @historyDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This video will be permanently deleted. This action cannot be undone.'**
+  String get historyDeleteMessage;
+
+  /// No description provided for @historyDeleteCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get historyDeleteCancel;
+
+  /// No description provided for @historyDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get historyDeleteConfirm;
+
   /// No description provided for @historyTimeMinutesAgo.
   ///
   /// In en, this message translates to:

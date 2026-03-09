@@ -139,6 +139,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get historyStatusCompleted => 'Concluído';
 
   @override
+  String get historyDeleteTitle => 'Excluir vídeo';
+
+  @override
+  String get historyDeleteMessage =>
+      'Este vídeo será excluído permanentemente. Esta ação não pode ser desfeita.';
+
+  @override
+  String get historyDeleteCancel => 'Cancelar';
+
+  @override
+  String get historyDeleteConfirm => 'Excluir';
+
+  @override
   String historyTimeMinutesAgo(int minutes) {
     return 'há $minutes min';
   }

@@ -925,7 +925,8 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                 value: l10n.generateDurationSeconds(vm.selectedDuration.replaceAll('s', '')),
                 color: const Color(0xFF06B6D4),
                 isExpanded: vm.expandedSection == 1,
-                onTap: () => vm.toggleSection(1),
+                onTap: vm.canSelectDuration ? () => vm.toggleSection(1) : null,
+                disabled: !vm.canSelectDuration,
               ),
             ),
             const SizedBox(width: 10),
@@ -960,8 +961,10 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
     required String value,
     required Color color,
     required bool isExpanded,
-    required VoidCallback onTap,
+    VoidCallback? onTap,
+    bool disabled = false,
   }) {
+    final effectiveColor = disabled ? color.withValues(alpha: 0.4) : color;
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -969,32 +972,59 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
         padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
           color: isExpanded
-              ? color.withValues(alpha: 0.12)
-              : Colors.white.withValues(alpha: 0.05),
+              ? effectiveColor.withValues(alpha: 0.12)
+              : Colors.white.withValues(alpha: disabled ? 0.03 : 0.05),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
             color: isExpanded
-                ? color.withValues(alpha: 0.4)
+                ? effectiveColor.withValues(alpha: 0.4)
                 : Colors.white.withValues(alpha: 0.06),
             width: isExpanded ? 1.5 : 0.5,
           ),
         ),
         child: Column(
           children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.15),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, color: color, size: 20),
+            Stack(
+              alignment: Alignment.center,
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: effectiveColor.withValues(alpha: 0.15),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, color: effectiveColor, size: 20),
+                ),
+                if (disabled)
+                  Positioned(
+                    right: 0,
+                    bottom: 0,
+                    child: Container(
+                      width: 16,
+                      height: 16,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.1),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.15),
+                          width: 0.5,
+                        ),
+                      ),
+                      child: Icon(
+                        Icons.lock_rounded,
+                        color: Colors.white.withValues(alpha: 0.5),
+                        size: 9,
+                      ),
+                    ),
+                  ),
+              ],
             ),
             const SizedBox(height: 8),
             Text(
               value,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: disabled ? Colors.white.withValues(alpha: 0.5) : Colors.white,
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
               ),
@@ -1003,7 +1033,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
             Text(
               label,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.35),
+                color: Colors.white.withValues(alpha: disabled ? 0.2 : 0.35),
                 fontSize: 10,
                 fontWeight: FontWeight.w500,
               ),

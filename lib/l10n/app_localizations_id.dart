@@ -136,6 +136,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get historyStatusCompleted => 'Selesai';
 
   @override
+  String get historyDeleteTitle => 'Hapus Video';
+
+  @override
+  String get historyDeleteMessage =>
+      'Video ini akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.';
+
+  @override
+  String get historyDeleteCancel => 'Batal';
+
+  @override
+  String get historyDeleteConfirm => 'Hapus';
+
+  @override
   String historyTimeMinutesAgo(int minutes) {
     return '$minutes menit lalu';
   }

@@ -45,7 +45,15 @@ class GenerateVideoViewModel extends BaseViewModel {
   int _selectedDurationIndex = 0;
 
   final List<String> qualities = ['540p', '720p', '1080p'];
-  final List<String> durations = ['5s', '8s', '10s'];
+
+  /// Template varsa desteklediği süreleri göster, yoksa (free mode) hepsini göster
+  List<String> get durations {
+    if (template == null) return ['5s', '8s', '10s'];
+    return template!.supportedDurations.map((d) => '${d}s').toList();
+  }
+
+  /// Tek süre destekleniyorsa kullanıcı seçim yapamaz
+  bool get canSelectDuration => durations.length > 1;
 
   // Result video player
   VideoPlayerController? _resultVideoController;

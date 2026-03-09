@@ -133,6 +133,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get historyStatusCompleted => '완료';
 
   @override
+  String get historyDeleteTitle => '영상 삭제';
+
+  @override
+  String get historyDeleteMessage => '이 영상은 영구적으로 삭제됩니다. 이 작업은 취소할 수 없습니다.';
+
+  @override
+  String get historyDeleteCancel => '취소';
+
+  @override
+  String get historyDeleteConfirm => '삭제';
+
+  @override
   String historyTimeMinutesAgo(int minutes) {
     return '$minutes분 전';
   }

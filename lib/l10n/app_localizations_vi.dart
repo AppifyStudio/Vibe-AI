@@ -137,6 +137,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get historyStatusCompleted => 'Hoàn thành';
 
   @override
+  String get historyDeleteTitle => 'Xóa video';
+
+  @override
+  String get historyDeleteMessage =>
+      'Video này sẽ bị xóa vĩnh viễn. Hành động này không thể hoàn tác.';
+
+  @override
+  String get historyDeleteCancel => 'Hủy';
+
+  @override
+  String get historyDeleteConfirm => 'Xóa';
+
+  @override
   String historyTimeMinutesAgo(int minutes) {
     return '$minutes phút trước';
   }

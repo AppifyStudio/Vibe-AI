@@ -137,6 +137,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get historyStatusCompleted => 'Tamamlandı';
 
   @override
+  String get historyDeleteTitle => 'Videoyu Sil';
+
+  @override
+  String get historyDeleteMessage =>
+      'Bu video kalıcı olarak silinecek. Bu işlem geri alınamaz.';
+
+  @override
+  String get historyDeleteCancel => 'İptal';
+
+  @override
+  String get historyDeleteConfirm => 'Sil';
+
+  @override
   String historyTimeMinutesAgo(int minutes) {
     return '$minutes dk önce';
   }

@@ -133,6 +133,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get historyStatusCompleted => '已完成';
 
   @override
+  String get historyDeleteTitle => '删除视频';
+
+  @override
+  String get historyDeleteMessage => '此视频将被永久删除。此操作无法撤消。';
+
+  @override
+  String get historyDeleteCancel => '取消';
+
+  @override
+  String get historyDeleteConfirm => '删除';
+
+  @override
   String historyTimeMinutesAgo(int minutes) {
     return '$minutes分钟前';
   }

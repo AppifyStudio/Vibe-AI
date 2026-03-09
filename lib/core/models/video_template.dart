@@ -19,6 +19,7 @@ class VideoTemplate {
   final int score;
   final int? thumbnailWidth;
   final int? thumbnailHeight;
+  final List<int> supportedDurations;
 
   // Backward-compatible getters (View'lar değişmeden çalışsın)
   String get title => name;
@@ -53,6 +54,7 @@ class VideoTemplate {
     this.score = 0,
     this.thumbnailWidth,
     this.thumbnailHeight,
+    this.supportedDurations = const [5, 8],
   });
 
   factory VideoTemplate.fromJson(Map<String, dynamic> json) {
@@ -77,6 +79,7 @@ class VideoTemplate {
       score: (json['score'] as num?)?.toInt() ?? 0,
       thumbnailWidth: (json['thumbnail_width'] as num?)?.toInt(),
       thumbnailHeight: (json['thumbnail_height'] as num?)?.toInt(),
+      supportedDurations: _parseSupportedDurations(json['supported_durations']),
     );
   }
 
@@ -102,6 +105,19 @@ class VideoTemplate {
       'score': score,
       'thumbnail_width': thumbnailWidth,
       'thumbnail_height': thumbnailHeight,
+      'supported_durations': supportedDurations.join(','),
     };
+  }
+
+  /// "5,8" veya "5" formatındaki string'i List<int>'e çevirir
+  static List<int> _parseSupportedDurations(dynamic value) {
+    if (value == null || value.toString().isEmpty) return [5, 8];
+    return value
+        .toString()
+        .split(',')
+        .map((s) => int.tryParse(s.trim()))
+        .where((v) => v != null)
+        .cast<int>()
+        .toList();
   }
 }

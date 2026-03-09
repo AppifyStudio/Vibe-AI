@@ -133,6 +133,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get historyStatusCompleted => '完了';
 
   @override
+  String get historyDeleteTitle => '動画を削除';
+
+  @override
+  String get historyDeleteMessage => 'この動画は完全に削除されます。この操作は元に戻せません。';
+
+  @override
+  String get historyDeleteCancel => 'キャンセル';
+
+  @override
+  String get historyDeleteConfirm => '削除';
+
+  @override
   String historyTimeMinutesAgo(int minutes) {
     return '$minutes分前';
   }
