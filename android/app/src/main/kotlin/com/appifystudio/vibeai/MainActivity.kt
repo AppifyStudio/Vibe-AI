@@ -1,4 +1,4 @@
-package com.vibeai.vibe_ai
+package com.appifystudio.vibeai
 
 import io.flutter.embedding.android.FlutterActivity
 
