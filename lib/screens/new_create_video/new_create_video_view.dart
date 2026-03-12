@@ -25,7 +25,9 @@ class _NewCreateVideoViewState
 
   @override
   Widget buildView(BuildContext context, NewCreateVideoViewModel viewModel) {
-    return Scaffold(
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: Scaffold(
       backgroundColor: const Color(0xFF0A0A0F),
       body: SafeArea(
         child: Column(
@@ -103,6 +105,7 @@ class _NewCreateVideoViewState
           ],
         ),
       ),
+    ),
     );
   }
 
