@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import '../helpers/get_storage_helper.dart';
 
 class ApiService {
@@ -12,8 +13,8 @@ class ApiService {
 
   static const String baseUrl =
       'https://lskcgw8w80kggwos4ww888k8.appifystudio.net';
-  static const String _appKey =
-      '1d2812bf49724326fffbda71430e59f84528ac420809c5058e09212ff1c7870e';
+  static final String _appKey =
+      dotenv.env['BACKEND_APP_KEY'] ?? '';
 
   ApiService._internal() {
     _dio = Dio(BaseOptions(

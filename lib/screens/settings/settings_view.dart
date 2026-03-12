@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../core/base/base_view.dart';
 import '../../core/constants/app_colors.dart';
 import '../../l10n/app_localizations.dart';
@@ -137,8 +138,11 @@ class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> 
                   ),
                 ],
               ),
+              if (viewModel.userId.isNotEmpty) ...[
+                const SizedBox(height: 20),
+                _buildAccountSection(context, viewModel),
+              ],
               const SizedBox(height: 32),
-              // App version
               Center(
                 child: Text(
                   'Vibe AI v1.0.0',
@@ -351,6 +355,141 @@ class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> 
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildAccountSection(BuildContext context, SettingsViewModel viewModel) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 10),
+            child: Text(
+              AppLocalizations.of(context).settingsSectionGeneral == 'Genel' ? 'HESAP' : 'ACCOUNT',
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.35),
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.2,
+              ),
+            ),
+          ),
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.06),
+                width: 0.5,
+              ),
+            ),
+            child: GestureDetector(
+              onTap: () {
+                Clipboard.setData(ClipboardData(text: viewModel.userId));
+                showDialog(
+                  context: context,
+                  barrierDismissible: true,
+                  barrierColor: Colors.black54,
+                  builder: (ctx) {
+                    Future.delayed(const Duration(seconds: 1), () {
+                      if (ctx.mounted) Navigator.of(ctx).pop();
+                    });
+                    return Center(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 18),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF1A1A2E),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.08),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.check_circle_rounded,
+                              color: Color(0xFF10B981),
+                              size: 22,
+                            ),
+                            const SizedBox(width: 10),
+                            Text(
+                              AppLocalizations.of(context).settingsSectionGeneral == 'Genel'
+                                  ? 'Kopyalandı'
+                                  : 'Copied',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                decoration: TextDecoration.none,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                );
+              },
+              behavior: HitTestBehavior.opaque,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF8B5CF6).withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(
+                        Icons.person_rounded,
+                        color: Color(0xFF8B5CF6),
+                        size: 19,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'User ID',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            viewModel.userId,
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.4),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w400,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      Icons.copy_rounded,
+                      color: Colors.white.withValues(alpha: 0.3),
+                      size: 18,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

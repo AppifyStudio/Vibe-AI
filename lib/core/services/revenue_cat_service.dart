@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import '../helpers/get_storage_helper.dart';
 import 'api_service.dart';
@@ -9,7 +10,7 @@ class RevenueCatService {
   RevenueCatService._internal();
 
   // ─── RevenueCat API Keys ───
-  static const String _appleApiKey = 'appl_vFkHUxJlIeValjLIsBeZgHEupmN';
+  static final String _appleApiKey = dotenv.env['REVENUECAT_APPLE_API_KEY'] ?? '';
 
   // RevenueCat Entitlement ID (Dashboard'dan)
   static const String _premiumEntitlementId = 'Vibe AI: Photo to Video Maker Pro';
@@ -189,6 +190,17 @@ class RevenueCatService {
       return _cachedTokenBalance;
     } catch (e) {
       debugPrint('RevenueCat: getAvailableTokens error: $e');
+      return _cachedTokenBalance;
+    }
+  }
+
+  /// Cache'i invalidate edip güncel bakiyeyi çek
+  Future<int> refreshBalance() async {
+    try {
+      await Purchases.invalidateVirtualCurrenciesCache();
+      return await getAvailableTokens();
+    } catch (e) {
+      debugPrint('RevenueCat: refreshBalance error: $e');
       return _cachedTokenBalance;
     }
   }

@@ -51,3 +51,6 @@ ios/build/
 android/key.properties
 android/app/upload-keystore.jks
 *.jks
+
+# Environment variables
+.env

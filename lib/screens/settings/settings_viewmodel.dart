@@ -18,6 +18,7 @@ class SettingsViewModel extends BaseViewModel {
 
   int get tokenCount => _rc.cachedTokenBalance;
   bool get isPremium => _storageHelper.isPremium;
+  String get userId => _storageHelper.userId ?? '';
 
   void openPaywall() {
     NavigationHelper.push(const PaywallView());
@@ -63,7 +64,7 @@ class SettingsViewModel extends BaseViewModel {
   }
 
   Future<void> refreshTokens() async {
-    await _rc.getAvailableTokens();
+    await _rc.refreshBalance();
     notifyListeners();
   }
 }

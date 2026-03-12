@@ -1,11 +1,15 @@
 import 'dart:ui';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../core/base/base_view.dart';
+import '../../core/services/revenue_cat_service.dart';
 import '../home/home_view.dart';
+import '../home/home_viewmodel.dart';
 import '../history/history_view.dart';
 import '../new_create_video/new_create_video_view.dart';
 import '../settings/settings_view.dart';
+import '../settings/settings_viewmodel.dart';
 import 'main_tab_viewmodel.dart';
 
 class MainTabView extends BaseView<MainTabViewModel> {
@@ -16,7 +20,7 @@ class MainTabView extends BaseView<MainTabViewModel> {
 }
 
 class _MainTabViewState extends BaseViewState<MainTabViewModel, MainTabView>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   final List<Widget> _screens = [
     const HomeView(),
     const HistoryView(),
@@ -39,6 +43,7 @@ class _MainTabViewState extends BaseViewState<MainTabViewModel, MainTabView>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _indicatorController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 350),
@@ -54,9 +59,24 @@ class _MainTabViewState extends BaseViewState<MainTabViewModel, MainTabView>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _indicatorController.dispose();
     _createButtonController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _refreshTokenBalance();
+    }
+  }
+
+  Future<void> _refreshTokenBalance() async {
+    await RevenueCatService().refreshBalance();
+    if (!mounted) return;
+    context.read<HomeViewModel>().notifyListeners();
+    context.read<SettingsViewModel>().notifyListeners();
   }
 
   void _animateToTab(int index) {

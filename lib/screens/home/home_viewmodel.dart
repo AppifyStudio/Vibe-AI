@@ -69,7 +69,7 @@ class HomeViewModel extends BaseViewModel {
   }
 
   Future<void> refreshTokenCount() async {
-    await _rc.getAvailableTokens();
+    await _rc.refreshBalance();
     notifyListeners();
   }
 
