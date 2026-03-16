@@ -34,7 +34,7 @@ class GenerateVideoViewModel extends BaseViewModel {
   final int? initialAspectRatioIndex;
 
   GenerateStep _currentStep = GenerateStep.pickPhoto;
-  List<File?> _selectedImages = [null, null];
+  late List<File?> _selectedImages;
   int _selectedAspectRatioIndex = 0;
   double _generationProgress = 0.0;
   bool _isGenerated = false;
@@ -80,8 +80,10 @@ class GenerateVideoViewModel extends BaseViewModel {
     this.initialDurationIndex,
     this.initialAspectRatioIndex,
   }) {
+    // requiredImageCount'a göre image slot'ları oluştur
+    _selectedImages = List.filled(requiredImageCount, null);
     if (isFreeMode) {
-      _selectedImages = [initialImage, null];
+      if (initialImage != null) _selectedImages[0] = initialImage;
       _prompt = initialPrompt ?? '';
       _selectedQualityIndex = initialQualityIndex ?? 0;
       _selectedDurationIndex = initialDurationIndex ?? 0;
@@ -92,7 +94,13 @@ class GenerateVideoViewModel extends BaseViewModel {
   GenerateStep get currentStep => _currentStep;
   File? get selectedImage => _selectedImages[0];
   List<File?> get selectedImages => _selectedImages;
-  int get requiredImageCount => template?.templateType == 2 ? 2 : 1;
+  int get requiredImageCount {
+    if (template == null) return 1;
+    final et = int.tryParse(template!.effectType ?? '') ?? 0;
+    if (et > 1) return et;
+    if (template!.templateType == 2) return 2;
+    return 1;
+  }
   bool get allImagesSelected => _selectedImages.take(requiredImageCount).every((f) => f != null);
   int get selectedAspectRatioIndex => _selectedAspectRatioIndex;
   double get generationProgress => _generationProgress;
@@ -142,6 +150,54 @@ class GenerateVideoViewModel extends BaseViewModel {
   Future<void> pickFromGallery([int index = 0]) async {
     final status = await Permission.photos.request();
     if (!status.isGranted && !status.isLimited) return;
+
+    // Multi-image: galeriden birden fazla seç
+    if (requiredImageCount > 1) {
+      final remaining = _selectedImages.where((f) => f == null).length;
+
+      if (remaining == 1) {
+        // Tek boş slot kaldıysa pickImage kullan (daha güvenli)
+        final XFile? image = await _imagePicker.pickImage(
+          source: ImageSource.gallery,
+          maxWidth: 1920,
+          maxHeight: 1920,
+          imageQuality: 90,
+        );
+        if (image != null) {
+          // İlk boş slot'u bul
+          final emptyIndex = _selectedImages.indexWhere((f) => f == null);
+          if (emptyIndex != -1) {
+            _selectedImages[emptyIndex] = File(image.path);
+          }
+        }
+      } else {
+        // Birden fazla boş slot — çoklu seçim
+        final List<XFile> images = await _imagePicker.pickMultiImage(
+          maxWidth: 1920,
+          maxHeight: 1920,
+          imageQuality: 90,
+          limit: remaining,
+        );
+        if (images.isNotEmpty) {
+          int slotIndex = 0;
+          for (final img in images) {
+            while (slotIndex < _selectedImages.length && _selectedImages[slotIndex] != null) {
+              slotIndex++;
+            }
+            if (slotIndex < _selectedImages.length) {
+              _selectedImages[slotIndex] = File(img.path);
+              slotIndex++;
+            }
+          }
+        }
+      }
+
+      if (allImagesSelected) {
+        _currentStep = GenerateStep.configure;
+      }
+      notifyListeners();
+      return;
+    }
 
     final XFile? image = await _imagePicker.pickImage(
       source: ImageSource.gallery,
@@ -395,7 +451,7 @@ class GenerateVideoViewModel extends BaseViewModel {
         break;
       case GenerateStep.configure:
         _currentStep = GenerateStep.pickPhoto;
-        _selectedImages = [null, null];
+        _selectedImages = List.filled(requiredImageCount, null);
         notifyListeners();
         break;
       case GenerateStep.generating:

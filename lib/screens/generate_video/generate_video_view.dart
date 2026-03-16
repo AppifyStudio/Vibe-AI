@@ -227,7 +227,9 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
 
   Widget _buildPickPhotoStep(GenerateVideoViewModel vm) {
     final l10n = AppLocalizations.of(context);
-    final isMultiImage = vm.requiredImageCount == 2;
+    final imageCount = vm.requiredImageCount;
+    final isMultiImage = imageCount > 1;
+    final selectedCount = vm.selectedImages.where((f) => f != null).length;
 
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
@@ -281,7 +283,9 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          l10n.generateTemplateSelected,
+                          isMultiImage
+                              ? '$selectedCount / $imageCount photos selected'
+                              : l10n.generateTemplateSelected,
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.4),
                             fontSize: 12,
@@ -319,55 +323,218 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
           const SizedBox(height: 24),
 
           // Hero upload area
-          if (isMultiImage)
-            Row(
-              children: [
-                Expanded(child: _buildImageSlot(vm, 0)),
-                const SizedBox(width: 12),
-                Expanded(child: _buildImageSlot(vm, 1)),
-              ],
-            )
-          else
-            _buildImageSlot(vm, 0),
+          if (isMultiImage) ...[
+            // Seçili fotoğraflar — horizontal scroll
+            if (selectedCount > 0) ...[
+              SizedBox(
+                height: 180,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: selectedCount,
+                  separatorBuilder: (_, __) => const SizedBox(width: 10),
+                  itemBuilder: (context, index) {
+                    // Sadece dolu slot'ları göster
+                    final filledImages = vm.selectedImages.where((f) => f != null).toList();
+                    final file = filledImages[index];
+                    final originalIndex = vm.selectedImages.indexOf(file);
+                    return Stack(
+                      children: [
+                        Container(
+                          width: 130,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: const Color(0xFF8B5CF6).withValues(alpha: 0.3),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(14),
+                            child: Image.file(file!, fit: BoxFit.cover),
+                          ),
+                        ),
+                        // Sıra numarası
+                        Positioned(
+                          bottom: 6,
+                          left: 6,
+                          child: Container(
+                            width: 24,
+                            height: 24,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFF8B5CF6), Color(0xFFEC4899)],
+                              ),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Center(
+                              child: Text(
+                                '${index + 1}',
+                                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                          ),
+                        ),
+                        // Sil butonu
+                        Positioned(
+                          top: 6,
+                          right: 6,
+                          child: GestureDetector(
+                            onTap: () => vm.changePhoto(originalIndex),
+                            child: Container(
+                              width: 26,
+                              height: 26,
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.6),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(Icons.close_rounded, color: Colors.white, size: 14),
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 20),
+            ],
 
-          const SizedBox(height: 20),
+            // Fotoğraf ekle butonları
+            if (!vm.allImagesSelected) ...[
+              // Boş durumda büyük upload alanı
+              if (selectedCount == 0)
+                Container(
+                  width: double.infinity,
+                  height: 200,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.03),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.1),
+                      width: 1,
+                    ),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 64,
+                        height: 64,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: LinearGradient(
+                            colors: [
+                              const Color(0xFF8B5CF6).withValues(alpha: 0.2),
+                              const Color(0xFFEC4899).withValues(alpha: 0.15),
+                            ],
+                          ),
+                          border: Border.all(
+                            color: const Color(0xFF8B5CF6).withValues(alpha: 0.25),
+                            width: 1.5,
+                          ),
+                        ),
+                        child: const Icon(
+                          Icons.add_photo_alternate_rounded,
+                          color: Color(0xFF8B5CF6),
+                          size: 28,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Select $imageCount Photos',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'From gallery or camera',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.35),
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
 
-          // Quick pick buttons
-          if (!vm.allImagesSelected)
-            Builder(builder: (_) {
-              final targetIndex = isMultiImage
-                  ? (vm.selectedImages[0] == null ? 0 : (vm.selectedImages[1] == null ? 1 : 0))
-                  : 0;
-              return Row(
+              const SizedBox(height: 16),
+
+              // Gallery + Camera butonları
+              Row(
                 children: [
                   Expanded(
                     child: _buildPickButton(
                       icon: Icons.photo_library_rounded,
-                      label: l10n.generateSourceGallery,
+                      label: selectedCount == 0
+                          ? l10n.generateSourceGallery
+                          : '+ ${imageCount - selectedCount} ${l10n.generateSourceGallery}',
                       color: const Color(0xFF8B5CF6),
-                      onTap: () => vm.pickFromGallery(targetIndex),
+                      onTap: () => vm.pickFromGallery(),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: _buildPickButton(
-                      icon: Icons.camera_alt_rounded,
-                      label: l10n.generateSourceCamera,
-                      color: const Color(0xFFEC4899),
-                      onTap: () => vm.pickFromCamera(targetIndex),
-                    ),
+                    child: Builder(builder: (_) {
+                      // Kamera için ilk boş slot'u bul
+                      int targetIndex = 0;
+                      for (int i = 0; i < imageCount; i++) {
+                        if (vm.selectedImages[i] == null) {
+                          targetIndex = i;
+                          break;
+                        }
+                      }
+                      return _buildPickButton(
+                        icon: Icons.camera_alt_rounded,
+                        label: l10n.generateSourceCamera,
+                        color: const Color(0xFFEC4899),
+                        onTap: () => vm.pickFromCamera(targetIndex),
+                      );
+                    }),
                   ),
                 ],
-              );
-            }),
+              ),
+            ],
+          ] else ...[
+            // Tek fotoğraf — orijinal layout
+            _buildImageSlot(vm, 0),
+          ],
+
+          const SizedBox(height: 20),
+
+          // Quick pick buttons (sadece tek fotoğraf modunda)
+          if (!isMultiImage && !vm.allImagesSelected)
+            Row(
+              children: [
+                Expanded(
+                  child: _buildPickButton(
+                    icon: Icons.photo_library_rounded,
+                    label: l10n.generateSourceGallery,
+                    color: const Color(0xFF8B5CF6),
+                    onTap: () => vm.pickFromGallery(0),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _buildPickButton(
+                    icon: Icons.camera_alt_rounded,
+                    label: l10n.generateSourceCamera,
+                    color: const Color(0xFFEC4899),
+                    onTap: () => vm.pickFromCamera(0),
+                  ),
+                ),
+              ],
+            ),
         ],
       ),
     );
   }
 
   Widget _buildImageSlot(GenerateVideoViewModel vm, int index) {
-    final file = vm.selectedImages[index];
-    final isMultiImage = vm.requiredImageCount == 2;
+    final file = index < vm.selectedImages.length ? vm.selectedImages[index] : null;
+    final isMultiImage = vm.requiredImageCount > 1;
     final label = isMultiImage ? 'Photo ${index + 1}' : null;
 
     if (file != null) {
@@ -631,14 +798,15 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
 
   Widget _buildConfigureImagePreview(GenerateVideoViewModel vm, int index) {
     final file = vm.selectedImages[index];
+    final isMulti = vm.requiredImageCount > 1;
     if (file == null) return const SizedBox.shrink();
     return Stack(
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(16),
           child: SizedBox(
-            width: double.infinity,
-            height: 200,
+            width: isMulti ? 100 : double.infinity,
+            height: isMulti ? 140 : 200,
             child: Image.file(file, fit: BoxFit.cover),
           ),
         ),
@@ -690,15 +858,14 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
             child: Column(
               children: [
                 // Selected photo preview
-                if (vm.requiredImageCount == 2)
+                if (vm.requiredImageCount > 1)
                   SizedBox(
-                    height: 220,
-                    child: Row(
-                      children: [
-                        Expanded(child: _buildConfigureImagePreview(vm, 0)),
-                        const SizedBox(width: 8),
-                        Expanded(child: _buildConfigureImagePreview(vm, 1)),
-                      ],
+                    height: 140,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: vm.requiredImageCount,
+                      separatorBuilder: (_, __) => const SizedBox(width: 8),
+                      itemBuilder: (context, index) => _buildConfigureImagePreview(vm, index),
                     ),
                   )
                 else

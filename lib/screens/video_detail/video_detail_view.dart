@@ -330,10 +330,6 @@ class _VideoDetailViewState extends State<VideoDetailView>
               // Create button
               GestureDetector(
                 onTap: () {
-                  if (!vm.hasEnoughTokens) {
-                    vm.generateVideo();
-                    return;
-                  }
                   vm.pauseVideo();
                   NavigationHelper.push(
                           GenerateVideoView(template: vm.currentTemplate))

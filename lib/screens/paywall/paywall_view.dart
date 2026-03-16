@@ -148,11 +148,7 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                       if (widget.showCloseButton)
                         GestureDetector(
                           onTap: () {
-                            if (Navigator.of(context).canPop()) {
-                              Navigator.of(context).pop();
-                            } else {
-                              NavigationHelper.pushAndRemoveUntil(const MainTabView());
-                            }
+                            NavigationHelper.pushAndRemoveUntil(const MainTabView());
                           },
                           child: Container(
                             width: 36,
