@@ -22,7 +22,7 @@ class HomeViewModel extends BaseViewModel {
   // Kategori filtresi
   String? _selectedCategoryId;
   final ScrollController scrollController = ScrollController();
-  final Map<String, GlobalKey> categoryKeys = {};
+  final Map<String, BuildContext> categoryContexts = {};
 
   List<models.Category> get categories => _categories;
   int get tokenCount => _rc.cachedTokenBalance;
@@ -49,10 +49,7 @@ class HomeViewModel extends BaseViewModel {
           .toList();
       _categories = models.Category.fromTemplateList(templateList);
 
-      // Her kategori için GlobalKey oluştur
-      for (final category in _categories) {
-        categoryKeys[category.id] = GlobalKey();
-      }
+      categoryContexts.clear();
 
       _isInitialized = true;
     } else {
@@ -80,7 +77,6 @@ class HomeViewModel extends BaseViewModel {
     notifyListeners();
 
     if (categoryId == null) {
-      // "Tümü" — en başa scroll
       scrollController.animateTo(
         0,
         duration: const Duration(milliseconds: 400),
@@ -89,19 +85,14 @@ class HomeViewModel extends BaseViewModel {
       return;
     }
 
-    // O kategori bölümüne scroll
-    final key = categoryKeys[categoryId];
-    if (key?.currentContext == null) return;
+    final ctx = categoryContexts[categoryId];
+    if (ctx == null) return;
 
-    final renderBox = key!.currentContext!.findRenderObject() as RenderBox;
-    final offset = renderBox.localToGlobal(Offset.zero);
-    // Fixed header yüksekliği (~108px) çıkar
-    final scrollTarget = scrollController.offset + offset.dy - 108;
-
-    scrollController.animateTo(
-      scrollTarget.clamp(0, scrollController.position.maxScrollExtent),
+    Scrollable.ensureVisible(
+      ctx,
       duration: const Duration(milliseconds: 400),
       curve: Curves.easeInOut,
+      alignmentPolicy: ScrollPositionAlignmentPolicy.explicit,
     );
   }
 

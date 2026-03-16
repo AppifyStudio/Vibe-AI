@@ -83,43 +83,35 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
                 ),
               ),
               // Scrollable content
-              viewModel.isLoading
-                  ? const Center(
-                      child: Padding(
-                        padding: EdgeInsets.only(top: 120),
-                        child: CircularProgressIndicator(
-                          color: AppColors.primary,
-                          strokeWidth: 2.5,
+              SingleChildScrollView(
+                controller: viewModel.scrollController,
+                physics: const BouncingScrollPhysics(),
+                child: Column(
+                  children: [
+                    const SizedBox(height: 112),
+                    if (viewModel.isLoading)
+                      const SizedBox(
+                        height: 300,
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.primary,
+                            strokeWidth: 2.5,
+                          ),
                         ),
-                      ),
-                    )
-                  : viewModel.errorMessage != null
-                      ? _buildErrorState(viewModel)
-                      : CustomScrollView(
-                          controller: viewModel.scrollController,
-                          physics: const BouncingScrollPhysics(),
-                          slivers: [
-                            // Space for fixed header + tabs
-                            const SliverToBoxAdapter(
-                              child: SizedBox(height: 112),
-                            ),
-                            // Category sections
-                            SliverToBoxAdapter(
-                              child: Column(
-                                children: viewModel.visibleCategories
-                                    .asMap()
-                                    .entries
-                                    .map((entry) => _buildCategorySection(
-                                        entry.value, viewModel,
-                                        isFirst: entry.key == 0))
-                                    .toList(),
-                              ),
-                            ),
-                            const SliverToBoxAdapter(
-                              child: SizedBox(height: 100),
-                            ),
-                          ],
-                        ),
+                      )
+                    else if (viewModel.errorMessage != null)
+                      _buildErrorState(viewModel)
+                    else
+                      ...viewModel.visibleCategories
+                          .asMap()
+                          .entries
+                          .map((entry) => _buildCategorySection(
+                              entry.value, viewModel,
+                              isFirst: entry.key == 0)),
+                    const SizedBox(height: 100),
+                  ],
+                ),
+              ),
               // Fixed header + category tabs with blur
               Column(
                 mainAxisSize: MainAxisSize.min,
@@ -443,38 +435,47 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
 
     // First category gets featured 2-column layout
     if (isFirst && category.templates.length >= 2) {
-      return _buildFeaturedSection(category, viewModel, screenWidth);
+      return Builder(
+        builder: (ctx) {
+          viewModel.categoryContexts[category.id] = ctx;
+          return _buildFeaturedSection(category, viewModel, screenWidth);
+        },
+      );
     }
 
     final cardWidth = (screenWidth - 48) / 2.5;
     final cardHeight = cardWidth * 1.55;
 
-    return Column(
-      key: viewModel.categoryKeys[category.id],
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildSectionHeader(category),
-        SizedBox(
-          height: cardHeight,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: category.templates.length.clamp(0, 6),
-            itemBuilder: (context, index) {
-              return _buildTemplateCard(
-                category.templates[index],
-                viewModel,
-                cardWidth,
-                cardHeight,
-                categoryTemplates: category.templates,
-                templateIndex: index,
-              );
-            },
-          ),
-        ),
-        const SizedBox(height: 8),
-      ],
+    return Builder(
+      builder: (ctx) {
+        viewModel.categoryContexts[category.id] = ctx;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildSectionHeader(category),
+            SizedBox(
+              height: cardHeight,
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: category.templates.length.clamp(0, 6),
+                itemBuilder: (context, index) {
+                  return _buildTemplateCard(
+                    category.templates[index],
+                    viewModel,
+                    cardWidth,
+                    cardHeight,
+                    categoryTemplates: category.templates,
+                    templateIndex: index,
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
+        );
+      },
     );
   }
 
@@ -484,7 +485,6 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
     final cardHeight = cardWidth * 1.5;
 
     return Column(
-      key: viewModel.categoryKeys[category.id],
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionHeader(category),
