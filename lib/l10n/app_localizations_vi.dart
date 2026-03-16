@@ -79,10 +79,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get paywallPlanYearlyTitle => 'Hàng năm';
 
   @override
-  String get paywallPlanYearlySubtitle => 'Tiết kiệm 90%  ·  Tự động gia hạn';
+  String get paywallPlanMonthlyTitle => 'Hàng tháng';
+
+  @override
+  String get paywallPlanMonthlySubtitle => 'Tiết kiệm 50%  ·  Tự động gia hạn';
+
+  @override
+  String get paywallPlanYearlySubtitle => 'Tiết kiệm 75%  ·  Tự động gia hạn';
 
   @override
   String get paywallBestOffer => 'Ưu Đãi Tốt Nhất';
+
+  @override
+  String get paywallPopular => 'Phổ Biến';
 
   @override
   String get paywallContinueButton => 'Tiếp tục';

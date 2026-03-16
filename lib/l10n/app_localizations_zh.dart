@@ -77,10 +77,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paywallPlanYearlyTitle => '年订阅';
 
   @override
-  String get paywallPlanYearlySubtitle => '省90%  ·  自动续订';
+  String get paywallPlanMonthlyTitle => '月订阅';
+
+  @override
+  String get paywallPlanMonthlySubtitle => '省50%  ·  自动续订';
+
+  @override
+  String get paywallPlanYearlySubtitle => '省75%  ·  自动续订';
 
   @override
   String get paywallBestOffer => '最优惠';
+
+  @override
+  String get paywallPopular => '热门';
 
   @override
   String get paywallContinueButton => '继续';

@@ -79,10 +79,20 @@ class AppLocalizationsId extends AppLocalizations {
   String get paywallPlanYearlyTitle => 'Tahunan';
 
   @override
-  String get paywallPlanYearlySubtitle => 'Hemat 90%  ·  Perpanjangan otomatis';
+  String get paywallPlanMonthlyTitle => 'Bulanan';
+
+  @override
+  String get paywallPlanMonthlySubtitle =>
+      'Hemat 50%  ·  Perpanjangan otomatis';
+
+  @override
+  String get paywallPlanYearlySubtitle => 'Hemat 75%  ·  Perpanjangan otomatis';
 
   @override
   String get paywallBestOffer => 'Penawaran Terbaik';
+
+  @override
+  String get paywallPopular => 'Populer';
 
   @override
   String get paywallContinueButton => 'Lanjut';

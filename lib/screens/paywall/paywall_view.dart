@@ -236,6 +236,8 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                       _buildPlanCard(context, viewModel, 0),
                       const SizedBox(height: 10),
                       _buildPlanCard(context, viewModel, 1),
+                      const SizedBox(height: 10),
+                      _buildPlanCard(context, viewModel, 2),
 
                       const SizedBox(height: 14),
 
@@ -562,8 +564,21 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
     final isSelected = viewModel.selectedPlanIndex == index;
     // RC'den gerçek fiyat varsa onu kullan
     final displayPrice = viewModel.getPackagePrice(index);
-    final title = index == 0 ? l10n.paywallPlanWeeklyTitle : l10n.paywallPlanYearlyTitle;
-    final subtitle = index == 0 ? l10n.paywallPlanWeeklySubtitle : l10n.paywallPlanYearlySubtitle;
+    String title;
+    String subtitle;
+    switch (index) {
+      case 0:
+        title = l10n.paywallPlanWeeklyTitle;
+        subtitle = l10n.paywallPlanWeeklySubtitle;
+        break;
+      case 1:
+        title = l10n.paywallPlanMonthlyTitle;
+        subtitle = l10n.paywallPlanMonthlySubtitle;
+        break;
+      default:
+        title = l10n.paywallPlanYearlyTitle;
+        subtitle = l10n.paywallPlanYearlySubtitle;
+    }
 
     return GestureDetector(
       onTap: () => viewModel.selectPlan(index),
@@ -676,6 +691,36 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                     const SizedBox(width: 4),
                     Text(
                       l10n.paywallBestOffer,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          // Popular badge
+          if (plan.isPopular)
+            Positioned(
+              top: -10,
+              right: 16,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF3B82F6), Color(0xFF06B6D4)],
+                  ),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.local_fire_department, color: Colors.white, size: 12),
+                    const SizedBox(width: 4),
+                    Text(
+                      l10n.paywallPopular,
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 11,

@@ -252,10 +252,22 @@ abstract class AppLocalizations {
   /// **'Yearly'**
   String get paywallPlanYearlyTitle;
 
+  /// No description provided for @paywallPlanMonthlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get paywallPlanMonthlyTitle;
+
+  /// No description provided for @paywallPlanMonthlySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save 50%  ·  Auto-renewable'**
+  String get paywallPlanMonthlySubtitle;
+
   /// No description provided for @paywallPlanYearlySubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Save 90%  ·  Auto-renewable'**
+  /// **'Save 75%  ·  Auto-renewable'**
   String get paywallPlanYearlySubtitle;
 
   /// No description provided for @paywallBestOffer.
@@ -263,6 +275,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Best Offer'**
   String get paywallBestOffer;
+
+  /// No description provided for @paywallPopular.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular'**
+  String get paywallPopular;
 
   /// No description provided for @paywallContinueButton.
   ///

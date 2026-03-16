@@ -77,10 +77,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get paywallPlanYearlyTitle => '연간';
 
   @override
-  String get paywallPlanYearlySubtitle => '90% 절약  ·  자동 갱신';
+  String get paywallPlanMonthlyTitle => '월간';
+
+  @override
+  String get paywallPlanMonthlySubtitle => '50% 절약  ·  자동 갱신';
+
+  @override
+  String get paywallPlanYearlySubtitle => '75% 절약  ·  자동 갱신';
 
   @override
   String get paywallBestOffer => '최고 혜택';
+
+  @override
+  String get paywallPopular => '인기';
 
   @override
   String get paywallContinueButton => '계속';

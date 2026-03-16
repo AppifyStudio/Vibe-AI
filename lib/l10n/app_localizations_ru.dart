@@ -80,10 +80,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get paywallPlanYearlyTitle => 'Год';
 
   @override
-  String get paywallPlanYearlySubtitle => 'Экономия 90%  ·  Автопродление';
+  String get paywallPlanMonthlyTitle => 'Месяц';
+
+  @override
+  String get paywallPlanMonthlySubtitle => 'Экономия 50%  ·  Автопродление';
+
+  @override
+  String get paywallPlanYearlySubtitle => 'Экономия 75%  ·  Автопродление';
 
   @override
   String get paywallBestOffer => 'Лучшее предложение';
+
+  @override
+  String get paywallPopular => 'Популярный';
 
   @override
   String get paywallContinueButton => 'Продолжить';

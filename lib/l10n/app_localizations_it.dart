@@ -80,11 +80,21 @@ class AppLocalizationsIt extends AppLocalizations {
   String get paywallPlanYearlyTitle => 'Annuale';
 
   @override
+  String get paywallPlanMonthlyTitle => 'Mensile';
+
+  @override
+  String get paywallPlanMonthlySubtitle =>
+      'Risparmia il 50%  ·  Rinnovo automatico';
+
+  @override
   String get paywallPlanYearlySubtitle =>
-      'Risparmia il 90%  ·  Rinnovo automatico';
+      'Risparmia il 75%  ·  Rinnovo automatico';
 
   @override
   String get paywallBestOffer => 'Migliore offerta';
+
+  @override
+  String get paywallPopular => 'Popolare';
 
   @override
   String get paywallContinueButton => 'Continua';

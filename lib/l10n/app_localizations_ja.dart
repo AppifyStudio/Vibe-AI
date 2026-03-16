@@ -77,10 +77,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get paywallPlanYearlyTitle => '年間プラン';
 
   @override
-  String get paywallPlanYearlySubtitle => '90%お得  ·  自動更新';
+  String get paywallPlanMonthlyTitle => '月間プラン';
+
+  @override
+  String get paywallPlanMonthlySubtitle => '50%お得  ·  自動更新';
+
+  @override
+  String get paywallPlanYearlySubtitle => '75%お得  ·  自動更新';
 
   @override
   String get paywallBestOffer => '一番お得';
+
+  @override
+  String get paywallPopular => '人気';
 
   @override
   String get paywallContinueButton => '続ける';

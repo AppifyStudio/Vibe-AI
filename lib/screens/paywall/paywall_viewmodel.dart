@@ -8,7 +8,7 @@ class PaywallViewModel extends BaseViewModel {
   final GetStorageHelper _storageHelper = GetStorageHelper();
   final RevenueCatService _rc = RevenueCatService();
 
-  int _selectedPlanIndex = 1; // Yearly selected by default
+  int _selectedPlanIndex = 2; // Yearly selected by default
   bool _isPurchasing = false;
   List<Package> _packages = [];
 
@@ -17,7 +17,14 @@ class PaywallViewModel extends BaseViewModel {
   List<Package> get packages => _packages;
 
   // Token miktarları (RC offering'e göre belirlenir)
-  int get currentTokens => _selectedPlanIndex == 0 ? 1350 : 10500;
+  int get currentTokens {
+    switch (_selectedPlanIndex) {
+      case 0: return 1350;
+      case 1: return 2500;
+      case 2: return 10500;
+      default: return 2500;
+    }
+  }
 
   // Fallback plan bilgileri (RC yüklenemezse)
   final List<SubscriptionPlan> fallbackPlans = [
@@ -27,13 +34,23 @@ class PaywallViewModel extends BaseViewModel {
       price: '\$4.99',
       tokens: 1350,
       isBestOffer: false,
+      isPopular: false,
+    ),
+    SubscriptionPlan(
+      title: 'Monthly',
+      subtitle: 'Save 50%  •  Auto-renewable',
+      price: '\$9.99',
+      tokens: 2500,
+      isBestOffer: false,
+      isPopular: true,
     ),
     SubscriptionPlan(
       title: 'Yearly',
-      subtitle: 'Save 90%  •  Auto-renewable',
+      subtitle: 'Save 75%  •  Auto-renewable',
       price: '\$29.99',
       tokens: 10500,
       isBestOffer: true,
+      isPopular: false,
     ),
   ];
 
@@ -44,22 +61,26 @@ class PaywallViewModel extends BaseViewModel {
       final offerings = await _rc.getOfferings();
       if (offerings?.current != null) {
         final allPackages = offerings!.current!.availablePackages;
-        // UI sırasına göre eşleştir: [0] = weekly, [1] = yearly
+        // UI sırasına göre eşleştir: [0] = weekly, [1] = monthly, [2] = yearly
         Package? weeklyPkg;
+        Package? monthlyPkg;
         Package? yearlyPkg;
         for (final pkg in allPackages) {
           final id = pkg.storeProduct.identifier.toLowerCase();
           if (id.contains('weekly') || pkg.packageType == PackageType.weekly) {
             weeklyPkg = pkg;
+          } else if (id.contains('monthly') || pkg.packageType == PackageType.monthly) {
+            monthlyPkg = pkg;
           } else if (id.contains('yearly') || id.contains('annual') || pkg.packageType == PackageType.annual) {
             yearlyPkg = pkg;
           }
         }
         _packages = [
           if (weeklyPkg != null) weeklyPkg,
+          if (monthlyPkg != null) monthlyPkg,
           if (yearlyPkg != null) yearlyPkg,
         ];
-        debugPrint('PaywallVM: ${_packages.length} paket yüklendi (weekly=${weeklyPkg != null}, yearly=${yearlyPkg != null})');
+        debugPrint('PaywallVM: ${_packages.length} paket yüklendi (weekly=${weeklyPkg != null}, monthly=${monthlyPkg != null}, yearly=${yearlyPkg != null})');
       }
     } catch (e) {
       debugPrint('PaywallVM: Offerings yüklenemedi: $e');
@@ -151,6 +172,7 @@ class SubscriptionPlan {
   final String price;
   final int tokens;
   final bool isBestOffer;
+  final bool isPopular;
 
   SubscriptionPlan({
     required this.title,
@@ -158,5 +180,6 @@ class SubscriptionPlan {
     required this.price,
     required this.tokens,
     required this.isBestOffer,
+    this.isPopular = false,
   });
 }
