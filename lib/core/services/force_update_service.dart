@@ -4,31 +4,34 @@ import 'package:flutter/foundation.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 class ForceUpdateService {
-  static const String _configUrl =
-      'https://cdn.appifystudio.net/files/vibe-ai/app_config.json';
+  static const String _appId = '6740588437';
 
-  /// Remote config'den minimum version kontrolü yapar.
-  /// Güncelleme gerekiyorsa true döner.
+  /// App Store'daki versiyonu çeker, mevcut versiyon eskiyse true döner.
   static Future<bool> checkForUpdate() async {
     try {
       final packageInfo = await PackageInfo.fromPlatform();
-      final currentVersion = packageInfo.version; // e.g. "1.1.0"
+      final currentVersion = packageInfo.version;
 
       final client = HttpClient();
       client.connectionTimeout = const Duration(seconds: 5);
-      final request = await client.getUrl(Uri.parse(_configUrl));
+      final request = await client.getUrl(
+        Uri.parse('https://itunes.apple.com/lookup?id=$_appId'),
+      );
       final response = await request.close();
 
       if (response.statusCode == 200) {
         final body = await response.transform(utf8.decoder).join();
         final json = jsonDecode(body) as Map<String, dynamic>;
+        final results = json['results'] as List?;
 
-        final minVersion = json['min_version'] as String? ?? '1.0.0';
-        final forceUpdate = json['force_update'] as bool? ?? false;
-
-        if (forceUpdate && _isVersionLower(currentVersion, minVersion)) {
-          debugPrint('ForceUpdate: Güncelleme gerekli ($currentVersion < $minVersion)');
-          return true;
+        if (results != null && results.isNotEmpty) {
+          final storeVersion = results[0]['version'] as String?;
+          if (storeVersion != null &&
+              _isVersionLower(currentVersion, storeVersion)) {
+            debugPrint(
+                'ForceUpdate: Güncelleme gerekli ($currentVersion < $storeVersion)');
+            return true;
+          }
         }
       }
       client.close();
@@ -53,5 +56,5 @@ class ForceUpdateService {
   }
 
   static String get appStoreUrl =>
-      'https://apps.apple.com/app/id6740588437';
+      'https://apps.apple.com/app/id$_appId';
 }
