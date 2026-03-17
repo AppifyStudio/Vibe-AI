@@ -171,5 +171,9 @@
   "errorVideoCreationFailed": "Video tidak dapat dibuat",
   "errorVideoLoadFailed": "Video tidak dapat dimuat",
 
-  "progressPercent": "{value}%"
+  "progressPercent": "{value}%",
+
+  "forceUpdateTitle": "Pembaruan Diperlukan",
+  "forceUpdateBody": "Versi baru dengan peningkatan penting tersedia. Perbarui untuk melanjutkan.",
+  "forceUpdateButton": "Perbarui Sekarang"
 }

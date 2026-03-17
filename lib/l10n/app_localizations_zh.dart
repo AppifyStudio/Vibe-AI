@@ -507,4 +507,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String progressPercent(int value) {
     return '$value%';
   }
+
+  @override
+  String get forceUpdateTitle => '需要更新';
+
+  @override
+  String get forceUpdateBody => '包含重要改进的新版本已发布。请更新以继续使用。';
+
+  @override
+  String get forceUpdateButton => '立即更新';
 }

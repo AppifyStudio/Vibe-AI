@@ -507,4 +507,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String progressPercent(int value) {
     return '$value%';
   }
+
+  @override
+  String get forceUpdateTitle => '업데이트 필요';
+
+  @override
+  String get forceUpdateBody =>
+      '중요한 개선 사항이 포함된 새 버전을 사용할 수 있습니다. 계속하려면 업데이트하세요.';
+
+  @override
+  String get forceUpdateButton => '지금 업데이트';
 }

@@ -171,5 +171,9 @@
   "errorVideoCreationFailed": "No se pudo crear el video",
   "errorVideoLoadFailed": "No se pudo cargar el video",
 
-  "progressPercent": "{value}%"
+  "progressPercent": "{value}%",
+
+  "forceUpdateTitle": "Actualización requerida",
+  "forceUpdateBody": "Una nueva versión con mejoras importantes está disponible. Actualiza para continuar.",
+  "forceUpdateButton": "Actualizar ahora"
 }

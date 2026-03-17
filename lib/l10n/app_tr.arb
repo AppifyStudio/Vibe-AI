@@ -171,5 +171,9 @@
   "errorVideoCreationFailed": "Video oluşturulamadı",
   "errorVideoLoadFailed": "Video yüklenemedi",
 
-  "progressPercent": "%{value}"
+  "progressPercent": "%{value}",
+
+  "forceUpdateTitle": "Güncelleme Gerekli",
+  "forceUpdateBody": "Önemli iyileştirmeler içeren yeni bir sürüm mevcut. Devam etmek için lütfen güncelleyin.",
+  "forceUpdateButton": "Şimdi Güncelle"
 }

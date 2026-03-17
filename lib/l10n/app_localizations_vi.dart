@@ -516,4 +516,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String progressPercent(int value) {
     return '$value%';
   }
+
+  @override
+  String get forceUpdateTitle => 'Cần cập nhật';
+
+  @override
+  String get forceUpdateBody =>
+      'Phiên bản mới với các cải tiến quan trọng đã có sẵn. Vui lòng cập nhật để tiếp tục.';
+
+  @override
+  String get forceUpdateButton => 'Cập nhật ngay';
 }

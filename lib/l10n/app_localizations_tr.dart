@@ -523,4 +523,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String progressPercent(int value) {
     return '%$value';
   }
+
+  @override
+  String get forceUpdateTitle => 'Güncelleme Gerekli';
+
+  @override
+  String get forceUpdateBody =>
+      'Önemli iyileştirmeler içeren yeni bir sürüm mevcut. Devam etmek için lütfen güncelleyin.';
+
+  @override
+  String get forceUpdateButton => 'Şimdi Güncelle';
 }

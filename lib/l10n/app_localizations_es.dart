@@ -525,4 +525,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String progressPercent(int value) {
     return '$value%';
   }
+
+  @override
+  String get forceUpdateTitle => 'Actualización requerida';
+
+  @override
+  String get forceUpdateBody =>
+      'Una nueva versión con mejoras importantes está disponible. Actualiza para continuar.';
+
+  @override
+  String get forceUpdateButton => 'Actualizar ahora';
 }

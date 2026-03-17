@@ -171,5 +171,9 @@
   "errorVideoCreationFailed": "Không thể tạo video",
   "errorVideoLoadFailed": "Không thể tải video",
 
-  "progressPercent": "{value}%"
+  "progressPercent": "{value}%",
+
+  "forceUpdateTitle": "Cần cập nhật",
+  "forceUpdateBody": "Phiên bản mới với các cải tiến quan trọng đã có sẵn. Vui lòng cập nhật để tiếp tục.",
+  "forceUpdateButton": "Cập nhật ngay"
 }

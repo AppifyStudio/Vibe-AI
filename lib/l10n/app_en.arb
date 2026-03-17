@@ -219,5 +219,9 @@
   "progressPercent": "{value}%",
   "@progressPercent": {
     "placeholders": { "value": { "type": "int" } }
-  }
+  },
+
+  "forceUpdateTitle": "Update Required",
+  "forceUpdateBody": "A new version is available with important improvements. Please update to continue.",
+  "forceUpdateButton": "Update Now"
 }
