@@ -1,7 +1,15 @@
 {
   "@@locale": "vi",
 
-  "appTitle": "Vibe AI",
+  "appTitle": "Vidova",
+  "shareAppMessage": "Biến ảnh của bạn thành video AI trong vài giây! 🎬 Thử ngay với Vidova:",
+  "categoryTrending": "Xu hướng",
+  "categoryFun": "Vui nhộn",
+  "categoryLifestyle": "Phong cách sống",
+  "category3d": "3D",
+  "categoryDance": "Nhảy",
+  "categoryProduct": "Sản phẩm",
+  "categoryHoliday": "Ngày lễ",
 
   "splashSubtitle": "Tạo Video từ Ảnh",
 

@@ -8,10 +8,10 @@ import '../../core/services/revenue_cat_service.dart';
 import '../paywall/paywall_view.dart';
 
 class SettingsViewModel extends BaseViewModel {
-  static const _privacyUrl = 'https://appifystudio.net/privacy/vibe-ai-privacy.html';
-  static const _termsUrl = 'https://appifystudio.net/terms/vibe-ai-terms.html';
-  static const _appStoreUrl = 'https://apps.apple.com/us/app/vibe-ai-photo-to-video-maker/id6759715005';
-  static const _appId = '6759715005';
+  static const _privacyUrl = 'https://cdn.appifystudio.net/files/Vidova/Vidova-AI-Video-Generator-privacy-v3.html';
+  static const _termsUrl = 'https://cdn.appifystudio.net/files/Vidova/Vidova-AI-Video-Generator-terms-v3.html';
+  static const _appStoreUrl = 'https://apps.apple.com/us/app/vidova-ai-video-generator/id6799873787';
+  static const _appId = '6799873787';
 
   final GetStorageHelper _storageHelper = GetStorageHelper();
   final RevenueCatService _rc = RevenueCatService();
@@ -40,7 +40,7 @@ class SettingsViewModel extends BaseViewModel {
 
   Future<void> openSupport() async {
     await launchUrl(
-      Uri.parse('mailto:support@appifyteam.com'),
+      Uri.parse('mailto:support@appifystudio.net'),
     );
   }
 
@@ -53,8 +53,8 @@ class SettingsViewModel extends BaseViewModel {
     }
   }
 
-  Future<void> shareApp() async {
-    await Share.share('Vibe AI: Photo to Video Maker\n$_appStoreUrl');
+  Future<void> shareApp(String message) async {
+    await Share.share('$message\n$_appStoreUrl');
   }
 
   Future<bool> restorePurchases() async {

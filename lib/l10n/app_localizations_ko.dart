@@ -9,7 +9,31 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
-  String get appTitle => 'Vibe AI';
+  String get appTitle => 'Vidova';
+
+  @override
+  String get shareAppMessage => '사진을 몇 초 만에 AI 영상으로! 🎬 지금 Vidova로 만들어보세요:';
+
+  @override
+  String get categoryTrending => '트렌드';
+
+  @override
+  String get categoryFun => '재미';
+
+  @override
+  String get categoryLifestyle => '라이프스타일';
+
+  @override
+  String get category3d => '3D';
+
+  @override
+  String get categoryDance => '댄스';
+
+  @override
+  String get categoryProduct => '제품';
+
+  @override
+  String get categoryHoliday => '홀리데이';
 
   @override
   String get splashSubtitle => '사진을 동영상으로';

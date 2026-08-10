@@ -1,4 +1,4 @@
-package com.appifystudio.vibeai
+package com.appifystudio.vidova
 
 import io.flutter.embedding.android.FlutterActivity
 

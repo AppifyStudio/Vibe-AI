@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../core/base/base_view.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/helpers/category_l10n.dart';
 import '../../core/helpers/error_resolver.dart';
 import '../../core/helpers/navigation_helper.dart';
 import '../../core/models/category.dart';
@@ -219,7 +220,7 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
                       colors: [Color(0xFF8B5CF6), Color(0xFFEC4899)],
                     ).createShader(bounds),
                     child: const Text(
-                      'Vibe',
+                      'Vidova',
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w800,
@@ -362,7 +363,7 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
               final isSelected =
                   viewModel.selectedCategoryId == category.id;
               return _buildCategoryPill(
-                name: category.name,
+                name: localizedCategoryName(context, category),
                 isSelected: isSelected,
                 onTap: () => viewModel.selectCategoryAndScroll(category.id),
               );
@@ -534,7 +535,7 @@ class _HomeViewState extends BaseViewState<HomeViewModel, HomeView> {
               ),
               const SizedBox(width: 10),
               Text(
-                category.name,
+                localizedCategoryName(context, category),
                 style: const TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w700,

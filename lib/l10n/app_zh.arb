@@ -1,7 +1,15 @@
 {
   "@@locale": "zh",
 
-  "appTitle": "Vibe AI",
+  "appTitle": "Vidova",
+  "shareAppMessage": "几秒钟把照片变成AI视频！🎬 快来试试 Vidova：",
+  "categoryTrending": "热门",
+  "categoryFun": "趣味",
+  "categoryLifestyle": "生活方式",
+  "category3d": "3D",
+  "categoryDance": "舞蹈",
+  "categoryProduct": "产品",
+  "categoryHoliday": "节日",
 
   "splashSubtitle": "照片转视频制作器",
 

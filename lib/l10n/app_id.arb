@@ -1,7 +1,15 @@
 {
   "@@locale": "id",
 
-  "appTitle": "Vibe AI",
+  "appTitle": "Vidova",
+  "shareAppMessage": "Ubah fotomu jadi video AI dalam hitungan detik! 🎬 Coba Vidova sekarang:",
+  "categoryTrending": "Tren",
+  "categoryFun": "Seru",
+  "categoryLifestyle": "Gaya Hidup",
+  "category3d": "3D",
+  "categoryDance": "Tari",
+  "categoryProduct": "Produk",
+  "categoryHoliday": "Liburan",
 
   "splashSubtitle": "Pembuat Video dari Foto",
 

@@ -9,7 +9,32 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
-  String get appTitle => 'Vibe AI';
+  String get appTitle => 'Vidova';
+
+  @override
+  String get shareAppMessage =>
+      'Преврати свои фото в ИИ-видео за секунды! 🎬 Попробуй Vidova:';
+
+  @override
+  String get categoryTrending => 'Тренды';
+
+  @override
+  String get categoryFun => 'Веселье';
+
+  @override
+  String get categoryLifestyle => 'Стиль жизни';
+
+  @override
+  String get category3d => '3D';
+
+  @override
+  String get categoryDance => 'Танцы';
+
+  @override
+  String get categoryProduct => 'Продукт';
+
+  @override
+  String get categoryHoliday => 'Праздники';
 
   @override
   String get splashSubtitle => 'Видео из фото с ИИ';

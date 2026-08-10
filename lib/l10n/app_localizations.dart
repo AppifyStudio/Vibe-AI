@@ -123,8 +123,56 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Vibe AI'**
+  /// **'Vidova'**
   String get appTitle;
+
+  /// No description provided for @shareAppMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn your photos into AI videos in seconds! 🎬 Try it now with Vidova:'**
+  String get shareAppMessage;
+
+  /// No description provided for @categoryTrending.
+  ///
+  /// In en, this message translates to:
+  /// **'Trending'**
+  String get categoryTrending;
+
+  /// No description provided for @categoryFun.
+  ///
+  /// In en, this message translates to:
+  /// **'Fun'**
+  String get categoryFun;
+
+  /// No description provided for @categoryLifestyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifestyle'**
+  String get categoryLifestyle;
+
+  /// No description provided for @category3d.
+  ///
+  /// In en, this message translates to:
+  /// **'3D'**
+  String get category3d;
+
+  /// No description provided for @categoryDance.
+  ///
+  /// In en, this message translates to:
+  /// **'Dance'**
+  String get categoryDance;
+
+  /// No description provided for @categoryProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get categoryProduct;
+
+  /// No description provided for @categoryHoliday.
+  ///
+  /// In en, this message translates to:
+  /// **'Holiday'**
+  String get categoryHoliday;
 
   /// No description provided for @splashSubtitle.
   ///

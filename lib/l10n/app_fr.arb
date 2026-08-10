@@ -1,7 +1,15 @@
 {
   "@@locale": "fr",
 
-  "appTitle": "Vibe AI",
+  "appTitle": "Vidova",
+  "shareAppMessage": "Transforme tes photos en vidéos IA en quelques secondes ! 🎬 Essaie Vidova :",
+  "categoryTrending": "Tendances",
+  "categoryFun": "Fun",
+  "categoryLifestyle": "Style de vie",
+  "category3d": "3D",
+  "categoryDance": "Danse",
+  "categoryProduct": "Produit",
+  "categoryHoliday": "Fêtes",
 
   "splashSubtitle": "Créateur de Vidéos à partir de Photos",
 

@@ -37,11 +37,11 @@ void main() async {
     ),
   );
 
-  runApp(const VibeAIApp());
+  runApp(const VidovaApp());
 }
 
-class VibeAIApp extends StatelessWidget {
-  const VibeAIApp({super.key});
+class VidovaApp extends StatelessWidget {
+  const VidovaApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +58,7 @@ class VibeAIApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => SettingsViewModel()),
       ],
       child: MaterialApp(
-        title: 'Vibe AI',
+        title: 'Vidova',
         debugShowCheckedModeBanner: false,
         navigatorKey: NavigationHelper.navigatorKey,
         localizationsDelegates: const [

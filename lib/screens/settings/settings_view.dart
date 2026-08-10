@@ -109,7 +109,9 @@ class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> 
                     icon: Icons.share_rounded,
                     iconColor: const Color(0xFF3B82F6),
                     title: AppLocalizations.of(context).settingsShareApp,
-                    onTap: viewModel.shareApp,
+                    onTap: () => viewModel.shareApp(
+                      AppLocalizations.of(context).shareAppMessage,
+                    ),
                   ),
                   _SettingItem(
                     icon: Icons.headset_mic_rounded,
@@ -145,7 +147,7 @@ class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> 
               const SizedBox(height: 32),
               Center(
                 child: Text(
-                  'Vibe AI v1.0.0',
+                  'Vidova v1.0.0',
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.2),
                     fontSize: 12,

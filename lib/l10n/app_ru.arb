@@ -1,7 +1,15 @@
 {
   "@@locale": "ru",
 
-  "appTitle": "Vibe AI",
+  "appTitle": "Vidova",
+  "shareAppMessage": "Преврати свои фото в ИИ-видео за секунды! 🎬 Попробуй Vidova:",
+  "categoryTrending": "Тренды",
+  "categoryFun": "Веселье",
+  "categoryLifestyle": "Стиль жизни",
+  "category3d": "3D",
+  "categoryDance": "Танцы",
+  "categoryProduct": "Продукт",
+  "categoryHoliday": "Праздники",
 
   "splashSubtitle": "Видео из фото с ИИ",
 

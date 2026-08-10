@@ -1940,8 +1940,8 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                                   await Share.shareXFiles(
                                     [XFile(vm.cachedVideoFile!.path, mimeType: 'video/mp4')],
                                     text: vm.template != null
-                                        ? '${vm.template!.title} - Vibe AI'
-                                        : 'Vibe AI',
+                                        ? '${vm.template!.title} - Vidova'
+                                        : 'Vidova',
                                     sharePositionOrigin: box != null
                                         ? box.localToGlobal(Offset.zero) & box.size
                                         : null,

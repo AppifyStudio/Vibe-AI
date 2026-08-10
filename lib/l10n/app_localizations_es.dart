@@ -9,7 +9,32 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
-  String get appTitle => 'Vibe AI';
+  String get appTitle => 'Vidova';
+
+  @override
+  String get shareAppMessage =>
+      '¡Convierte tus fotos en videos con IA en segundos! 🎬 Pruébalo con Vidova:';
+
+  @override
+  String get categoryTrending => 'Tendencias';
+
+  @override
+  String get categoryFun => 'Diversión';
+
+  @override
+  String get categoryLifestyle => 'Estilo de vida';
+
+  @override
+  String get category3d => '3D';
+
+  @override
+  String get categoryDance => 'Baile';
+
+  @override
+  String get categoryProduct => 'Producto';
+
+  @override
+  String get categoryHoliday => 'Fiestas';
 
   @override
   String get splashSubtitle => 'Creador de Videos con Fotos';

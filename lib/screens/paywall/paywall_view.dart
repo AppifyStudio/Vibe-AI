@@ -18,16 +18,30 @@ class PaywallView extends BaseView<PaywallViewModel> {
 }
 
 class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   late VideoPlayerController _videoController;
   bool _isVideoInitialized = false;
   late final AnimationController _shimmerController;
   late final AnimationController _glowController;
   bool _isMuted = false;
+  bool _isForeground = true;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _isForeground = state == AppLifecycleState.resumed;
+    if (!_isVideoInitialized) return;
+    if (_isForeground) {
+      _videoController.play();
+    } else {
+      // Uygulama arka plana geçince videoyu (ve sesini) durdur
+      _videoController.pause();
+    }
+  }
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _shimmerController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 4000),
@@ -50,7 +64,8 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
         _videoController.setVolume(1);
         _videoController.play();
         _videoController.addListener(() {
-          if (_isVideoInitialized &&
+          if (_isForeground &&
+              _isVideoInitialized &&
               !_videoController.value.isPlaying &&
               !_videoController.value.isBuffering &&
               _videoController.value.isInitialized) {
@@ -62,6 +77,7 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _isVideoInitialized = false;
     _shimmerController.stop();
     _glowController.stop();
@@ -318,12 +334,15 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                       const SizedBox(height: 12),
 
                       // Links
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
                           GestureDetector(
                             onTap: () => launchUrl(
-                              Uri.parse('https://appifystudio.net/terms/vibe-ai-terms.html'),
+                              Uri.parse('https://cdn.appifystudio.net/files/Vidova/Vidova-AI-Video-Generator-terms-v3.html'),
                               mode: LaunchMode.inAppBrowserView,
                             ),
                             child: Text(
@@ -342,7 +361,7 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                           ),
                           GestureDetector(
                             onTap: () => launchUrl(
-                              Uri.parse('https://appifystudio.net/privacy/vibe-ai-privacy.html'),
+                              Uri.parse('https://cdn.appifystudio.net/files/Vidova/Vidova-AI-Video-Generator-privacy-v3.html'),
                               mode: LaunchMode.inAppBrowserView,
                             ),
                             child: Text(
@@ -511,7 +530,8 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                               ),
                             ),
                           ),
-                        ],
+                          ],
+                        ),
                       ),
                       const SizedBox(height: 24),
                     ],

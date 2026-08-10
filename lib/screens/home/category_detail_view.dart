@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/helpers/category_l10n.dart';
 import '../../core/helpers/navigation_helper.dart';
 import '../../core/models/category.dart';
 import '../../core/models/video_template.dart';
@@ -48,7 +49,7 @@ class CategoryDetailView extends StatelessWidget {
                   const SizedBox(width: 14),
                   Expanded(
                     child: Text(
-                      category.name,
+                      localizedCategoryName(context, category),
                       style: const TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,

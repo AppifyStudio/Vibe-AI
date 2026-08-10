@@ -1,7 +1,15 @@
 {
   "@@locale": "ja",
 
-  "appTitle": "Vibe AI",
+  "appTitle": "Vidova",
+  "shareAppMessage": "写真を数秒でAI動画に！🎬 Vidovaで今すぐ試そう:",
+  "categoryTrending": "トレンド",
+  "categoryFun": "楽しい",
+  "categoryLifestyle": "ライフスタイル",
+  "category3d": "3D",
+  "categoryDance": "ダンス",
+  "categoryProduct": "製品",
+  "categoryHoliday": "ホリデー",
 
   "splashSubtitle": "写真から動画を作成",
 

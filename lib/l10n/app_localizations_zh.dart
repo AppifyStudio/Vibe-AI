@@ -9,7 +9,31 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
-  String get appTitle => 'Vibe AI';
+  String get appTitle => 'Vidova';
+
+  @override
+  String get shareAppMessage => '几秒钟把照片变成AI视频！🎬 快来试试 Vidova：';
+
+  @override
+  String get categoryTrending => '热门';
+
+  @override
+  String get categoryFun => '趣味';
+
+  @override
+  String get categoryLifestyle => '生活方式';
+
+  @override
+  String get category3d => '3D';
+
+  @override
+  String get categoryDance => '舞蹈';
+
+  @override
+  String get categoryProduct => '产品';
+
+  @override
+  String get categoryHoliday => '节日';
 
   @override
   String get splashSubtitle => '照片转视频制作器';

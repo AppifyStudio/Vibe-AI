@@ -1,7 +1,15 @@
 {
   "@@locale": "tr",
 
-  "appTitle": "Vibe AI",
+  "appTitle": "Vidova",
+  "shareAppMessage": "Fotoğraflarını saniyeler içinde yapay zeka videolarına dönüştür! 🎬 Vidova ile hemen dene:",
+  "categoryTrending": "Trend",
+  "categoryFun": "Eğlence",
+  "categoryLifestyle": "Yaşam",
+  "category3d": "3D",
+  "categoryDance": "Dans",
+  "categoryProduct": "Ürün",
+  "categoryHoliday": "Tatil",
 
   "splashSubtitle": "Fotoğraftan Video Oluşturucu",
 
