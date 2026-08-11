@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import '../../core/base/base_viewmodel.dart';
 import '../../core/helpers/get_storage_helper.dart';
+import '../../core/services/analytics_service.dart';
 import '../../core/services/revenue_cat_service.dart';
 
 class PaywallViewModel extends BaseViewModel {
@@ -90,7 +91,21 @@ class PaywallViewModel extends BaseViewModel {
 
   void selectPlan(int index) {
     _selectedPlanIndex = index;
+    AnalyticsService().paywallPlanSelect(_planName(index));
     notifyListeners();
+  }
+
+  String _planName(int index) {
+    switch (index) {
+      case 0:
+        return 'weekly';
+      case 1:
+        return 'monthly';
+      case 2:
+        return 'yearly';
+      default:
+        return 'unknown';
+    }
   }
 
   Future<bool> subscribe() async {
@@ -98,6 +113,8 @@ class PaywallViewModel extends BaseViewModel {
     _isPurchasing = true;
     notifyListeners();
 
+    final plan = _planName(_selectedPlanIndex);
+    AnalyticsService().purchaseStart(plan);
     try {
       if (_packages.isNotEmpty && _selectedPlanIndex < _packages.length) {
         // RevenueCat ile gerçek satın alma
@@ -106,19 +123,23 @@ class PaywallViewModel extends BaseViewModel {
         if (result.success && result.isPremium) {
           _storageHelper.isPremium = true;
           _isPurchasing = false;
+          AnalyticsService().purchaseSuccess(plan);
           notifyListeners();
           return true;
         } else {
+          AnalyticsService().purchaseFail(plan, result.error ?? 'unknown');
           debugPrint('PaywallVM: Satın alma başarısız: ${result.error}');
         }
       } else {
         // RC paket yüklenemedi — satın alma yapılamaz
+        AnalyticsService().purchaseFail(plan, 'no_package');
         debugPrint('PaywallVM: RC paket yok, satın alma yapılamıyor');
         _isPurchasing = false;
         notifyListeners();
         return false;
       }
     } catch (e) {
+      AnalyticsService().purchaseFail(plan, e.toString());
       debugPrint('PaywallVM: subscribe error: $e');
     }
 
@@ -129,6 +150,7 @@ class PaywallViewModel extends BaseViewModel {
 
   Future<bool> restorePurchases() async {
     _isPurchasing = true;
+    AnalyticsService().restorePurchase();
     notifyListeners();
 
     try {

@@ -1,12 +1,18 @@
+import 'dart:async';
+
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
+import 'firebase_options.dart';
 import 'l10n/app_localizations.dart';
 import 'core/constants/app_colors.dart';
 import 'core/constants/token_prices.dart';
 import 'core/helpers/get_storage_helper.dart';
+import 'core/services/analytics_service.dart';
 import 'core/services/revenue_cat_service.dart';
 import 'core/helpers/navigation_helper.dart';
 import 'screens/splash/splash_view.dart';
@@ -21,23 +27,47 @@ import 'screens/my_favorites/my_favorites_viewmodel.dart';
 import 'screens/settings/settings_viewmodel.dart';
 
 void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await dotenv.load(fileName: '.env');
-  await GetStorageHelper.init();
-  await GetStorageHelper().ensureUserId();
-  await RevenueCatService().init(); // RevenueCat başlat, userId güncelle
-  TokenPrices.fetchFromServer(); // Arka planda çek, beklemeden devam et
+  runZonedGuarded(() async {
+    WidgetsFlutterBinding.ensureInitialized();
+    await dotenv.load(fileName: '.env');
+    await GetStorageHelper.init();
+    await GetStorageHelper().ensureUserId();
 
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
-      systemNavigationBarColor: AppColors.background,
-      systemNavigationBarIconBrightness: Brightness.light,
-    ),
-  );
+    // Firebase (Analytics + Crashlytics)
+    try {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+      // Yakalanmamış Flutter framework hatalarını Crashlytics'e ilet
+      FlutterError.onError =
+          FirebaseCrashlytics.instance.recordFlutterFatalError;
+      AnalyticsService().init();
+      await AnalyticsService().setUserId(GetStorageHelper().userId);
+    } catch (e) {
+      debugPrint('Firebase init hatası: $e');
+    }
 
-  runApp(const VidovaApp());
+    await RevenueCatService().init(); // RevenueCat başlat, userId güncelle
+    TokenPrices.fetchFromServer(); // Arka planda çek, beklemeden devam et
+
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        systemNavigationBarColor: AppColors.background,
+        systemNavigationBarIconBrightness: Brightness.light,
+      ),
+    );
+
+    runApp(const VidovaApp());
+  }, (error, stack) {
+    // Zone içindeki yakalanmamış async hataları Crashlytics'e ilet
+    try {
+      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+    } catch (_) {
+      debugPrint('Yakalanmamış hata: $error');
+    }
+  });
 }
 
 class VidovaApp extends StatelessWidget {
@@ -61,6 +91,10 @@ class VidovaApp extends StatelessWidget {
         title: 'Vidova',
         debugShowCheckedModeBanner: false,
         navigatorKey: NavigationHelper.navigatorKey,
+        navigatorObservers: [
+          if (AnalyticsService().observer != null)
+            AnalyticsService().observer!,
+        ],
         localizationsDelegates: const [
           AppLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,

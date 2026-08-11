@@ -9,6 +9,7 @@ import '../../core/constants/token_prices.dart';
 import '../../core/helpers/get_storage_helper.dart';
 import '../../core/helpers/navigation_helper.dart';
 import '../../core/models/video_template.dart';
+import '../../core/services/analytics_service.dart';
 import '../../core/services/api_service.dart';
 import '../../core/services/revenue_cat_service.dart';
 import '../../core/services/video_save_service.dart';
@@ -293,6 +294,8 @@ class GenerateVideoViewModel extends BaseViewModel {
 
     // Token maliyetini kaydet (başarı sonrası düşülecek)
     final tokenCost = totalTokenCost;
+    final trackTemplateId = template?.templateId ?? 'free';
+    AnalyticsService().generateStart(trackTemplateId, tokenCost);
 
     // Sahte progress başlat (API cevabı gelene kadar)
     _cancelToken = CancelToken();
@@ -337,9 +340,12 @@ class GenerateVideoViewModel extends BaseViewModel {
       _generationProgress = 1.0;
       _isGenerated = true;
       _currentStep = GenerateStep.result;
+      AnalyticsService().generateSuccess(trackTemplateId);
       notifyListeners();
       _initResultVideo();
     } else {
+      AnalyticsService()
+          .generateFail(trackTemplateId, result.error ?? 'unknown');
       setError(result.error ?? 'errorVideoCreationFailed');
       _currentStep = GenerateStep.configure;
       notifyListeners();

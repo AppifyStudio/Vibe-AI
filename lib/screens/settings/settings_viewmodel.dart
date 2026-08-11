@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/base/base_viewmodel.dart';
 import '../../core/helpers/get_storage_helper.dart';
 import '../../core/helpers/navigation_helper.dart';
+import '../../core/services/analytics_service.dart';
 import '../../core/services/revenue_cat_service.dart';
 import '../paywall/paywall_view.dart';
 
@@ -45,6 +46,7 @@ class SettingsViewModel extends BaseViewModel {
   }
 
   Future<void> rateApp() async {
+    AnalyticsService().rateApp();
     final inAppReview = InAppReview.instance;
     if (await inAppReview.isAvailable()) {
       await inAppReview.requestReview();
@@ -54,6 +56,7 @@ class SettingsViewModel extends BaseViewModel {
   }
 
   Future<void> shareApp(String message) async {
+    AnalyticsService().shareApp();
     await Share.share('$message\n$_appStoreUrl');
   }
 

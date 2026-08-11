@@ -3,6 +3,7 @@ import 'package:video_player/video_player.dart';
 import '../../core/base/base_viewmodel.dart';
 import '../../core/helpers/get_storage_helper.dart';
 import '../../core/helpers/navigation_helper.dart';
+import '../../core/services/analytics_service.dart';
 import '../main_tab/main_tab_view.dart';
 import '../paywall/paywall_view.dart';
 
@@ -81,6 +82,7 @@ class OnboardViewModel extends BaseViewModel {
     _videoControllers[_currentPage]?.pause();
 
     _currentPage = page;
+    AnalyticsService().onboardingSlideView(page);
 
     // Play new from start
     _videoControllers[page]?.seekTo(Duration.zero);
@@ -115,6 +117,7 @@ class OnboardViewModel extends BaseViewModel {
       controller?.pause();
     }
     // Mark onboard as completed
+    AnalyticsService().onboardingComplete();
     final storage = GetStorageHelper();
     storage.isOnboardCompleted = true;
 

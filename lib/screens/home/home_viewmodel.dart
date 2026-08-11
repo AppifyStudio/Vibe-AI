@@ -4,6 +4,7 @@ import '../../core/base/base_viewmodel.dart';
 import '../../core/helpers/get_storage_helper.dart';
 import '../../core/models/category.dart' as models;
 import '../../core/models/video_template.dart';
+import '../../core/services/analytics_service.dart';
 import '../../core/services/api_service.dart';
 import '../../core/services/revenue_cat_service.dart';
 
@@ -74,6 +75,7 @@ class HomeViewModel extends BaseViewModel {
 
   void selectCategoryAndScroll(String? categoryId) {
     _selectedCategoryId = categoryId;
+    AnalyticsService().categorySelect(categoryId ?? 'all');
     notifyListeners();
 
     if (categoryId == null) {

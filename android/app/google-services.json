@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "109941279469",
+    "project_id": "vidova-bebfd",
+    "storage_bucket": "vidova-bebfd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:109941279469:android:50ab2649317824f07b5ae4",
+        "android_client_info": {
+          "package_name": "com.appifystudio.vidova"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB0qGf1WJDCU4mBs8HjgRKFlXbZiTH5A0c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
