@@ -150,7 +150,11 @@ class _SplashViewState extends BaseViewState<SplashViewModel, SplashView>
     return Scaffold(
       backgroundColor: const Color(0xFF050510),
       body: AnimatedBuilder(
-        animation: Listenable.merge([_pulseController, _fadeController, _ringController]),
+        animation: Listenable.merge([
+          _pulseController,
+          _fadeController,
+          _ringController,
+        ]),
         builder: (context, _) {
           return Container(
             decoration: const BoxDecoration(
@@ -228,7 +232,9 @@ class _SplashViewState extends BaseViewState<SplashViewModel, SplashView>
               shape: BoxShape.circle,
               gradient: RadialGradient(
                 colors: [
-                  const Color(0xFF8B5CF6).withValues(alpha: 0.08 + pulse * 0.04),
+                  const Color(
+                    0xFF8B5CF6,
+                  ).withValues(alpha: 0.08 + pulse * 0.04),
                   const Color(0xFFEC4899).withValues(alpha: 0.03),
                   Colors.transparent,
                 ],
@@ -243,10 +249,7 @@ class _SplashViewState extends BaseViewState<SplashViewModel, SplashView>
               height: 180,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(
-                  color: Colors.transparent,
-                  width: 1,
-                ),
+                border: Border.all(color: Colors.transparent, width: 1),
                 gradient: SweepGradient(
                   colors: [
                     Colors.transparent,
@@ -267,7 +270,9 @@ class _SplashViewState extends BaseViewState<SplashViewModel, SplashView>
               shape: BoxShape.circle,
               gradient: RadialGradient(
                 colors: [
-                  const Color(0xFF8B5CF6).withValues(alpha: 0.12 + pulse * 0.06),
+                  const Color(
+                    0xFF8B5CF6,
+                  ).withValues(alpha: 0.12 + pulse * 0.06),
                   Colors.transparent,
                 ],
               ),
@@ -279,47 +284,21 @@ class _SplashViewState extends BaseViewState<SplashViewModel, SplashView>
   }
 
   Widget _buildLogo() {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
-      children: [
-        ShaderMask(
-          shaderCallback: (bounds) => const LinearGradient(
-            colors: [Color(0xFF8B5CF6), Color(0xFFEC4899)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ).createShader(bounds),
-          child: const Text(
-            'Vibe',
-            style: TextStyle(
-              fontSize: 64,
-              fontWeight: FontWeight.w800,
-              color: Colors.white,
-              letterSpacing: 2,
-            ),
-          ),
+    return ShaderMask(
+      shaderCallback: (bounds) => const LinearGradient(
+        colors: [Color(0xFF8B5CF6), Color(0xFFEC4899)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ).createShader(bounds),
+      child: const Text(
+        'Vidova',
+        style: TextStyle(
+          fontSize: 64,
+          fontWeight: FontWeight.w800,
+          color: Colors.white,
+          letterSpacing: 2,
         ),
-        const SizedBox(width: 12),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF8B5CF6), Color(0xFFEC4899)],
-            ),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: const Text(
-            'AI',
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w800,
-              color: Colors.white,
-              letterSpacing: 1,
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 
@@ -339,7 +318,9 @@ class _SplashViewState extends BaseViewState<SplashViewModel, SplashView>
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF8B5CF6).withValues(alpha: 0.3 + pulse * 0.2),
+                  color: const Color(
+                    0xFF8B5CF6,
+                  ).withValues(alpha: 0.3 + pulse * 0.2),
                   blurRadius: 12 + pulse * 8,
                   spreadRadius: 1,
                 ),

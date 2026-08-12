@@ -37,11 +37,10 @@ class TokenShopViewModel extends BaseViewModel {
     notifyListeners();
   }
 
-  // App Store Connect'te tanımlı product ID'ler
-  // Bu ID'leri kendi App Store Connect'inizdeki ID'lerle değiştirin
-  static const String _tokenSmallId = 'vibe_ai_token_200';
-  static const String _tokenMediumId = 'vibe_ai_token_500';
-  static const String _tokenLargeId = 'vibe_ai_token_1000';
+  // App Store Connect'te tanımlı consumable product ID'ler
+  static const String _tokenSmallId = 'vidova_token_200';
+  static const String _tokenMediumId = 'vidova_token_500';
+  static const String _tokenLargeId = 'vidova_token_1000';
 
   final List<TokenPackage> packages = [
     TokenPackage(
@@ -96,8 +95,7 @@ class TokenShopViewModel extends BaseViewModel {
     try {
       if (package.storeProduct != null) {
         // RevenueCat ile gerçek satın alma
-        final result =
-            await _rc.purchaseStoreProduct(package.storeProduct!);
+        final result = await _rc.purchaseStoreProduct(package.storeProduct!);
         if (result.success) {
           _isPurchasing = false;
           notifyListeners();

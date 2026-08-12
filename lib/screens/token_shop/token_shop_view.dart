@@ -45,25 +45,29 @@ class _TokenShopViewState extends State<TokenShopView>
 
     _videoController =
         VideoPlayerController.asset('assets/videos/token_shop_bg.mp4')
-          ..initialize().then((_) {
-            debugPrint('TokenShop video initialized: ${_videoController.value.size}');
-            if (mounted) {
-              setState(() => _isVideoInitialized = true);
-              _videoController.setLooping(true);
-              _videoController.setVolume(1);
-              _videoController.play();
-              _videoController.addListener(() {
-                if (_isVideoInitialized &&
-                    !_videoController.value.isPlaying &&
-                    !_videoController.value.isBuffering &&
-                    _videoController.value.isInitialized) {
+          ..initialize()
+              .then((_) {
+                debugPrint(
+                  'TokenShop video initialized: ${_videoController.value.size}',
+                );
+                if (mounted) {
+                  setState(() => _isVideoInitialized = true);
+                  _videoController.setLooping(true);
+                  _videoController.setVolume(1);
                   _videoController.play();
+                  _videoController.addListener(() {
+                    if (_isVideoInitialized &&
+                        !_videoController.value.isPlaying &&
+                        !_videoController.value.isBuffering &&
+                        _videoController.value.isInitialized) {
+                      _videoController.play();
+                    }
+                  });
                 }
+              })
+              .catchError((e) {
+                debugPrint('TokenShop video ERROR: $e');
               });
-            }
-          }).catchError((e) {
-            debugPrint('TokenShop video ERROR: $e');
-          });
   }
 
   @override
@@ -160,7 +164,8 @@ class _TokenShopViewState extends State<TokenShopView>
                                 Navigator.of(context).pop();
                               } else {
                                 NavigationHelper.pushAndRemoveUntil(
-                                    const MainTabView());
+                                  const MainTabView(),
+                                );
                               }
                             },
                             child: Container(
@@ -193,7 +198,9 @@ class _TokenShopViewState extends State<TokenShopView>
                             text: TextSpan(
                               children: [
                                 TextSpan(
-                                  text: AppLocalizations.of(context).tokenShopTitle,
+                                  text: AppLocalizations.of(
+                                    context,
+                                  ).tokenShopTitle,
                                   style: const TextStyle(
                                     fontSize: 30,
                                     fontWeight: FontWeight.w400,
@@ -201,7 +208,9 @@ class _TokenShopViewState extends State<TokenShopView>
                                   ),
                                 ),
                                 TextSpan(
-                                  text: AppLocalizations.of(context).tokenShopTitleHighlight,
+                                  text: AppLocalizations.of(
+                                    context,
+                                  ).tokenShopTitleHighlight,
                                   style: const TextStyle(
                                     fontSize: 30,
                                     fontWeight: FontWeight.bold,
@@ -225,24 +234,33 @@ class _TokenShopViewState extends State<TokenShopView>
                           // Current balance badge
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 8),
+                              horizontal: 14,
+                              vertical: 8,
+                            ),
                             decoration: BoxDecoration(
-                              color: AppColors.tokenYellow
-                                  .withValues(alpha: 0.1),
+                              color: AppColors.tokenYellow.withValues(
+                                alpha: 0.1,
+                              ),
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
-                                color: AppColors.tokenYellow
-                                    .withValues(alpha: 0.2),
+                                color: AppColors.tokenYellow.withValues(
+                                  alpha: 0.2,
+                                ),
                               ),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.bolt_rounded,
-                                    color: AppColors.tokenYellow, size: 16),
+                                const Icon(
+                                  Icons.bolt_rounded,
+                                  color: AppColors.tokenYellow,
+                                  size: 16,
+                                ),
                                 const SizedBox(width: 6),
                                 Text(
-                                  AppLocalizations.of(context).tokenShopBalance(_vm.tokenCount),
+                                  AppLocalizations.of(
+                                    context,
+                                  ).tokenShopBalance(_vm.tokenCount),
                                   style: const TextStyle(
                                     color: AppColors.tokenYellow,
                                     fontSize: 13,
@@ -259,8 +277,8 @@ class _TokenShopViewState extends State<TokenShopView>
                           ...List.generate(_vm.packages.length, (i) {
                             return Padding(
                               padding: EdgeInsets.only(
-                                  bottom:
-                                      i < _vm.packages.length - 1 ? 10 : 0),
+                                bottom: i < _vm.packages.length - 1 ? 10 : 0,
+                              ),
                               child: _buildPackageCard(i),
                             );
                           }),
@@ -273,35 +291,24 @@ class _TokenShopViewState extends State<TokenShopView>
                                 ? null
                                 : () async {
                                     final success = await _vm.purchasePackage(
-                                        _vm.packages[_selectedPackageIndex]);
+                                      _vm.packages[_selectedPackageIndex],
+                                    );
                                     if (!context.mounted) return;
                                     if (success) {
-                                      final l10n = AppLocalizations.of(context);
-                                      showCupertinoDialog(
-                                        context: context,
-                                        builder: (ctx) => CupertinoAlertDialog(
-                                          title: Text(l10n.tokenShopSuccessTitle),
-                                          content: Text(l10n.tokenShopSuccessBody),
-                                          actions: [
-                                            CupertinoDialogAction(
-                                              child: Text(l10n.commonOk),
-                                              onPressed: () {
-                                                Navigator.of(ctx).pop();
-                                                if (Navigator.of(context).canPop()) {
-                                                  Navigator.of(context).pop();
-                                                }
-                                              },
-                                            ),
-                                          ],
-                                        ),
-                                      );
+                                      if (Navigator.of(context).canPop()) {
+                                        Navigator.of(context).pop();
+                                      }
                                     } else if (_vm.errorMessage != null) {
                                       final l10n = AppLocalizations.of(context);
                                       showCupertinoDialog(
                                         context: context,
                                         builder: (ctx) => CupertinoAlertDialog(
-                                          title: Text(l10n.tokenShopPurchaseFailedTitle),
-                                          content: Text(l10n.resolveError(_vm.errorMessage)),
+                                          title: Text(
+                                            l10n.tokenShopPurchaseFailedTitle,
+                                          ),
+                                          content: Text(
+                                            l10n.resolveError(_vm.errorMessage),
+                                          ),
                                           actions: [
                                             CupertinoDialogAction(
                                               child: Text(l10n.commonOk),
@@ -316,8 +323,10 @@ class _TokenShopViewState extends State<TokenShopView>
                                     }
                                   },
                             child: AnimatedBuilder(
-                              animation: Listenable.merge(
-                                  [_shimmerController, _glowController]),
+                              animation: Listenable.merge([
+                                _shimmerController,
+                                _glowController,
+                              ]),
                               builder: (context, child) {
                                 final glowOpacity =
                                     0.25 + (_glowController.value * 0.2);
@@ -326,7 +335,8 @@ class _TokenShopViewState extends State<TokenShopView>
                                 return Container(
                                   width: double.infinity,
                                   padding: const EdgeInsets.symmetric(
-                                      vertical: 12),
+                                    vertical: 12,
+                                  ),
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(28),
                                     gradient: LinearGradient(
@@ -336,20 +346,19 @@ class _TokenShopViewState extends State<TokenShopView>
                                         Color(0xFFF59E0B),
                                       ],
                                       begin: Alignment(
-                                          -1.5 +
-                                              3.0 *
-                                                  _shimmerController.value,
-                                          -0.5),
+                                        -1.5 + 3.0 * _shimmerController.value,
+                                        -0.5,
+                                      ),
                                       end: Alignment(
-                                          0.5 +
-                                              3.0 *
-                                                  _shimmerController.value,
-                                          0.5),
+                                        0.5 + 3.0 * _shimmerController.value,
+                                        0.5,
+                                      ),
                                     ),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: const Color(0xFFF59E0B)
-                                            .withValues(alpha: glowOpacity),
+                                        color: const Color(
+                                          0xFFF59E0B,
+                                        ).withValues(alpha: glowOpacity),
                                         blurRadius: glowBlur,
                                         spreadRadius: 1,
                                         offset: const Offset(0, 4),
@@ -358,7 +367,13 @@ class _TokenShopViewState extends State<TokenShopView>
                                   ),
                                   child: Center(
                                     child: Text(
-                                      AppLocalizations.of(context).tokenShopBuyButton(_vm.packages[_selectedPackageIndex].price),
+                                      AppLocalizations.of(
+                                        context,
+                                      ).tokenShopBuyButton(
+                                        _vm
+                                            .packages[_selectedPackageIndex]
+                                            .price,
+                                      ),
                                       style: const TextStyle(
                                         color: Colors.white,
                                         fontSize: 17,
@@ -376,7 +391,9 @@ class _TokenShopViewState extends State<TokenShopView>
 
                           // Info text
                           Text(
-                            AppLocalizations.of(context).tokenShopOneTimePayment,
+                            AppLocalizations.of(
+                              context,
+                            ).tokenShopOneTimePayment,
                             style: TextStyle(
                               color: Colors.white.withValues(alpha: 0.4),
                               fontSize: 12,
@@ -420,14 +437,12 @@ class _TokenShopViewState extends State<TokenShopView>
                   : null,
             ),
             child: Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
                 color: isSelected
                     ? const Color(0xFF1a1a2e)
                     : Colors.white.withValues(alpha: 0.06),
-                borderRadius:
-                    BorderRadius.circular(isSelected ? 14 : 16),
+                borderRadius: BorderRadius.circular(isSelected ? 14 : 16),
                 border: isSelected
                     ? null
                     : Border.all(
@@ -445,10 +460,7 @@ class _TokenShopViewState extends State<TokenShopView>
                       shape: BoxShape.circle,
                       gradient: isSelected
                           ? const LinearGradient(
-                              colors: [
-                                Color(0xFFF59E0B),
-                                Color(0xFFEF4444)
-                              ],
+                              colors: [Color(0xFFF59E0B), Color(0xFFEF4444)],
                             )
                           : null,
                       border: isSelected
@@ -456,8 +468,7 @@ class _TokenShopViewState extends State<TokenShopView>
                           : Border.all(color: Colors.white30, width: 2),
                     ),
                     child: isSelected
-                        ? const Icon(Icons.check,
-                            color: Colors.white, size: 14)
+                        ? const Icon(Icons.check, color: Colors.white, size: 14)
                         : null,
                   ),
                   const SizedBox(width: 12),
@@ -466,13 +477,15 @@ class _TokenShopViewState extends State<TokenShopView>
                     width: 36,
                     height: 36,
                     decoration: BoxDecoration(
-                      color:
-                          AppColors.tokenYellow.withValues(alpha: 0.12),
+                      color: AppColors.tokenYellow.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: const Center(
-                      child: Icon(Icons.bolt_rounded,
-                          color: AppColors.tokenYellow, size: 20),
+                      child: Icon(
+                        Icons.bolt_rounded,
+                        color: AppColors.tokenYellow,
+                        size: 20,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -482,7 +495,9 @@ class _TokenShopViewState extends State<TokenShopView>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          AppLocalizations.of(context).tokenShopTokenCount(pkg.tokens),
+                          AppLocalizations.of(
+                            context,
+                          ).tokenShopTokenCount(pkg.tokens),
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 15,
@@ -512,7 +527,9 @@ class _TokenShopViewState extends State<TokenShopView>
               right: 16,
               child: Container(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: 10, vertical: 4),
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
                     colors: [Color(0xFFF59E0B), Color(0xFFEF4444)],
@@ -522,8 +539,11 @@ class _TokenShopViewState extends State<TokenShopView>
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.local_fire_department_rounded,
-                        color: Colors.white, size: 12),
+                    const Icon(
+                      Icons.local_fire_department_rounded,
+                      color: Colors.white,
+                      size: 12,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       AppLocalizations.of(context).tokenShopPopularBadge,

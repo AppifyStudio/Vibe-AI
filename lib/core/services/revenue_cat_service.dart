@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import '../helpers/get_storage_helper.dart';
 import 'api_service.dart';
+import 'stable_user_id_service.dart';
 
 class RevenueCatService {
   static final RevenueCatService _instance = RevenueCatService._internal();
@@ -10,10 +13,11 @@ class RevenueCatService {
   RevenueCatService._internal();
 
   // ─── RevenueCat API Keys ───
-  static final String _appleApiKey = dotenv.env['REVENUECAT_APPLE_API_KEY'] ?? '';
+  static final String _appleApiKey =
+      dotenv.env['REVENUECAT_APPLE_API_KEY'] ?? '';
 
   // RevenueCat Entitlement ID (Dashboard'dan)
-  static const String _premiumEntitlementId = 'Vibe AI: Photo to Video Maker Pro';
+  static const String _premiumEntitlementId = 'pro';
 
   // RC Virtual Currency kodu (Dashboard'da tanımlı)
   static const String _currencyCode = 'tokens';
@@ -33,15 +37,27 @@ class RevenueCatService {
     try {
       await Purchases.setLogLevel(LogLevel.debug);
 
-      final configuration = PurchasesConfiguration(_appleApiKey);
-      await Purchases.configure(configuration);
+      var stableUserId = await StableUserIdService.read();
+      CustomerInfo customerInfo;
 
-      // Customer ID'yi al ve storage'a kaydet
-      final customerInfo = await Purchases.getCustomerInfo();
-      final rcUserId = customerInfo.originalAppUserId;
+      if (stableUserId == null || stableUserId.isEmpty) {
+        // First migration: start with RC's cached anonymous customer, then
+        // alias it to a Keychain-backed ID so existing purchases/tokens stay.
+        await Purchases.configure(PurchasesConfiguration(_appleApiKey));
+        stableUserId = await StableUserIdService.create();
+        final loginResult = await Purchases.logIn(stableUserId);
+        customerInfo = loginResult.customerInfo;
+      } else {
+        final configuration = PurchasesConfiguration(_appleApiKey)
+          ..appUserID = stableUserId;
+        await Purchases.configure(configuration);
+        customerInfo = await Purchases.getCustomerInfo();
+      }
+
+      // Stable customer ID'yi local storage'a da yansıt.
       final storage = GetStorageHelper();
-      storage.userId = rcUserId;
-      debugPrint('RevenueCat: Initialized, userId=$rcUserId');
+      storage.userId = stableUserId;
+      debugPrint('RevenueCat: Initialized, userId=$stableUserId');
 
       // Premium durumunu senkronize et
       _syncPremiumStatus(customerInfo);
@@ -115,24 +131,28 @@ class RevenueCatService {
       final result = await Purchases.purchase(PurchaseParams.package(package));
       _syncPremiumStatus(result.customerInfo);
 
-      final isPremium = result.customerInfo.entitlements
-              .all[_premiumEntitlementId]?.isActive ??
+      final isPremium =
+          result
+              .customerInfo
+              .entitlements
+              .all[_premiumEntitlementId]
+              ?.isActive ??
           false;
 
-      // RC'nin token eklemesi için kısa bekleme + bakiye yenile
-      await _refreshBalanceAfterPurchase();
+      // Satın alma sonucunu bekletmeden token bakiyesini arka planda yenile.
+      unawaited(_refreshBalanceAfterPurchase());
 
       return RCPurchaseResult(success: true, isPremium: isPremium);
     } on PurchasesErrorCode catch (e) {
       if (e == PurchasesErrorCode.purchaseCancelledError) {
         return RCPurchaseResult(
-            success: false, error: 'Satın alma iptal edildi');
+          success: false,
+          error: 'Satın alma iptal edildi',
+        );
       }
-      return RCPurchaseResult(
-          success: false, error: 'Satın alma hatası: $e');
+      return RCPurchaseResult(success: false, error: 'Satın alma hatası: $e');
     } catch (e) {
-      return RCPurchaseResult(
-          success: false, error: 'Beklenmeyen hata: $e');
+      return RCPurchaseResult(success: false, error: 'Beklenmeyen hata: $e');
     }
   }
 
@@ -140,24 +160,25 @@ class RevenueCatService {
 
   Future<RCPurchaseResult> purchaseStoreProduct(StoreProduct product) async {
     try {
-      final result =
-          await Purchases.purchase(PurchaseParams.storeProduct(product));
+      final result = await Purchases.purchase(
+        PurchaseParams.storeProduct(product),
+      );
       _syncPremiumStatus(result.customerInfo);
 
-      // RC'nin token eklemesi için kısa bekleme + bakiye yenile
-      await _refreshBalanceAfterPurchase();
+      // Satın alma sonucunu bekletmeden token bakiyesini arka planda yenile.
+      unawaited(_refreshBalanceAfterPurchase());
 
       return RCPurchaseResult(success: true);
     } on PurchasesErrorCode catch (e) {
       if (e == PurchasesErrorCode.purchaseCancelledError) {
         return RCPurchaseResult(
-            success: false, error: 'Satın alma iptal edildi');
+          success: false,
+          error: 'Satın alma iptal edildi',
+        );
       }
-      return RCPurchaseResult(
-          success: false, error: 'Satın alma hatası: $e');
+      return RCPurchaseResult(success: false, error: 'Satın alma hatası: $e');
     } catch (e) {
-      return RCPurchaseResult(
-          success: false, error: 'Beklenmeyen hata: $e');
+      return RCPurchaseResult(success: false, error: 'Beklenmeyen hata: $e');
     }
   }
 
@@ -175,7 +196,9 @@ class RevenueCatService {
         return;
       }
     }
-    debugPrint('RevenueCat: Bakiye güncellenmedi, eski=$oldBalance yeni=$_cachedTokenBalance');
+    debugPrint(
+      'RevenueCat: Bakiye güncellenmedi, eski=$oldBalance yeni=$_cachedTokenBalance',
+    );
   }
 
   // ─── Virtual Currencies (RC SDK) ───
@@ -245,8 +268,7 @@ class RevenueCatService {
             : 'Aktif abonelik bulunamadı',
       );
     } catch (e) {
-      return RCPurchaseResult(
-          success: false, error: 'Geri yükleme hatası: $e');
+      return RCPurchaseResult(success: false, error: 'Geri yükleme hatası: $e');
     }
   }
 }
