@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -15,6 +16,11 @@ class RevenueCatService {
   // ─── RevenueCat API Keys ───
   static final String _appleApiKey =
       dotenv.env['REVENUECAT_APPLE_API_KEY'] ?? '';
+  static final String _googleApiKey =
+      dotenv.env['REVENUECAT_GOOGLE_API_KEY'] ?? '';
+
+  static String get _apiKey =>
+      Platform.isAndroid ? _googleApiKey : _appleApiKey;
 
   // RevenueCat Entitlement ID (Dashboard'dan)
   static const String _premiumEntitlementId = 'pro';
@@ -43,12 +49,12 @@ class RevenueCatService {
       if (stableUserId == null || stableUserId.isEmpty) {
         // First migration: start with RC's cached anonymous customer, then
         // alias it to a Keychain-backed ID so existing purchases/tokens stay.
-        await Purchases.configure(PurchasesConfiguration(_appleApiKey));
+        await Purchases.configure(PurchasesConfiguration(_apiKey));
         stableUserId = await StableUserIdService.create();
         final loginResult = await Purchases.logIn(stableUserId);
         customerInfo = loginResult.customerInfo;
       } else {
-        final configuration = PurchasesConfiguration(_appleApiKey)
+        final configuration = PurchasesConfiguration(_apiKey)
           ..appUserID = stableUserId;
         await Purchases.configure(configuration);
         customerInfo = await Purchases.getCustomerInfo();
