@@ -1,0 +1,13 @@
+de: 01.png, 02.png, 03.png, 04.png
+en: 01.png, 02.png, 03.png, 04.png
+es: 01.png, 02.png, 03.png, 04.png
+fr: 01.png, 02.png, 03.png, 04.png
+id: 01.png, 02.png, 03.png, 04.png
+it: 01.png, 02.png, 03.png, 04.png
+ja: 01.png, 02.png, 03.png, 04.png
+ko: 01.png, 02.png, 03.png, 04.png
+pt: 01.png, 02.png, 03.png, 04.png
+ru: 01.png, 02.png, 03.png, 04.png
+tr: 01.png, 02.png, 03.png, 04.png
+vi: 01.png, 02.png, 03.png, 04.png
+zh: 01.png, 02.png, 03.png, 04.png
