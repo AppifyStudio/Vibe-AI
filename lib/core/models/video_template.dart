@@ -31,6 +31,7 @@ class VideoTemplate {
     final raw = videoBaseCost > 0 ? videoBaseCost : fixedCost;
     return raw < 200 ? 200 : raw;
   }
+
   String get categoryId => category;
 
   VideoTemplate({
@@ -109,7 +110,7 @@ class VideoTemplate {
     };
   }
 
-  /// "5,8" veya "5" formatındaki string'i List<int>'e çevirir
+  /// "5,8" veya "5" formatındaki string'i tamsayı listesine çevirir.
   static List<int> _parseSupportedDurations(dynamic value) {
     if (value == null || value.toString().isEmpty) return [5, 8];
     return value

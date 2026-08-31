@@ -55,24 +55,25 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
   @override
   void onInit() {
     viewModel.loadOfferings();
-    _videoController = VideoPlayerController.asset('assets/videos/paywall_bg.mp4')
-      ..initialize().then((_) {
-        setState(() {
-          _isVideoInitialized = true;
-        });
-        _videoController.setLooping(true);
-        _videoController.setVolume(1);
-        _videoController.play();
-        _videoController.addListener(() {
-          if (_isForeground &&
-              _isVideoInitialized &&
-              !_videoController.value.isPlaying &&
-              !_videoController.value.isBuffering &&
-              _videoController.value.isInitialized) {
+    _videoController =
+        VideoPlayerController.asset('assets/videos/paywall_bg.mp4')
+          ..initialize().then((_) {
+            setState(() {
+              _isVideoInitialized = true;
+            });
+            _videoController.setLooping(true);
+            _videoController.setVolume(1);
             _videoController.play();
-          }
-        });
-      });
+            _videoController.addListener(() {
+              if (_isForeground &&
+                  _isVideoInitialized &&
+                  !_videoController.value.isPlaying &&
+                  !_videoController.value.isBuffering &&
+                  _videoController.value.isInitialized) {
+                _videoController.play();
+              }
+            });
+          });
   }
 
   @override
@@ -164,7 +165,9 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                       if (widget.showCloseButton)
                         GestureDetector(
                           onTap: () {
-                            NavigationHelper.pushAndRemoveUntil(const MainTabView());
+                            NavigationHelper.pushAndRemoveUntil(
+                              const MainTabView(),
+                            );
                           },
                           child: Container(
                             width: 36,
@@ -206,7 +209,9 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                               ),
                             ),
                             TextSpan(
-                              text: AppLocalizations.of(context).paywallTitleHighlight,
+                              text: AppLocalizations.of(
+                                context,
+                              ).paywallTitleHighlight,
                               style: const TextStyle(
                                 fontSize: 26,
                                 fontWeight: FontWeight.bold,
@@ -231,18 +236,32 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          _buildFeatureChip(AppLocalizations.of(context).paywallFeatureTemplates),
+                          _buildFeatureChip(
+                            AppLocalizations.of(
+                              context,
+                            ).paywallFeatureTemplates,
+                          ),
                           const SizedBox(width: 8),
-                          _buildFeatureChip(AppLocalizations.of(context).paywallFeatureTrends),
+                          _buildFeatureChip(
+                            AppLocalizations.of(context).paywallFeatureTrends,
+                          ),
                         ],
                       ),
                       const SizedBox(height: 6),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          _buildFeatureChip(AppLocalizations.of(context).paywallFeatureProcessing),
+                          _buildFeatureChip(
+                            AppLocalizations.of(
+                              context,
+                            ).paywallFeatureProcessing,
+                          ),
                           const SizedBox(width: 8),
-                          _buildFeatureChip(AppLocalizations.of(context).paywallFeatureTokens(viewModel.currentTokens)),
+                          _buildFeatureChip(
+                            AppLocalizations.of(
+                              context,
+                            ).paywallFeatureTokens(viewModel.currentTokens),
+                          ),
                         ],
                       ),
 
@@ -269,18 +288,32 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                                     Navigator.of(context).pop();
                                   } else {
                                     NavigationHelper.pushAndRemoveUntil(
-                                        const MainTabView());
+                                      const MainTabView(),
+                                    );
                                   }
                                 } else if (!viewModel.hasRCPackages) {
                                   showCupertinoDialog(
                                     context: context,
                                     builder: (ctx) => CupertinoAlertDialog(
-                                      title: Text(AppLocalizations.of(context).paywallPurchaseUnavailableTitle),
-                                      content: Text(AppLocalizations.of(context).paywallPurchaseUnavailableBody),
+                                      title: Text(
+                                        AppLocalizations.of(
+                                          context,
+                                        ).paywallPurchaseUnavailableTitle,
+                                      ),
+                                      content: Text(
+                                        AppLocalizations.of(
+                                          context,
+                                        ).paywallPurchaseUnavailableBody,
+                                      ),
                                       actions: [
                                         CupertinoDialogAction(
-                                          child: Text(AppLocalizations.of(context).commonOk),
-                                          onPressed: () => Navigator.of(ctx).pop(),
+                                          child: Text(
+                                            AppLocalizations.of(
+                                              context,
+                                            ).commonOk,
+                                          ),
+                                          onPressed: () =>
+                                              Navigator.of(ctx).pop(),
                                         ),
                                       ],
                                     ),
@@ -288,10 +321,15 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                                 }
                               },
                         child: AnimatedBuilder(
-                          animation: Listenable.merge([_shimmerController, _glowController]),
+                          animation: Listenable.merge([
+                            _shimmerController,
+                            _glowController,
+                          ]),
                           builder: (context, child) {
-                            final glowOpacity = 0.25 + (_glowController.value * 0.2);
-                            final glowBlur = 16.0 + (_glowController.value * 12.0);
+                            final glowOpacity =
+                                0.25 + (_glowController.value * 0.2);
+                            final glowBlur =
+                                16.0 + (_glowController.value * 12.0);
                             return Container(
                               width: double.infinity,
                               padding: const EdgeInsets.symmetric(vertical: 12),
@@ -303,12 +341,20 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                                     Color(0xFFA855F7),
                                     Color(0xFF8B5CF6),
                                   ],
-                                  begin: Alignment(-1.5 + 3.0 * _shimmerController.value, -0.5),
-                                  end: Alignment(0.5 + 3.0 * _shimmerController.value, 0.5),
+                                  begin: Alignment(
+                                    -1.5 + 3.0 * _shimmerController.value,
+                                    -0.5,
+                                  ),
+                                  end: Alignment(
+                                    0.5 + 3.0 * _shimmerController.value,
+                                    0.5,
+                                  ),
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: const Color(0xFFA855F7).withValues(alpha: glowOpacity),
+                                    color: const Color(
+                                      0xFFA855F7,
+                                    ).withValues(alpha: glowOpacity),
                                     blurRadius: glowBlur,
                                     spreadRadius: 1,
                                     offset: const Offset(0, 4),
@@ -317,7 +363,9 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                               ),
                               child: Center(
                                 child: Text(
-                                  AppLocalizations.of(context).paywallContinueButton,
+                                  AppLocalizations.of(
+                                    context,
+                                  ).paywallContinueButton,
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 17,
@@ -331,7 +379,19 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                         ),
                       ),
 
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 7),
+
+                      Text(
+                        AppLocalizations.of(context).paywallRenewalDisclosure,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.48),
+                          fontSize: 10,
+                          height: 1.25,
+                        ),
+                      ),
+
+                      const SizedBox(height: 7),
 
                       // Links
                       FittedBox(
@@ -340,196 +400,224 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                           mainAxisSize: MainAxisSize.min,
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                          GestureDetector(
-                            onTap: () => launchUrl(
-                              Uri.parse('https://cdn.appifystudio.net/files/Vidova/Vidova-AI-Video-Generator-terms-v3.html'),
-                              mode: LaunchMode.inAppBrowserView,
-                            ),
-                            child: Text(
-                              AppLocalizations.of(context).paywallTermsOfUse,
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.5),
-                                fontSize: 12,
+                            GestureDetector(
+                              onTap: () => launchUrl(
+                                Uri.parse(
+                                  'https://cdn.appifystudio.net/files/Vidova/Vidova-AI-Video-Generator-terms-v3.html',
+                                ),
+                                mode: LaunchMode.inAppBrowserView,
+                              ),
+                              child: Text(
+                                AppLocalizations.of(context).paywallTermsOfUse,
+                                style: TextStyle(
+                                  color: Colors.white.withValues(alpha: 0.5),
+                                  fontSize: 12,
+                                ),
                               ),
                             ),
-                          ),
-                          Text(
-                            '  |  ',
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.3),
-                            ),
-                          ),
-                          GestureDetector(
-                            onTap: () => launchUrl(
-                              Uri.parse('https://cdn.appifystudio.net/files/Vidova/Vidova-AI-Video-Generator-privacy-v3.html'),
-                              mode: LaunchMode.inAppBrowserView,
-                            ),
-                            child: Text(
-                              AppLocalizations.of(context).paywallPrivacyPolicy,
+                            Text(
+                              '  |  ',
                               style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.5),
-                                fontSize: 12,
+                                color: Colors.white.withValues(alpha: 0.3),
                               ),
                             ),
-                          ),
-                          Text(
-                            '  |  ',
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.3),
+                            GestureDetector(
+                              onTap: () => launchUrl(
+                                Uri.parse(
+                                  'https://cdn.appifystudio.net/files/Vidova/Vidova-AI-Video-Generator-privacy-v3.html',
+                                ),
+                                mode: LaunchMode.inAppBrowserView,
+                              ),
+                              child: Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).paywallPrivacyPolicy,
+                                style: TextStyle(
+                                  color: Colors.white.withValues(alpha: 0.5),
+                                  fontSize: 12,
+                                ),
+                              ),
                             ),
-                          ),
-                          GestureDetector(
-                            onTap: () async {
-                              final l10n = AppLocalizations.of(context);
-                              final success = await viewModel.restorePurchases();
-                              if (!context.mounted) return;
-                              if (success) {
-                                // Başarılı restore - dialog göster ve paywall kapat
-                                await showDialog(
-                                  context: context,
-                                  barrierDismissible: true,
-                                  builder: (ctx) => Dialog(
-                                    backgroundColor: const Color(0xFF1A1A2E),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(20),
-                                    ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(24),
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Container(
-                                            width: 52,
-                                            height: 52,
-                                            decoration: const BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              gradient: LinearGradient(
-                                                colors: [Color(0xFF10B981), Color(0xFF059669)],
-                                              ),
-                                            ),
-                                            child: const Icon(
-                                              Icons.check_rounded,
-                                              color: Colors.white,
-                                              size: 28,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 16),
-                                          Text(
-                                            l10n.paywallRestoreSuccess,
-                                            style: const TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 15,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                            textAlign: TextAlign.center,
-                                          ),
-                                          const SizedBox(height: 20),
-                                          GestureDetector(
-                                            onTap: () => Navigator.pop(ctx),
-                                            child: Container(
-                                              width: double.infinity,
-                                              padding: const EdgeInsets.symmetric(vertical: 12),
-                                              decoration: BoxDecoration(
-                                                color: Colors.white.withValues(alpha: 0.1),
-                                                borderRadius: BorderRadius.circular(12),
-                                              ),
-                                              child: const Text(
-                                                'OK',
-                                                textAlign: TextAlign.center,
-                                                style: TextStyle(
-                                                  color: Colors.white,
-                                                  fontSize: 15,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                );
+                            Text(
+                              '  |  ',
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.3),
+                              ),
+                            ),
+                            GestureDetector(
+                              onTap: () async {
+                                final l10n = AppLocalizations.of(context);
+                                final success = await viewModel
+                                    .restorePurchases();
                                 if (!context.mounted) return;
-                                // Dialog kapandıktan sonra paywall'ı kapat
-                                if (Navigator.of(context).canPop()) {
-                                  Navigator.of(context).pop();
-                                } else {
-                                  NavigationHelper.pushAndRemoveUntil(const MainTabView());
-                                }
-                              } else {
-                                // Başarısız restore - sadece dialog göster
-                                showDialog(
-                                  context: context,
-                                  barrierDismissible: true,
-                                  builder: (ctx) => Dialog(
-                                    backgroundColor: const Color(0xFF1A1A2E),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(20),
-                                    ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(24),
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Container(
-                                            width: 52,
-                                            height: 52,
-                                            decoration: BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              color: Colors.white.withValues(alpha: 0.1),
-                                            ),
-                                            child: Icon(
-                                              Icons.info_outline_rounded,
-                                              color: Colors.white.withValues(alpha: 0.6),
-                                              size: 28,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 16),
-                                          Text(
-                                            l10n.paywallRestoreNotFound,
-                                            style: const TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 15,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                            textAlign: TextAlign.center,
-                                          ),
-                                          const SizedBox(height: 20),
-                                          GestureDetector(
-                                            onTap: () => Navigator.pop(ctx),
-                                            child: Container(
-                                              width: double.infinity,
-                                              padding: const EdgeInsets.symmetric(vertical: 12),
-                                              decoration: BoxDecoration(
-                                                color: Colors.white.withValues(alpha: 0.1),
-                                                borderRadius: BorderRadius.circular(12),
+                                if (success) {
+                                  // Başarılı restore - dialog göster ve paywall kapat
+                                  await showDialog(
+                                    context: context,
+                                    barrierDismissible: true,
+                                    builder: (ctx) => Dialog(
+                                      backgroundColor: const Color(0xFF1A1A2E),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(24),
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Container(
+                                              width: 52,
+                                              height: 52,
+                                              decoration: const BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                gradient: LinearGradient(
+                                                  colors: [
+                                                    Color(0xFF10B981),
+                                                    Color(0xFF059669),
+                                                  ],
+                                                ),
                                               ),
-                                              child: const Text(
-                                                'OK',
-                                                textAlign: TextAlign.center,
-                                                style: TextStyle(
-                                                  color: Colors.white,
-                                                  fontSize: 15,
-                                                  fontWeight: FontWeight.w600,
+                                              child: const Icon(
+                                                Icons.check_rounded,
+                                                color: Colors.white,
+                                                size: 28,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 16),
+                                            Text(
+                                              l10n.paywallRestoreSuccess,
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                              textAlign: TextAlign.center,
+                                            ),
+                                            const SizedBox(height: 20),
+                                            GestureDetector(
+                                              onTap: () => Navigator.pop(ctx),
+                                              child: Container(
+                                                width: double.infinity,
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      vertical: 12,
+                                                    ),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.white
+                                                      .withValues(alpha: 0.1),
+                                                  borderRadius:
+                                                      BorderRadius.circular(12),
+                                                ),
+                                                child: const Text(
+                                                  'OK',
+                                                  textAlign: TextAlign.center,
+                                                  style: TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 15,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
                                                 ),
                                               ),
                                             ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                );
-                              }
-                            },
-                            child: Text(
-                              AppLocalizations.of(context).paywallRestorePurchases,
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.5),
-                                fontSize: 12,
+                                  );
+                                  if (!context.mounted) return;
+                                  // Dialog kapandıktan sonra paywall'ı kapat
+                                  if (Navigator.of(context).canPop()) {
+                                    Navigator.of(context).pop();
+                                  } else {
+                                    NavigationHelper.pushAndRemoveUntil(
+                                      const MainTabView(),
+                                    );
+                                  }
+                                } else {
+                                  // Başarısız restore - sadece dialog göster
+                                  showDialog(
+                                    context: context,
+                                    barrierDismissible: true,
+                                    builder: (ctx) => Dialog(
+                                      backgroundColor: const Color(0xFF1A1A2E),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(24),
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Container(
+                                              width: 52,
+                                              height: 52,
+                                              decoration: BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                color: Colors.white.withValues(
+                                                  alpha: 0.1,
+                                                ),
+                                              ),
+                                              child: Icon(
+                                                Icons.info_outline_rounded,
+                                                color: Colors.white.withValues(
+                                                  alpha: 0.6,
+                                                ),
+                                                size: 28,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 16),
+                                            Text(
+                                              l10n.paywallRestoreNotFound,
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                              textAlign: TextAlign.center,
+                                            ),
+                                            const SizedBox(height: 20),
+                                            GestureDetector(
+                                              onTap: () => Navigator.pop(ctx),
+                                              child: Container(
+                                                width: double.infinity,
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      vertical: 12,
+                                                    ),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.white
+                                                      .withValues(alpha: 0.1),
+                                                  borderRadius:
+                                                      BorderRadius.circular(12),
+                                                ),
+                                                child: const Text(
+                                                  'OK',
+                                                  textAlign: TextAlign.center,
+                                                  style: TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 15,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                }
+                              },
+                              child: Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).paywallRestorePurchases,
+                                style: TextStyle(
+                                  color: Colors.white.withValues(alpha: 0.5),
+                                  fontSize: 12,
+                                ),
                               ),
                             ),
-                          ),
                           ],
                         ),
                       ),
@@ -559,11 +647,7 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
-            Icons.check_circle,
-            color: Color(0xFFE879F9),
-            size: 14,
-          ),
+          const Icon(Icons.check_circle, color: Color(0xFFE879F9), size: 14),
           const SizedBox(width: 6),
           Text(
             text,
@@ -578,7 +662,11 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
     );
   }
 
-  Widget _buildPlanCard(BuildContext context, PaywallViewModel viewModel, int index) {
+  Widget _buildPlanCard(
+    BuildContext context,
+    PaywallViewModel viewModel,
+    int index,
+  ) {
     final l10n = AppLocalizations.of(context);
     final plan = viewModel.fallbackPlans[index];
     final isSelected = viewModel.selectedPlanIndex == index;
@@ -653,42 +741,42 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                         ? const Icon(Icons.check, color: Colors.white, size: 14)
                         : null,
                   ),
-                const SizedBox(width: 12),
-                // Plan info
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
+                  const SizedBox(width: 12),
+                  // Plan info
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 1),
-                      Text(
-                        subtitle,
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.45),
-                          fontSize: 11,
+                        const SizedBox(height: 1),
+                        Text(
+                          subtitle,
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.45),
+                            fontSize: 11,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                // Price
-                Text(
-                  displayPrice,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
+                  // Price
+                  Text(
+                    displayPrice,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
             ),
           ),
           // Best Offer badge
@@ -697,7 +785,10 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
               top: -10,
               right: 16,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
                     colors: [Color(0xFFEC4899), Color(0xFF8B5CF6)],
@@ -727,7 +818,10 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
               top: -10,
               right: 16,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
                     colors: [Color(0xFF3B82F6), Color(0xFF06B6D4)],
@@ -737,7 +831,11 @@ class _PaywallViewState extends BaseViewState<PaywallViewModel, PaywallView>
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.local_fire_department, color: Colors.white, size: 12),
+                    const Icon(
+                      Icons.local_fire_department,
+                      color: Colors.white,
+                      size: 12,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       l10n.paywallPopular,

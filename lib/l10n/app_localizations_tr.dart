@@ -73,7 +73,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onboardButtonStart => 'Başla';
 
   @override
-  String get paywallTitle => 'Sınırsız ';
+  String get paywallTitle => 'Vidova ';
 
   @override
   String get paywallTitleHighlight => 'Premium';
@@ -122,6 +122,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get paywallContinueButton => 'Devam Et';
+
+  @override
+  String get paywallRenewalDisclosure =>
+      'İptal edilene kadar otomatik yenilenir. App Store ayarlarından yönetebilir veya iptal edebilirsiniz.';
 
   @override
   String get paywallTermsOfUse => 'Kullanım Koşulları';
@@ -314,6 +318,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get generateCreateButton => 'Oluştur';
 
   @override
+  String get aiConsentTitle => 'Yapay Zekâ İşlem Onayı';
+
+  @override
+  String get aiConsentBody =>
+      'Seçtiğiniz görseller, yalnızca bu videoyu oluşturmak için sunucularımıza yüklenecek ve üçüncü taraf yapay zekâ sağlayıcılarıyla paylaşılacaktır. Devam etmek istiyor musunuz?';
+
+  @override
   String get generateProcessingTitle => 'AI Videon Oluşturuluyor';
 
   @override
@@ -444,7 +455,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsUpgradeToPremium => 'Premium\'a Yükselt';
 
   @override
-  String get settingsUpgradeSubtitle => 'Tüm özelliklere sınırsız erişim';
+  String get settingsUpgradeSubtitle => 'Premium özelliklere erişin';
 
   @override
   String get settingsSectionGeneral => 'Genel';

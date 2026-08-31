@@ -11,19 +11,23 @@ class PaywallViewModel extends BaseViewModel {
 
   int _selectedPlanIndex = 2; // Yearly selected by default
   bool _isPurchasing = false;
-  List<Package> _packages = [];
+  List<Package?> _packages = List<Package?>.filled(3, null);
 
   int get selectedPlanIndex => _selectedPlanIndex;
   bool get isPurchasing => _isPurchasing;
-  List<Package> get packages => _packages;
+  List<Package?> get packages => _packages;
 
   // Token miktarları (RC offering'e göre belirlenir)
   int get currentTokens {
     switch (_selectedPlanIndex) {
-      case 0: return 1350;
-      case 1: return 2500;
-      case 2: return 10500;
-      default: return 2500;
+      case 0:
+        return 1350;
+      case 1:
+        return 2500;
+      case 2:
+        return 10500;
+      default:
+        return 2500;
     }
   }
 
@@ -55,7 +59,7 @@ class PaywallViewModel extends BaseViewModel {
     ),
   ];
 
-  bool get hasRCPackages => _packages.isNotEmpty;
+  bool get hasRCPackages => _packages[_selectedPlanIndex] != null;
 
   Future<void> loadOfferings() async {
     try {
@@ -70,18 +74,21 @@ class PaywallViewModel extends BaseViewModel {
           final id = pkg.storeProduct.identifier.toLowerCase();
           if (id.contains('weekly') || pkg.packageType == PackageType.weekly) {
             weeklyPkg = pkg;
-          } else if (id.contains('monthly') || pkg.packageType == PackageType.monthly) {
+          } else if (id.contains('monthly') ||
+              pkg.packageType == PackageType.monthly) {
             monthlyPkg = pkg;
-          } else if (id.contains('yearly') || id.contains('annual') || pkg.packageType == PackageType.annual) {
+          } else if (id.contains('yearly') ||
+              id.contains('annual') ||
+              pkg.packageType == PackageType.annual) {
             yearlyPkg = pkg;
           }
         }
-        _packages = [
-          if (weeklyPkg != null) weeklyPkg,
-          if (monthlyPkg != null) monthlyPkg,
-          if (yearlyPkg != null) yearlyPkg,
-        ];
-        debugPrint('PaywallVM: ${_packages.length} paket yüklendi (weekly=${weeklyPkg != null}, monthly=${monthlyPkg != null}, yearly=${yearlyPkg != null})');
+        // Indeksleri sabit tut: eksik bir paket sonraki planı yanlış karta
+        // kaydırıp farklı abonelik satın alınmasına yol açmamalı.
+        _packages = [weeklyPkg, monthlyPkg, yearlyPkg];
+        debugPrint(
+          'PaywallVM: ${_packages.length} paket yüklendi (weekly=${weeklyPkg != null}, monthly=${monthlyPkg != null}, yearly=${yearlyPkg != null})',
+        );
       }
     } catch (e) {
       debugPrint('PaywallVM: Offerings yüklenemedi: $e');
@@ -116,10 +123,10 @@ class PaywallViewModel extends BaseViewModel {
     final plan = _planName(_selectedPlanIndex);
     AnalyticsService().purchaseStart(plan);
     try {
-      if (_packages.isNotEmpty && _selectedPlanIndex < _packages.length) {
+      final selectedPackage = _packages[_selectedPlanIndex];
+      if (selectedPackage != null) {
         // RevenueCat ile gerçek satın alma
-        final result =
-            await _rc.purchasePackage(_packages[_selectedPlanIndex]);
+        final result = await _rc.purchasePackage(selectedPackage);
         if (result.success && result.isPremium) {
           _storageHelper.isPremium = true;
           _isPurchasing = false;
@@ -167,10 +174,7 @@ class PaywallViewModel extends BaseViewModel {
 
   // RC paket bilgilerinden fiyat al
   String getPackagePrice(int index) {
-    if (_packages.isNotEmpty && index < _packages.length) {
-      return _packages[index].storeProduct.priceString;
-    }
-    return fallbackPlans[index].price;
+    return _packages[index]?.storeProduct.priceString ?? '—';
   }
 
   String getPackageTitle(int index) {

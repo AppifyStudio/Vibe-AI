@@ -69,7 +69,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onboardButtonStart => 'はじめる';
 
   @override
-  String get paywallTitle => '無制限 ';
+  String get paywallTitle => 'Vidova ';
 
   @override
   String get paywallTitleHighlight => 'プレミアム';
@@ -117,6 +117,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get paywallContinueButton => '続ける';
+
+  @override
+  String get paywallRenewalDisclosure =>
+      'キャンセルするまで自動更新されます。App Storeの設定で管理またはキャンセルできます。';
 
   @override
   String get paywallTermsOfUse => '利用規約';
@@ -303,6 +307,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get generateCreateButton => '作成';
 
   @override
+  String get aiConsentTitle => 'AI処理の確認';
+
+  @override
+  String get aiConsentBody =>
+      '選択した画像は、この動画を生成する目的に限り、当社のサーバーへアップロードされ、第三者のAIプロバイダーと共有されます。続けますか？';
+
+  @override
   String get generateProcessingTitle => 'AI動画を作成中';
 
   @override
@@ -429,7 +440,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsUpgradeToPremium => 'プレミアムにアップグレード';
 
   @override
-  String get settingsUpgradeSubtitle => 'すべての機能に無制限アクセス';
+  String get settingsUpgradeSubtitle => 'プレミアム機能にアクセス';
 
   @override
   String get settingsSectionGeneral => '一般';

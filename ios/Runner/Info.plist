@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>vibe_ai</string>
+	<string>Vidova</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -27,11 +27,11 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Fotoğraf çekmek için kamera erişimi gereklidir</string>
+	<string>Vidova uses the camera only when you choose to take a photo for your AI video.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Videoları galerinize kaydetmek için izin gereklidir</string>
+	<string>Vidova saves a generated video to your photo library only when you tap Save.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Fotoğraf seçmek için galeri erişimi gereklidir</string>
+	<string>Vidova accesses photos only when you choose images for an AI video.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>

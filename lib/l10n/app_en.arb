@@ -24,7 +24,7 @@
   "onboardButtonContinue": "Continue",
   "onboardButtonStart": "Get Started",
 
-  "paywallTitle": "Unlimited ",
+  "paywallTitle": "Vidova ",
   "paywallTitleHighlight": "Premium",
   "paywallSubtitle": "Unlock All Features",
   "paywallFeatureTemplates": "100+ Templates",
@@ -43,6 +43,7 @@
   "paywallBestOffer": "Best Offer",
   "paywallPopular": "Popular",
   "paywallContinueButton": "Continue",
+  "paywallRenewalDisclosure": "Renews automatically until canceled. Manage or cancel in App Store settings.",
   "paywallTermsOfUse": "Terms of Use",
   "paywallPrivacyPolicy": "Privacy Policy",
   "paywallRestorePurchases": "Restore Purchases",
@@ -128,6 +129,8 @@
     "placeholders": { "count": { "type": "int" } }
   },
   "generateCreateButton": "Create",
+  "aiConsentTitle": "Confirm AI Processing",
+  "aiConsentBody": "Your selected images will be uploaded to our servers and shared with third-party AI providers only to generate this video. Do you want to continue?",
   "generateProcessingTitle": "Creating Your AI Video",
   "generateProcessingTemplate": "AI is analyzing your photo and applying the\n{name} effect",
   "@generateProcessingTemplate": {
@@ -180,7 +183,7 @@
 
   "settingsTitle": "Settings",
   "settingsUpgradeToPremium": "Upgrade to Premium",
-  "settingsUpgradeSubtitle": "Unlimited access to all features",
+  "settingsUpgradeSubtitle": "Access premium features",
   "settingsSectionGeneral": "General",
   "settingsRestorePurchases": "Restore Purchases",
   "settingsRateApp": "Rate App",

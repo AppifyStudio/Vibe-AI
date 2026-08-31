@@ -73,7 +73,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get onboardButtonStart => 'Начать';
 
   @override
-  String get paywallTitle => 'Безлимитный ';
+  String get paywallTitle => 'Vidova ';
 
   @override
   String get paywallTitleHighlight => 'Премиум';
@@ -121,6 +121,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get paywallContinueButton => 'Продолжить';
+
+  @override
+  String get paywallRenewalDisclosure =>
+      'Автоматически продлевается до отмены. Управление и отмена доступны в настройках App Store.';
 
   @override
   String get paywallTermsOfUse => 'Условия использования';
@@ -312,6 +316,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get generateCreateButton => 'Создать';
 
   @override
+  String get aiConsentTitle => 'Подтвердите обработку ИИ';
+
+  @override
+  String get aiConsentBody =>
+      'Выбранные изображения будут загружены на наши серверы и переданы сторонним поставщикам ИИ только для создания этого видео. Продолжить?';
+
+  @override
   String get generateProcessingTitle => 'Создаём твоё ИИ-видео';
 
   @override
@@ -441,7 +452,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsUpgradeToPremium => 'Перейти на Премиум';
 
   @override
-  String get settingsUpgradeSubtitle => 'Безлимитный доступ ко всем функциям';
+  String get settingsUpgradeSubtitle => 'Доступ к премиум-функциям';
 
   @override
   String get settingsSectionGeneral => 'Основные';

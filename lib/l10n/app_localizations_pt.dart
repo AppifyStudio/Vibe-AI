@@ -74,7 +74,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get onboardButtonStart => 'Começar';
 
   @override
-  String get paywallTitle => 'Ilimitado ';
+  String get paywallTitle => 'Vidova ';
 
   @override
   String get paywallTitleHighlight => 'Premium';
@@ -124,6 +124,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get paywallContinueButton => 'Continuar';
+
+  @override
+  String get paywallRenewalDisclosure =>
+      'Renova automaticamente até ser cancelada. Gerencie ou cancele nos ajustes da App Store.';
 
   @override
   String get paywallTermsOfUse => 'Termos de Uso';
@@ -316,6 +320,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get generateCreateButton => 'Criar';
 
   @override
+  String get aiConsentTitle => 'Confirmar processamento por IA';
+
+  @override
+  String get aiConsentBody =>
+      'As imagens selecionadas serão enviadas aos nossos servidores e compartilhadas com provedores de IA terceirizados somente para gerar este vídeo. Deseja continuar?';
+
+  @override
   String get generateProcessingTitle => 'Criando Seu Vídeo com IA';
 
   @override
@@ -446,7 +457,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsUpgradeToPremium => 'Assine o Premium';
 
   @override
-  String get settingsUpgradeSubtitle => 'Acesso ilimitado a todos os recursos';
+  String get settingsUpgradeSubtitle => 'Acesse recursos premium';
 
   @override
   String get settingsSectionGeneral => 'Geral';

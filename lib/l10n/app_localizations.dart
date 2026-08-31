@@ -243,7 +243,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallTitle.
   ///
   /// In en, this message translates to:
-  /// **'Unlimited '**
+  /// **'Vidova '**
   String get paywallTitle;
 
   /// No description provided for @paywallTitleHighlight.
@@ -335,6 +335,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue'**
   String get paywallContinueButton;
+
+  /// No description provided for @paywallRenewalDisclosure.
+  ///
+  /// In en, this message translates to:
+  /// **'Renews automatically until canceled. Manage or cancel in App Store settings.'**
+  String get paywallRenewalDisclosure;
 
   /// No description provided for @paywallTermsOfUse.
   ///
@@ -672,6 +678,18 @@ abstract class AppLocalizations {
   /// **'Create'**
   String get generateCreateButton;
 
+  /// No description provided for @aiConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm AI Processing'**
+  String get aiConsentTitle;
+
+  /// No description provided for @aiConsentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your selected images will be uploaded to our servers and shared with third-party AI providers only to generate this video. Do you want to continue?'**
+  String get aiConsentBody;
+
   /// No description provided for @generateProcessingTitle.
   ///
   /// In en, this message translates to:
@@ -915,7 +933,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsUpgradeSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Unlimited access to all features'**
+  /// **'Access premium features'**
   String get settingsUpgradeSubtitle;
 
   /// No description provided for @settingsSectionGeneral.

@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/base/base_view.dart';
@@ -13,7 +12,8 @@ class SettingsView extends BaseView<SettingsViewModel> {
   State<SettingsView> createState() => _SettingsViewState();
 }
 
-class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> {
+class _SettingsViewState
+    extends BaseViewState<SettingsViewModel, SettingsView> {
   @override
   Widget buildView(BuildContext context, SettingsViewModel viewModel) {
     return Scaffold(
@@ -36,7 +36,9 @@ class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> 
                   _SettingItem(
                     icon: Icons.restore_rounded,
                     iconColor: const Color(0xFF8B5CF6),
-                    title: AppLocalizations.of(context).settingsRestorePurchases,
+                    title: AppLocalizations.of(
+                      context,
+                    ).settingsRestorePurchases,
                     onTap: () async {
                       final success = await viewModel.restorePurchases();
                       if (!context.mounted) return;
@@ -57,8 +59,12 @@ class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> 
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
-                                  success ? Icons.check_circle_rounded : Icons.info_outline_rounded,
-                                  color: success ? const Color(0xFF10B981) : AppColors.primary,
+                                  success
+                                      ? Icons.check_circle_rounded
+                                      : Icons.info_outline_rounded,
+                                  color: success
+                                      ? const Color(0xFF10B981)
+                                      : AppColors.primary,
                                   size: 40,
                                 ),
                                 const SizedBox(height: 16),
@@ -76,9 +82,13 @@ class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> 
                                   onTap: () => Navigator.pop(ctx),
                                   child: Container(
                                     width: double.infinity,
-                                    padding: const EdgeInsets.symmetric(vertical: 12),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 12,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: Colors.white.withValues(alpha: 0.1),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.1,
+                                      ),
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: const Text(
@@ -333,11 +343,7 @@ class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> 
                 color: item.iconColor.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(
-                item.icon,
-                color: item.iconColor,
-                size: 19,
-              ),
+              child: Icon(item.icon, color: item.iconColor, size: 19),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -361,7 +367,10 @@ class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> 
     );
   }
 
-  Widget _buildAccountSection(BuildContext context, SettingsViewModel viewModel) {
+  Widget _buildAccountSection(
+    BuildContext context,
+    SettingsViewModel viewModel,
+  ) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
@@ -370,7 +379,9 @@ class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> 
           Padding(
             padding: const EdgeInsets.only(left: 4, bottom: 10),
             child: Text(
-              AppLocalizations.of(context).settingsSectionGeneral == 'Genel' ? 'HESAP' : 'ACCOUNT',
+              AppLocalizations.of(context).settingsSectionGeneral == 'Genel'
+                  ? 'HESAP'
+                  : 'ACCOUNT',
               style: TextStyle(
                 color: Colors.white.withValues(alpha: 0.35),
                 fontSize: 12,
@@ -401,7 +412,10 @@ class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> 
                     });
                     return Center(
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 18),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 28,
+                          vertical: 18,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFF1A1A2E),
                           borderRadius: BorderRadius.circular(16),
@@ -419,7 +433,10 @@ class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> 
                             ),
                             const SizedBox(width: 10),
                             Text(
-                              AppLocalizations.of(context).settingsSectionGeneral == 'Genel'
+                              AppLocalizations.of(
+                                        context,
+                                      ).settingsSectionGeneral ==
+                                      'Genel'
                                   ? 'Kopyalandı'
                                   : 'Copied',
                               style: const TextStyle(
@@ -438,7 +455,10 @@ class _SettingsViewState extends BaseViewState<SettingsViewModel, SettingsView> 
               },
               behavior: HitTestBehavior.opaque,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
                 child: Row(
                   children: [
                     Container(

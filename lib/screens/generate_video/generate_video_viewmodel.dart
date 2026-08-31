@@ -13,6 +13,7 @@ import '../../core/services/analytics_service.dart';
 import '../../core/services/api_service.dart';
 import '../../core/services/revenue_cat_service.dart';
 import '../../core/services/video_save_service.dart';
+import '../../l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import '../paywall/paywall_view.dart';
 import '../token_shop/token_shop_view.dart';
@@ -146,9 +147,6 @@ class GenerateVideoViewModel extends BaseViewModel {
   ];
 
   // ─── Image Picking ───
-
-  int _activePickerIndex = 0;
-  int get activePickerIndex => _activePickerIndex;
 
   Future<void> pickFromGallery([int index = 0]) async {
     final status = await Permission.photos.request();
@@ -289,6 +287,26 @@ class GenerateVideoViewModel extends BaseViewModel {
       }
       return;
     }
+
+    if (context == null) return;
+    final consentGranted = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(AppLocalizations.of(context).aiConsentTitle),
+        content: Text(AppLocalizations.of(context).aiConsentBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(AppLocalizations.of(context).historyDeleteCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(AppLocalizations.of(context).onboardButtonContinue),
+          ),
+        ],
+      ),
+    );
+    if (consentGranted != true) return;
 
     _currentStep = GenerateStep.generating;
     _generationProgress = 0.0;

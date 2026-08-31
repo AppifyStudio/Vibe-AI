@@ -69,7 +69,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardButtonStart => '开始使用';
 
   @override
-  String get paywallTitle => '无限 ';
+  String get paywallTitle => 'Vidova ';
 
   @override
   String get paywallTitleHighlight => '高级版';
@@ -117,6 +117,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get paywallContinueButton => '继续';
+
+  @override
+  String get paywallRenewalDisclosure => '订阅将自动续订，直至取消。可在 App Store 设置中管理或取消。';
 
   @override
   String get paywallTermsOfUse => '使用条款';
@@ -303,6 +306,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get generateCreateButton => '创建';
 
   @override
+  String get aiConsentTitle => '确认 AI 处理';
+
+  @override
+  String get aiConsentBody => '您选择的图片将上传到我们的服务器，并仅为生成此视频而与第三方 AI 提供商共享。是否继续？';
+
+  @override
   String get generateProcessingTitle => '正在创建AI视频';
 
   @override
@@ -429,7 +438,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsUpgradeToPremium => '升级到高级版';
 
   @override
-  String get settingsUpgradeSubtitle => '无限使用所有功能';
+  String get settingsUpgradeSubtitle => '使用高级功能';
 
   @override
   String get settingsSectionGeneral => '通用';

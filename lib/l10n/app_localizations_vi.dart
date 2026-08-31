@@ -72,7 +72,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get onboardButtonStart => 'Bắt đầu';
 
   @override
-  String get paywallTitle => 'Unlimited ';
+  String get paywallTitle => 'Vidova ';
 
   @override
   String get paywallTitleHighlight => 'Premium';
@@ -120,6 +120,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get paywallContinueButton => 'Tiếp tục';
+
+  @override
+  String get paywallRenewalDisclosure =>
+      'Tự động gia hạn cho đến khi hủy. Quản lý hoặc hủy trong cài đặt App Store.';
 
   @override
   String get paywallTermsOfUse => 'Điều Khoản Sử Dụng';
@@ -310,6 +314,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get generateCreateButton => 'Tạo';
 
   @override
+  String get aiConsentTitle => 'Xác nhận xử lý bằng AI';
+
+  @override
+  String get aiConsentBody =>
+      'Hình ảnh bạn chọn sẽ được tải lên máy chủ của chúng tôi và chia sẻ với nhà cung cấp AI bên thứ ba chỉ để tạo video này. Bạn có muốn tiếp tục không?';
+
+  @override
   String get generateProcessingTitle => 'Đang Tạo Video AI Của Bạn';
 
   @override
@@ -438,7 +449,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsUpgradeToPremium => 'Nâng Cấp Premium';
 
   @override
-  String get settingsUpgradeSubtitle => 'Truy cập không giới hạn mọi tính năng';
+  String get settingsUpgradeSubtitle => 'Truy cập tính năng cao cấp';
 
   @override
   String get settingsSectionGeneral => 'Chung';

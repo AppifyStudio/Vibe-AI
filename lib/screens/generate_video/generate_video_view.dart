@@ -21,11 +21,11 @@ class GenerateVideoView extends StatefulWidget {
   final int? initialDurationIndex;
 
   const GenerateVideoView({super.key, required VideoTemplate this.template})
-      : initialImage = null,
-        initialPrompt = null,
-        initialQualityIndex = null,
-        initialDurationIndex = null,
-        initialAspectRatioIndex = null;
+    : initialImage = null,
+      initialPrompt = null,
+      initialQualityIndex = null,
+      initialDurationIndex = null,
+      initialAspectRatioIndex = null;
 
   final int? initialAspectRatioIndex;
 
@@ -120,7 +120,8 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                     backgroundColor: const Color(0xFFEF4444),
                     behavior: SnackBarBehavior.floating,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     action: SnackBarAction(
                       label: l10n.commonOk,
                       textColor: Colors.white,
@@ -151,9 +152,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
               child: Column(
                 children: [
                   _buildHeader(vm),
-                  Expanded(
-                    child: _buildCurrentStep(vm),
-                  ),
+                  Expanded(child: _buildCurrentStep(vm)),
                 ],
               ),
             ),
@@ -188,7 +187,11 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
           if (vm.currentStep != GenerateStep.generating)
             IconButton(
               onPressed: vm.goBack,
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+              icon: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
             )
           else
             const SizedBox(width: 48),
@@ -266,7 +269,11 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                       ),
                       borderRadius: BorderRadius.circular(13),
                     ),
-                    child: const Icon(Icons.auto_awesome, color: Colors.white, size: 22),
+                    child: const Icon(
+                      Icons.auto_awesome,
+                      color: Colors.white,
+                      size: 22,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -295,7 +302,10 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.tokenYellow.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(12),
@@ -303,7 +313,11 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.bolt_rounded, color: AppColors.tokenYellow, size: 14),
+                        const Icon(
+                          Icons.bolt_rounded,
+                          color: AppColors.tokenYellow,
+                          size: 14,
+                        ),
                         const SizedBox(width: 2),
                         Text(
                           '${vm.totalTokenCost}',
@@ -331,10 +345,12 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: selectedCount,
-                  separatorBuilder: (_, __) => const SizedBox(width: 10),
+                  separatorBuilder: (_, _) => const SizedBox(width: 10),
                   itemBuilder: (context, index) {
                     // Sadece dolu slot'ları göster
-                    final filledImages = vm.selectedImages.where((f) => f != null).toList();
+                    final filledImages = vm.selectedImages
+                        .where((f) => f != null)
+                        .toList();
                     final file = filledImages[index];
                     final originalIndex = vm.selectedImages.indexOf(file);
                     return Stack(
@@ -344,7 +360,9 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(
-                              color: const Color(0xFF8B5CF6).withValues(alpha: 0.3),
+                              color: const Color(
+                                0xFF8B5CF6,
+                              ).withValues(alpha: 0.3),
                               width: 1.5,
                             ),
                           ),
@@ -369,7 +387,11 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                             child: Center(
                               child: Text(
                                 '${index + 1}',
-                                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                           ),
@@ -387,7 +409,11 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                                 color: Colors.black.withValues(alpha: 0.6),
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(Icons.close_rounded, color: Colors.white, size: 14),
+                              child: const Icon(
+                                Icons.close_rounded,
+                                color: Colors.white,
+                                size: 14,
+                              ),
                             ),
                           ),
                         ),
@@ -429,7 +455,9 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                             ],
                           ),
                           border: Border.all(
-                            color: const Color(0xFF8B5CF6).withValues(alpha: 0.25),
+                            color: const Color(
+                              0xFF8B5CF6,
+                            ).withValues(alpha: 0.25),
                             width: 1.5,
                           ),
                         ),
@@ -477,22 +505,24 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Builder(builder: (_) {
-                      // Kamera için ilk boş slot'u bul
-                      int targetIndex = 0;
-                      for (int i = 0; i < imageCount; i++) {
-                        if (vm.selectedImages[i] == null) {
-                          targetIndex = i;
-                          break;
+                    child: Builder(
+                      builder: (_) {
+                        // Kamera için ilk boş slot'u bul
+                        int targetIndex = 0;
+                        for (int i = 0; i < imageCount; i++) {
+                          if (vm.selectedImages[i] == null) {
+                            targetIndex = i;
+                            break;
+                          }
                         }
-                      }
-                      return _buildPickButton(
-                        icon: Icons.camera_alt_rounded,
-                        label: l10n.generateSourceCamera,
-                        color: const Color(0xFFEC4899),
-                        onTap: () => vm.pickFromCamera(targetIndex),
-                      );
-                    }),
+                        return _buildPickButton(
+                          icon: Icons.camera_alt_rounded,
+                          label: l10n.generateSourceCamera,
+                          color: const Color(0xFFEC4899),
+                          onTap: () => vm.pickFromCamera(targetIndex),
+                        );
+                      },
+                    ),
                   ),
                 ],
               ),
@@ -533,7 +563,9 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
   }
 
   Widget _buildImageSlot(GenerateVideoViewModel vm, int index) {
-    final file = index < vm.selectedImages.length ? vm.selectedImages[index] : null;
+    final file = index < vm.selectedImages.length
+        ? vm.selectedImages[index]
+        : null;
     final isMultiImage = vm.requiredImageCount > 1;
     final label = isMultiImage ? 'Photo ${index + 1}' : null;
 
@@ -575,7 +607,11 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                           color: Colors.white.withValues(alpha: 0.15),
                         ),
                       ),
-                      child: const Icon(Icons.close_rounded, color: Colors.white, size: 18),
+                      child: const Icon(
+                        Icons.close_rounded,
+                        color: Colors.white,
+                        size: 18,
+                      ),
                     ),
                   ),
                 ),
@@ -586,14 +622,21 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                 bottom: 10,
                 left: 10,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
                     label,
-                    style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
@@ -772,10 +815,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: color.withValues(alpha: 0.2),
-            width: 0.5,
-          ),
+          border: Border.all(color: color.withValues(alpha: 0.2), width: 0.5),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -822,7 +862,11 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                 color: Colors.black.withValues(alpha: 0.6),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.swap_horiz_rounded, color: Colors.white, size: 16),
+              child: const Icon(
+                Icons.swap_horiz_rounded,
+                color: Colors.white,
+                size: 16,
+              ),
             ),
           ),
         ),
@@ -837,7 +881,11 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
             ),
             child: Text(
               'Photo ${index + 1}',
-              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ),
@@ -864,8 +912,9 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       itemCount: vm.requiredImageCount,
-                      separatorBuilder: (_, __) => const SizedBox(width: 8),
-                      itemBuilder: (context, index) => _buildConfigureImagePreview(vm, index),
+                      separatorBuilder: (_, _) => const SizedBox(width: 8),
+                      itemBuilder: (context, index) =>
+                          _buildConfigureImagePreview(vm, index),
                     ),
                   )
                 else
@@ -902,7 +951,9 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                               filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 8),
+                                  horizontal: 12,
+                                  vertical: 8,
+                                ),
                                 decoration: BoxDecoration(
                                   color: Colors.black.withValues(alpha: 0.4),
                                   borderRadius: BorderRadius.circular(20),
@@ -913,8 +964,11 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Icon(Icons.swap_horiz_rounded,
-                                        color: Colors.white, size: 16),
+                                    const Icon(
+                                      Icons.swap_horiz_rounded,
+                                      color: Colors.white,
+                                      size: 16,
+                                    ),
                                     const SizedBox(width: 4),
                                     Text(
                                       l10n.generateChangePhoto,
@@ -944,7 +998,10 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                 // Token summary
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.tokenYellow.withValues(alpha: 0.06),
                     borderRadius: BorderRadius.circular(16),
@@ -958,8 +1015,11 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.bolt_rounded,
-                              color: AppColors.tokenYellow, size: 16),
+                          const Icon(
+                            Icons.bolt_rounded,
+                            color: AppColors.tokenYellow,
+                            size: 16,
+                          ),
                           const SizedBox(width: 6),
                           Text(
                             '${vm.selectedQuality} · ${l10n.generateDurationSeconds(vm.selectedDuration.replaceAll('s', ''))} · ${vm.aspectRatios[vm.selectedAspectRatioIndex].name}',
@@ -972,7 +1032,10 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                         ],
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.tokenYellow.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(10),
@@ -980,8 +1043,11 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.bolt_rounded,
-                                color: AppColors.tokenYellow, size: 14),
+                            const Icon(
+                              Icons.bolt_rounded,
+                              color: AppColors.tokenYellow,
+                              size: 14,
+                            ),
                             const SizedBox(width: 2),
                             Text(
                               '${vm.totalTokenCost}',
@@ -1011,9 +1077,11 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
               animation: _shimmerController,
               builder: (context, child) {
                 final glowPhase = ((_shimmerController.value * 2) % 1.0);
-                final glowOpacity = 0.25 +
+                final glowOpacity =
+                    0.25 +
                     (glowPhase < 0.5 ? glowPhase : 1.0 - glowPhase) * 0.3;
-                final glowBlur = 16.0 +
+                final glowBlur =
+                    16.0 +
                     (glowPhase < 0.5 ? glowPhase : 1.0 - glowPhase) * 16.0;
                 return Container(
                   width: double.infinity,
@@ -1027,14 +1095,16 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                         Color(0xFF8B5CF6),
                       ],
                       begin: Alignment(
-                          -1.5 + 3.0 * _shimmerController.value, -0.5),
-                      end: Alignment(
-                          0.5 + 3.0 * _shimmerController.value, 0.5),
+                        -1.5 + 3.0 * _shimmerController.value,
+                        -0.5,
+                      ),
+                      end: Alignment(0.5 + 3.0 * _shimmerController.value, 0.5),
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFFA855F7)
-                            .withValues(alpha: glowOpacity),
+                        color: const Color(
+                          0xFFA855F7,
+                        ).withValues(alpha: glowOpacity),
                         blurRadius: glowBlur,
                         spreadRadius: 1,
                         offset: const Offset(0, 4),
@@ -1044,8 +1114,11 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.auto_awesome,
-                          color: Colors.white, size: 20),
+                      const Icon(
+                        Icons.auto_awesome,
+                        color: Colors.white,
+                        size: 20,
+                      ),
                       const SizedBox(width: 8),
                       Text(
                         l10n.generateCreateButton,
@@ -1089,7 +1162,9 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
               child: _buildSettingCircle(
                 icon: Icons.timer_rounded,
                 label: l10n.generateSettingDuration,
-                value: l10n.generateDurationSeconds(vm.selectedDuration.replaceAll('s', '')),
+                value: l10n.generateDurationSeconds(
+                  vm.selectedDuration.replaceAll('s', ''),
+                ),
                 color: const Color(0xFF06B6D4),
                 isExpanded: vm.expandedSection == 1,
                 onTap: vm.canSelectDuration ? () => vm.toggleSection(1) : null,
@@ -1191,7 +1266,9 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
             Text(
               value,
               style: TextStyle(
-                color: disabled ? Colors.white.withValues(alpha: 0.5) : Colors.white,
+                color: disabled
+                    ? Colors.white.withValues(alpha: 0.5)
+                    : Colors.white,
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
               ),
@@ -1224,8 +1301,9 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
       selectedIndex = vm.selectedQualityIndex;
       onSelect = vm.selectQuality;
     } else if (section == 1) {
-      options = vm.durations.map((d) =>
-          l10n.generateDurationSeconds(d.replaceAll('s', ''))).toList();
+      options = vm.durations
+          .map((d) => l10n.generateDurationSeconds(d.replaceAll('s', '')))
+          .toList();
       selectedIndex = vm.selectedDurationIndex;
       onSelect = vm.selectDuration;
     } else {
@@ -1287,7 +1365,11 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
 
           // Photo-to-video transformation animation
           AnimatedBuilder(
-            animation: Listenable.merge([_rotateController, _pulseController, _scanController]),
+            animation: Listenable.merge([
+              _rotateController,
+              _pulseController,
+              _scanController,
+            ]),
             builder: (context, child) {
               final pulse = 1.0 + (_pulseController.value * 0.05);
               final scanY = _scanController.value;
@@ -1354,8 +1436,12 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                                   decoration: BoxDecoration(
                                     gradient: RadialGradient(
                                       colors: [
-                                        const Color(0xFF8B5CF6).withValues(alpha: 0.25),
-                                        const Color(0xFFEC4899).withValues(alpha: 0.1),
+                                        const Color(
+                                          0xFF8B5CF6,
+                                        ).withValues(alpha: 0.25),
+                                        const Color(
+                                          0xFFEC4899,
+                                        ).withValues(alpha: 0.1),
                                         Colors.transparent,
                                       ],
                                     ),
@@ -1368,7 +1454,9 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                                 ),
                               // Dark overlay that fades as progress increases
                               Container(
-                                color: Colors.black.withValues(alpha: 0.3 * (1.0 - progress)),
+                                color: Colors.black.withValues(
+                                  alpha: 0.3 * (1.0 - progress),
+                                ),
                               ),
                               // Scanning line effect
                               Positioned(
@@ -1382,10 +1470,18 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                                       begin: Alignment.topCenter,
                                       end: Alignment.bottomCenter,
                                       colors: [
-                                        const Color(0xFF8B5CF6).withValues(alpha: 0.0),
-                                        const Color(0xFF8B5CF6).withValues(alpha: 0.3),
-                                        const Color(0xFF06B6D4).withValues(alpha: 0.3),
-                                        const Color(0xFF06B6D4).withValues(alpha: 0.0),
+                                        const Color(
+                                          0xFF8B5CF6,
+                                        ).withValues(alpha: 0.0),
+                                        const Color(
+                                          0xFF8B5CF6,
+                                        ).withValues(alpha: 0.3),
+                                        const Color(
+                                          0xFF06B6D4,
+                                        ).withValues(alpha: 0.3),
+                                        const Color(
+                                          0xFF06B6D4,
+                                        ).withValues(alpha: 0.0),
                                       ],
                                     ),
                                   ),
@@ -1400,12 +1496,19 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                                 right: 0,
                                 child: Center(
                                   child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 5,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: Colors.black.withValues(alpha: 0.6),
+                                      color: Colors.black.withValues(
+                                        alpha: 0.6,
+                                      ),
                                       borderRadius: BorderRadius.circular(12),
                                       border: Border.all(
-                                        color: const Color(0xFF8B5CF6).withValues(alpha: 0.4),
+                                        color: const Color(
+                                          0xFF8B5CF6,
+                                        ).withValues(alpha: 0.4),
                                         width: 1,
                                       ),
                                     ),
@@ -1457,7 +1560,9 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
           const SizedBox(height: 10),
           Text(
             vm.template != null
-                ? AppLocalizations.of(context).generateProcessingTemplate(vm.template!.title)
+                ? AppLocalizations.of(
+                    context,
+                  ).generateProcessingTemplate(vm.template!.title)
                 : AppLocalizations.of(context).generateProcessingFree,
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.5),
@@ -1495,7 +1600,9 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                       ),
                     ),
                     Text(
-                      AppLocalizations.of(context).progressPercent((vm.generationProgress * 100).toInt()),
+                      AppLocalizations.of(
+                        context,
+                      ).progressPercent((vm.generationProgress * 100).toInt()),
                       style: const TextStyle(
                         color: Color(0xFF8B5CF6),
                         fontSize: 15,
@@ -1533,12 +1640,20 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                                     Color(0xFF8B5CF6),
                                     Color(0xFF06B6D4),
                                   ],
-                                  begin: Alignment(-1.0 + 2.0 * _shimmerController.value, 0),
-                                  end: Alignment(1.0 + 2.0 * _shimmerController.value, 0),
+                                  begin: Alignment(
+                                    -1.0 + 2.0 * _shimmerController.value,
+                                    0,
+                                  ),
+                                  end: Alignment(
+                                    1.0 + 2.0 * _shimmerController.value,
+                                    0,
+                                  ),
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: const Color(0xFF8B5CF6).withValues(alpha: 0.5),
+                                    color: const Color(
+                                      0xFF8B5CF6,
+                                    ).withValues(alpha: 0.5),
                                     blurRadius: 8,
                                     offset: const Offset(0, 2),
                                   ),
@@ -1572,7 +1687,11 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.schedule_rounded, color: Colors.white.withValues(alpha: 0.4), size: 16),
+                Icon(
+                  Icons.schedule_rounded,
+                  color: Colors.white.withValues(alpha: 0.4),
+                  size: 16,
+                ),
                 const SizedBox(width: 6),
                 Text(
                   _getEstimatedTime(vm.generationProgress, context),
@@ -1617,7 +1736,9 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
               )!.withValues(alpha: opacity),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF8B5CF6).withValues(alpha: opacity * 0.5),
+                  color: const Color(
+                    0xFF8B5CF6,
+                  ).withValues(alpha: opacity * 0.5),
                   blurRadius: 6,
                 ),
               ],
@@ -1650,10 +1771,26 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
   Widget _buildStepIndicators(double progress, BuildContext ctx) {
     final l10n = AppLocalizations.of(ctx);
     final steps = [
-      _StepData(l10n.generateStepLabelAnalyze, Icons.search_rounded, progress >= 0.2),
-      _StepData(l10n.generateStepLabelAiModel, Icons.psychology_rounded, progress >= 0.45),
-      _StepData(l10n.generateStepLabelRender, Icons.movie_creation_rounded, progress >= 0.7),
-      _StepData(l10n.generateStepLabelFinish, Icons.check_circle_rounded, progress >= 0.95),
+      _StepData(
+        l10n.generateStepLabelAnalyze,
+        Icons.search_rounded,
+        progress >= 0.2,
+      ),
+      _StepData(
+        l10n.generateStepLabelAiModel,
+        Icons.psychology_rounded,
+        progress >= 0.45,
+      ),
+      _StepData(
+        l10n.generateStepLabelRender,
+        Icons.movie_creation_rounded,
+        progress >= 0.7,
+      ),
+      _StepData(
+        l10n.generateStepLabelFinish,
+        Icons.check_circle_rounded,
+        progress >= 0.95,
+      ),
     ];
 
     return Row(
@@ -1679,7 +1816,9 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
               ),
               child: Icon(
                 step.icon,
-                color: isActive ? const Color(0xFF8B5CF6) : Colors.white.withValues(alpha: 0.3),
+                color: isActive
+                    ? const Color(0xFF8B5CF6)
+                    : Colors.white.withValues(alpha: 0.3),
                 size: 18,
               ),
             ),
@@ -1687,7 +1826,9 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
             Text(
               step.label,
               style: TextStyle(
-                color: isActive ? Colors.white.withValues(alpha: 0.8) : Colors.white.withValues(alpha: 0.3),
+                color: isActive
+                    ? Colors.white.withValues(alpha: 0.8)
+                    : Colors.white.withValues(alpha: 0.3),
                 fontSize: 11,
                 fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
               ),
@@ -1758,7 +1899,9 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.4),
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.2),
+                    ),
                   ),
                   child: const Icon(
                     Icons.arrow_back_ios_new_rounded,
@@ -1781,10 +1924,14 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.4),
                       shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.2),
+                      ),
                     ),
                     child: Icon(
-                      vm.isResultMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+                      vm.isResultMuted
+                          ? Icons.volume_off_rounded
+                          : Icons.volume_up_rounded,
                       color: Colors.white,
                       size: 20,
                     ),
@@ -1826,7 +1973,9 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF8B5CF6).withValues(alpha: 0.3),
+                              color: const Color(
+                                0xFF8B5CF6,
+                              ).withValues(alpha: 0.3),
                               blurRadius: 20,
                               spreadRadius: 2,
                             ),
@@ -1900,7 +2049,9 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                 const SizedBox(height: 6),
                 Text(
                   vm.template != null
-                      ? AppLocalizations.of(context).generateResultSubtitleTemplate(vm.template!.title)
+                      ? AppLocalizations.of(
+                          context,
+                        ).generateResultSubtitleTemplate(vm.template!.title)
                       : AppLocalizations.of(context).generateResultSubtitleFree,
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.6),
@@ -1916,7 +2067,10 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                   child: BackdropFilter(
                     filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 16,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(20),
@@ -1933,17 +2087,27 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                             builder: (btnContext) {
                               return _buildActionIcon(
                                 icon: Icons.ios_share_rounded,
-                                label: AppLocalizations.of(context).generateActionShare,
+                                label: AppLocalizations.of(
+                                  context,
+                                ).generateActionShare,
                                 onTap: () async {
                                   if (vm.cachedVideoFile == null) return;
-                                  final box = btnContext.findRenderObject() as RenderBox?;
+                                  final box =
+                                      btnContext.findRenderObject()
+                                          as RenderBox?;
                                   await Share.shareXFiles(
-                                    [XFile(vm.cachedVideoFile!.path, mimeType: 'video/mp4')],
+                                    [
+                                      XFile(
+                                        vm.cachedVideoFile!.path,
+                                        mimeType: 'video/mp4',
+                                      ),
+                                    ],
                                     text: vm.template != null
                                         ? '${vm.template!.title} - Vidova'
                                         : 'Vidova',
                                     sharePositionOrigin: box != null
-                                        ? box.localToGlobal(Offset.zero) & box.size
+                                        ? box.localToGlobal(Offset.zero) &
+                                              box.size
                                         : null,
                                   );
                                 },
@@ -1961,12 +2125,19 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                             icon: vm.isSaving
                                 ? Icons.hourglass_top_rounded
                                 : Icons.download_rounded,
-                            label: vm.isSaving ? AppLocalizations.of(context).generateActionSaving : AppLocalizations.of(context).generateActionSave,
+                            label: vm.isSaving
+                                ? AppLocalizations.of(
+                                    context,
+                                  ).generateActionSaving
+                                : AppLocalizations.of(
+                                    context,
+                                  ).generateActionSave,
                             onTap: vm.isSaving
                                 ? () {}
                                 : () async {
                                     final ctx = context;
-                                    final success = await vm.saveVideoToGallery();
+                                    final success = await vm
+                                        .saveVideoToGallery();
                                     if (!ctx.mounted) return;
                                     _showSaveResultDialog(ctx, success);
                                   },
@@ -2023,7 +2194,9 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  success ? AppLocalizations.of(context).generateSavedTitle : AppLocalizations.of(context).generateSaveFailedTitle,
+                  success
+                      ? AppLocalizations.of(context).generateSavedTitle
+                      : AppLocalizations.of(context).generateSaveFailedTitle,
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 20,
@@ -2082,7 +2255,9 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
                           : const LinearGradient(
                               colors: [Color(0xFFEC4899), Color(0xFF8B5CF6)],
                             ),
-                      color: success ? Colors.white.withValues(alpha: 0.1) : null,
+                      color: success
+                          ? Colors.white.withValues(alpha: 0.1)
+                          : null,
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Center(
@@ -2160,10 +2335,7 @@ class _GenerateVideoViewState extends State<GenerateVideoView>
     // Fallback: seçilen fotoğraf
     if (vm.selectedImage != null) {
       return SizedBox.expand(
-        child: Image.file(
-          vm.selectedImage!,
-          fit: BoxFit.cover,
-        ),
+        child: Image.file(vm.selectedImage!, fit: BoxFit.cover),
       );
     }
 
