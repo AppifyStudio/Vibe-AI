@@ -1,13 +1,13 @@
-de: 01.png, 02.png, 03.png, 04.png
-en: 01.png, 02.png, 03.png, 04.png
-es: 01.png, 02.png, 03.png, 04.png
-fr: 01.png, 02.png, 03.png, 04.png
-id: 01.png, 02.png, 03.png, 04.png
-it: 01.png, 02.png, 03.png, 04.png
-ja: 01.png, 02.png, 03.png, 04.png
-ko: 01.png, 02.png, 03.png, 04.png
-pt: 01.png, 02.png, 03.png, 04.png
-ru: 01.png, 02.png, 03.png, 04.png
-tr: 01.png, 02.png, 03.png, 04.png
-vi: 01.png, 02.png, 03.png, 04.png
-zh: 01.png, 02.png, 03.png, 04.png
+Chinese (Simplified): 01.png, 02.png, 03.png, 04.png
+English (U.S.): 01.png, 02.png, 03.png, 04.png
+French: 01.png, 02.png, 03.png, 04.png
+German: 01.png, 02.png, 03.png, 04.png
+Indonesian: 01.png, 02.png, 03.png, 04.png
+Italian: 01.png, 02.png, 03.png, 04.png
+Japanese: 01.png, 02.png, 03.png, 04.png
+Korean: 01.png, 02.png, 03.png, 04.png
+Portuguese (Brazil): 01.png, 02.png, 03.png, 04.png
+Russian: 01.png, 02.png, 03.png, 04.png
+Spanish (Spain): 01.png, 02.png, 03.png, 04.png
+Turkish: 01.png, 02.png, 03.png, 04.png
+Vietnamese: 01.png, 02.png, 03.png, 04.png

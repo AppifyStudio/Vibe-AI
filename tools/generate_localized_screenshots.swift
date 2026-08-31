@@ -22,6 +22,13 @@ let copies: [String: Copy] = [
     "zh": .init(s1Title:["AI 照片转视频"], s1Subtitle:["轻松将照片","变成视频"], proof:"使用照片创建的视频", s2:["文字生成","视频"], s3:["90+ 创意","AI 模板"], s4:["支持多种","语言"])
 ]
 
+let appStoreNames: [String: String] = [
+    "de":"German", "en":"English (U.S.)", "es":"Spanish (Spain)",
+    "fr":"French", "id":"Indonesian", "it":"Italian", "ja":"Japanese",
+    "ko":"Korean", "pt":"Portuguese (Brazil)", "ru":"Russian",
+    "tr":"Turkish", "vi":"Vietnamese", "zh":"Chinese (Simplified)"
+]
+
 let pink = NSColor(calibratedRed: 1.0, green: 0.20, blue: 0.70, alpha: 1)
 let white = NSColor.white
 let width = 1284, height = 2778
@@ -69,8 +76,8 @@ guard CommandLine.arguments.count == 4 else { fatalError("usage: script masters-
 let masters = CommandLine.arguments[1], out = CommandLine.arguments[2]
 for (locale, copy) in copies.sorted(by: {$0.key < $1.key}) {
     for slide in 1...4 {
-        try render(master:"\(masters)/0\(slide).png", output:"\(out)/\(locale)/0\(slide).png", slide:slide, copy:copy)
+        try render(master:"\(masters)/0\(slide).png", output:"\(out)/\(appStoreNames[locale]!)/0\(slide).png", slide:slide, copy:copy)
     }
 }
-let manifest = copies.keys.sorted().map { "\($0): 01.png, 02.png, 03.png, 04.png" }.joined(separator:"\n") + "\n"
+let manifest = copies.keys.sorted().map { "\(appStoreNames[$0]!): 01.png, 02.png, 03.png, 04.png" }.joined(separator:"\n") + "\n"
 try manifest.write(toFile:CommandLine.arguments[3], atomically:true, encoding:.utf8)
