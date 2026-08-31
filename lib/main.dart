@@ -14,6 +14,7 @@ import 'core/constants/token_prices.dart';
 import 'core/helpers/get_storage_helper.dart';
 import 'core/services/analytics_service.dart';
 import 'core/services/revenue_cat_service.dart';
+import 'core/services/stable_user_id_service.dart';
 import 'core/helpers/navigation_helper.dart';
 import 'screens/splash/splash_view.dart';
 import 'screens/splash/splash_viewmodel.dart';
@@ -47,6 +48,8 @@ void main() async {
       }
 
       await RevenueCatService().init(); // RevenueCat başlat, userId güncelle
+      // RevenueCat başlatılamasa bile backend/JWT için kalıcı kimlik hazır olsun.
+      await StableUserIdService.ensureUserId();
       await AnalyticsService().setUserId(GetStorageHelper().userId);
       TokenPrices.fetchFromServer(); // Arka planda çek, beklemeden devam et
 

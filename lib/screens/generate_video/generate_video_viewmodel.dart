@@ -102,7 +102,9 @@ class GenerateVideoViewModel extends BaseViewModel {
     if (template!.templateType == 2) return 2;
     return 1;
   }
-  bool get allImagesSelected => _selectedImages.take(requiredImageCount).every((f) => f != null);
+
+  bool get allImagesSelected =>
+      _selectedImages.take(requiredImageCount).every((f) => f != null);
   int get selectedAspectRatioIndex => _selectedAspectRatioIndex;
   double get generationProgress => _generationProgress;
   bool get isGenerated => _isGenerated;
@@ -182,7 +184,8 @@ class GenerateVideoViewModel extends BaseViewModel {
         if (images.isNotEmpty) {
           int slotIndex = 0;
           for (final img in images) {
-            while (slotIndex < _selectedImages.length && _selectedImages[slotIndex] != null) {
+            while (slotIndex < _selectedImages.length &&
+                _selectedImages[slotIndex] != null) {
               slotIndex++;
             }
             if (slotIndex < _selectedImages.length) {
@@ -276,6 +279,8 @@ class GenerateVideoViewModel extends BaseViewModel {
   // ─── Generation ───
 
   Future<void> startGeneration({BuildContext? context}) async {
+    if (_currentStep == GenerateStep.generating) return;
+
     if (!hasEnoughTokens) {
       if (_storageHelper.isPremium && context != null) {
         _showTokenShop(context);
@@ -297,12 +302,24 @@ class GenerateVideoViewModel extends BaseViewModel {
     final trackTemplateId = template?.templateId ?? 'free';
     AnalyticsService().generateStart(trackTemplateId, tokenCost);
 
+    // Uretimden once tokeni tahsil et. Tahsilat basarisizsa pahali API
+    // istegini baslatma; boylece ucretsiz video uretimi engellenir.
+    final tokensSpent = await _rc.spendTokens(tokenCost);
+    if (!tokensSpent) {
+      AnalyticsService().generateFail(trackTemplateId, 'token_spend_failed');
+      setError('errorGeneric');
+      _currentStep = GenerateStep.configure;
+      notifyListeners();
+      return;
+    }
+
     // Sahte progress başlat (API cevabı gelene kadar)
     _cancelToken = CancelToken();
     _startProgressEstimation();
 
     // Gerçek API çağrısı
-    final durationValue = int.tryParse(selectedDuration.replaceAll('s', '')) ?? 5;
+    final durationValue =
+        int.tryParse(selectedDuration.replaceAll('s', '')) ?? 5;
     final selectedRatio = aspectRatios[_selectedAspectRatioIndex].name;
     final imageFiles = _selectedImages
         .take(requiredImageCount)
@@ -330,13 +347,6 @@ class GenerateVideoViewModel extends BaseViewModel {
         _generatedVideoId = videoData['id']?.toString();
       }
 
-      // Token düş — başarısız olsa bile video zaten üretildi
-      try {
-        await _rc.spendTokens(tokenCost);
-      } catch (e) {
-        debugPrint('Token düşme hatası (video üretildi): $e');
-      }
-
       _generationProgress = 1.0;
       _isGenerated = true;
       _currentStep = GenerateStep.result;
@@ -344,8 +354,10 @@ class GenerateVideoViewModel extends BaseViewModel {
       notifyListeners();
       _initResultVideo();
     } else {
-      AnalyticsService()
-          .generateFail(trackTemplateId, result.error ?? 'unknown');
+      AnalyticsService().generateFail(
+        trackTemplateId,
+        result.error ?? 'unknown',
+      );
       setError(result.error ?? 'errorVideoCreationFailed');
       _currentStep = GenerateStep.configure;
       notifyListeners();
@@ -408,7 +420,8 @@ class GenerateVideoViewModel extends BaseViewModel {
     _isResultMuted = !_isResultMuted;
     _resultVideoController!.setVolume(_isResultMuted ? 0.0 : 1.0);
     debugPrint(
-        'toggleResultMute: muted=$_isResultMuted, volume=${_isResultMuted ? 0.0 : 1.0}');
+      'toggleResultMute: muted=$_isResultMuted, volume=${_isResultMuted ? 0.0 : 1.0}',
+    );
     notifyListeners();
   }
 

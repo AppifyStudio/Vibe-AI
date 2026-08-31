@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 class ForceUpdateService {
-  static const String _appId = '6740588437';
+  static const String _appId = '6799873787';
 
   /// App Store'daki versiyonu çeker, mevcut versiyon eskiyse true döner.
   static Future<bool> checkForUpdate() async {
@@ -29,7 +29,8 @@ class ForceUpdateService {
           if (storeVersion != null &&
               _isVersionLower(currentVersion, storeVersion)) {
             debugPrint(
-                'ForceUpdate: Güncelleme gerekli ($currentVersion < $storeVersion)');
+              'ForceUpdate: Güncelleme gerekli ($currentVersion < $storeVersion)',
+            );
             return true;
           }
         }
@@ -55,6 +56,5 @@ class ForceUpdateService {
     return false;
   }
 
-  static String get appStoreUrl =>
-      'https://apps.apple.com/app/id$_appId';
+  static String get appStoreUrl => 'https://apps.apple.com/app/id$_appId';
 }
