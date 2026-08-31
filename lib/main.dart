@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'firebase_options.dart';
@@ -31,7 +31,6 @@ void main() async {
   runZonedGuarded(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
-      await dotenv.load(fileName: '.env');
       await GetStorageHelper.init();
 
       // Firebase (Analytics + Crashlytics)
@@ -44,7 +43,7 @@ void main() async {
             FirebaseCrashlytics.instance.recordFlutterFatalError;
         AnalyticsService().init();
       } catch (e) {
-        debugPrint('Firebase init hatası: $e');
+        if (kDebugMode) debugPrint('Firebase init hatası: $e');
       }
 
       await RevenueCatService().init(); // RevenueCat başlat, userId güncelle
@@ -69,7 +68,7 @@ void main() async {
       try {
         FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
       } catch (_) {
-        debugPrint('Yakalanmamış hata: $error');
+        if (kDebugMode) debugPrint('Yakalanmamış hata: $error');
       }
     },
   );

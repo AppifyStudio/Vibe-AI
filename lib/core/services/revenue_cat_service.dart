@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import '../helpers/get_storage_helper.dart';
 import 'api_service.dart';
@@ -14,10 +13,10 @@ class RevenueCatService {
   RevenueCatService._internal();
 
   // ─── RevenueCat API Keys ───
-  static final String _appleApiKey =
-      dotenv.env['REVENUECAT_APPLE_API_KEY'] ?? '';
-  static final String _googleApiKey =
-      dotenv.env['REVENUECAT_GOOGLE_API_KEY'] ?? '';
+  static const String _appleApiKey =
+      String.fromEnvironment('REVENUECAT_APPLE_API_KEY');
+  static const String _googleApiKey =
+      String.fromEnvironment('REVENUECAT_GOOGLE_API_KEY');
 
   static String get _apiKey =>
       Platform.isAndroid ? _googleApiKey : _appleApiKey;
@@ -41,7 +40,7 @@ class RevenueCatService {
     if (_isInitialized) return;
 
     try {
-      await Purchases.setLogLevel(LogLevel.debug);
+      await Purchases.setLogLevel(kDebugMode ? LogLevel.debug : LogLevel.error);
 
       var stableUserId = await StableUserIdService.read();
       CustomerInfo customerInfo;
@@ -63,7 +62,7 @@ class RevenueCatService {
       // Stable customer ID'yi local storage'a da yansıt.
       final storage = GetStorageHelper();
       storage.userId = stableUserId;
-      debugPrint('RevenueCat: Initialized, userId=$stableUserId');
+      if (kDebugMode) debugPrint('RevenueCat: Initialized');
 
       // Premium durumunu senkronize et
       _syncPremiumStatus(customerInfo);

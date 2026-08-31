@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import '../helpers/get_storage_helper.dart';
 
 class ApiService {
@@ -13,8 +12,7 @@ class ApiService {
 
   static const String baseUrl =
       'https://lskcgw8w80kggwos4ww888k8.appifystudio.net';
-  static final String _appKey =
-      dotenv.env['BACKEND_APP_KEY'] ?? '';
+  static const String _appKey = String.fromEnvironment('BACKEND_APP_KEY');
 
   ApiService._internal() {
     _dio = Dio(BaseOptions(
@@ -37,13 +35,17 @@ class ApiService {
             options.headers['X-User-Id'] = userId;
           }
         }
-        debugPrint('API: ${options.method} ${options.path}');
+        if (kDebugMode) {
+          debugPrint('API: ${options.method} ${options.path}');
+        }
         handler.next(options);
       },
       onError: (error, handler) async {
-        debugPrint(
-            'API Error: ${error.response?.statusCode} ${error.message}');
-        debugPrint('API Error Body: ${error.response?.data}');
+        if (kDebugMode) {
+          debugPrint(
+              'API Error: ${error.response?.statusCode} ${error.message}');
+          debugPrint('API Error Body: ${error.response?.data}');
+        }
 
         // 401 + TOKEN_EXPIRED → token yenile ve isteği tekrarla
         if (error.response?.statusCode == 401) {
@@ -102,9 +104,11 @@ class ApiService {
       final expiresIn = data['expires_in'] as int;
       _storage.jwtExpiresAt =
           (DateTime.now().millisecondsSinceEpoch ~/ 1000) + expiresIn;
-      debugPrint('API: JWT token alındı');
+      if (kDebugMode) debugPrint('API: JWT token alındı');
     } catch (e) {
-      debugPrint('API: JWT token alınamadı, fallback auth: $e');
+      if (kDebugMode) {
+        debugPrint('API: JWT token alınamadı, fallback auth: $e');
+      }
     } finally {
       _isRefreshing = false;
     }
